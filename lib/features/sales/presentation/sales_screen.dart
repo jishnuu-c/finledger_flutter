@@ -1,418 +1,636 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/theme/app_colors.dart';
+import 'package:intl/intl.dart';
 import '../../../core/localization/locale_provider.dart';
-import '../../../shared/widgets/rounded_card.dart';
+import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/has_permission.dart';
 import '../../../shared/widgets/status_chip.dart';
 import '../data/models/sales_models.dart';
-import 'widgets/invoice_pdf_preview_dialog.dart';
+import '../data/services/sales_api_error.dart';
+import '../data/services/sales_service.dart';
+import 'customer_list_screen.dart';
+import 'sales_invoices_list_screen.dart';
+import 'widgets/sales_service_resolver.dart';
 
-class SalesScreen extends StatefulWidget {
-  const SalesScreen({super.key});
+class SalesScreen extends ConsumerStatefulWidget {
+  final String initialTab;
+  final SalesService? salesServiceOverride;
+  final Set<String>? grantedPermissionsOverride;
+
+  const SalesScreen({
+    super.key,
+    this.initialTab = 'invoices',
+    this.salesServiceOverride,
+    this.grantedPermissionsOverride,
+  });
 
   @override
-  State<SalesScreen> createState() => _SalesScreenState();
+  ConsumerState<SalesScreen> createState() => _SalesScreenState();
 }
 
-class _SalesScreenState extends State<SalesScreen> {
-  String _selectedStatusFilter = 'All';
+class _SalesScreenState extends ConsumerState<SalesScreen> {
+  late String _activeTab;
 
-  final List<Map<String, dynamic>> _invoices = [
-    {
-      'number': 'INV-2026-0895',
-      'customer': 'Al Futtaim Engineering LLC',
-      'trn': '100029384700003',
-      'date': '30-Oct-2026',
-      'dueDate': '29-Nov-2026',
-      'subtotal': 'AED 40,000.00',
-      'vat': 'AED 2,000.00',
-      'total': 'AED 42,000.00',
-      'balance': 'AED 42,000.00',
-      'status': 'Sent',
-    },
-    {
-      'number': 'INV-2026-0894',
-      'customer': 'Danube Building Materials',
-      'trn': '100492817200003',
-      'date': '28-Oct-2026',
-      'dueDate': '27-Nov-2026',
-      'subtotal': 'AED 18,500.00',
-      'vat': 'AED 925.00',
-      'total': 'AED 19,425.00',
-      'balance': 'AED 9,425.00',
-      'status': 'Partial',
-    },
-    {
-      'number': 'INV-2026-0893',
-      'customer': 'Sobha Developers Ltd',
-      'trn': '100182736400003',
-      'date': '24-Oct-2026',
-      'dueDate': '23-Nov-2026',
-      'subtotal': 'AED 110,000.00',
-      'vat': 'AED 5,500.00',
-      'total': 'AED 115,500.00',
-      'balance': 'AED 0.00',
-      'status': 'Paid',
-    },
-    {
-      'number': 'INV-2026-0892',
-      'customer': 'Arabtec Construction LLC',
-      'trn': '100918273600003',
-      'date': '15-Sep-2026',
-      'dueDate': '15-Oct-2026',
-      'subtotal': 'AED 54,000.00',
-      'vat': 'AED 2,700.00',
-      'total': 'AED 56,700.00',
-      'balance': 'AED 56,700.00',
-      'status': 'Overdue',
-    },
-    {
-      'number': 'INV-2026-0891',
-      'customer': 'Emirates Post Group',
-      'trn': '100374829100003',
-      'date': '30-Oct-2026',
-      'dueDate': '30-Nov-2026',
-      'subtotal': 'AED 8,000.00',
-      'vat': 'AED 400.00',
-      'total': 'AED 8,400.00',
-      'balance': 'AED 8,400.00',
-      'status': 'Draft',
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _activeTab = _normalizeTab(widget.initialTab);
+  }
+
+  @override
+  void didUpdateWidget(SalesScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialTab != oldWidget.initialTab) {
+      setState(() {
+        _activeTab = _normalizeTab(widget.initialTab);
+      });
+    }
+  }
+
+  String _normalizeTab(String tab) {
+    switch (tab) {
+      case 'customers':
+      case 'receipts':
+      case 'invoices':
+        return tab;
+      default:
+        return 'invoices';
+    }
+  }
+
+  void _selectTab(String tab) {
+    if (_activeTab == tab) return;
+    setState(() => _activeTab = tab);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final isMobile = MediaQuery.of(context).size.width < 768;
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 16 : 28,
-        vertical: isMobile ? 16 : 24,
+
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        isMobile ? 16 : 24,
+        isMobile ? 14 : 20,
+        isMobile ? 16 : 24,
+        0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Breadcrumbs & Header
-          _buildHeader(context, isMobile),
-          const SizedBox(height: 20),
-
-          // Status Summary Cards (Draft, Sent, Partial, Paid, Overdue)
-          _buildStatusSummaryCards(),
-          const SizedBox(height: 20),
-
-          // Filters & Invoices Table
-          _buildInvoiceListCard(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, bool isMobile) {
-    final breadcrumbs = Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        InkWell(
-          onTap: () => context.go('/dashboard'),
-          child: Text(context.l10n.home, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
-        ),
-        const Text('  /  ', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-        Text(context.l10n.sales, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
-      ],
-    );
-
-    final titleColumn = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        breadcrumbs,
-        const SizedBox(height: 6),
-        Text(
-          context.l10n.salesInvoicesTitle,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
-            letterSpacing: -0.5,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          context.l10n.salesInvoicesSubtitle,
-          style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
-        ),
-      ],
-    );
-
-    final actionButtons = Wrap(
-      spacing: 10,
-      runSpacing: 8,
-      children: [
-        OutlinedButton.icon(
-          onPressed: () => context.go('/sales/receipts/new'),
-          icon: const Icon(Icons.receipt_outlined, size: 16, color: AppColors.textSecondary),
-          label: Text(context.l10n.customerReceipts, style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary)),
-          style: OutlinedButton.styleFrom(
-            side: const BorderSide(color: AppColors.border),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            minimumSize: const Size(0, 40),
-          ),
-        ),
-        ElevatedButton.icon(
-          onPressed: () => context.go('/sales/invoices/new'),
-          icon: const Icon(Icons.add, size: 16, color: Colors.white),
-          label: Text(context.l10n.createTaxInvoice, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white)),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            elevation: 0,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            minimumSize: const Size(0, 40),
-          ),
-        ),
-      ],
-    );
-
-    if (isMobile) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          titleColumn,
-          const SizedBox(height: 14),
-          actionButtons,
-        ],
-      );
-    }
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(child: titleColumn),
-        const SizedBox(width: 16),
-        actionButtons,
-      ],
-    );
-  }
-
-  Widget _buildStatusSummaryCards() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final count = constraints.maxWidth > 1000
-            ? 5
-            : (constraints.maxWidth > 650 ? 3 : (constraints.maxWidth > 420 ? 2 : 1));
-        final ratio = count >= 5 ? 2.1 : (count >= 2 ? 2.4 : 3.0);
-
-        return GridView.count(
-          crossAxisCount: count,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: ratio,
-          children: [
-            _buildStatusCard(context.l10n.statusDraft.toUpperCase(), '2 ${context.l10n.invoices}', 'AED 18,400', AppColors.draft, AppColors.draftBg),
-            _buildStatusCard(context.l10n.statusSent.toUpperCase(), '8 ${context.l10n.invoices}', 'AED 164,200', AppColors.sent, AppColors.sentBg),
-            _buildStatusCard(context.l10n.statusPartiallyPaid.toUpperCase(), '4 ${context.l10n.invoices}', 'AED 48,500', AppColors.partial, AppColors.partialBg),
-            _buildStatusCard(context.l10n.statusPaid.toUpperCase(), '42 ${context.l10n.invoices}', 'AED 840,000', AppColors.paid, AppColors.paidBg),
-            _buildStatusCard(context.l10n.statusOverdue.toUpperCase(), '5 ${context.l10n.invoices}', 'AED 56,700', AppColors.overdue, AppColors.overdueBg),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildStatusCard(String title, String count, String total, Color color, Color bg) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: 12,
+            runSpacing: 10,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                title,
-                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: color, letterSpacing: 0.5),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 620),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.salesInvoicesTitle,
+                      style: TextStyle(
+                        fontSize: isMobile ? 20 : 22,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l.salesInvoicesSubtitle,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  HasPermission(
+                    permission: 'RECEIPT_CREATE',
+                    grantedPermissionsOverride:
+                        widget.grantedPermissionsOverride,
+                    child: OutlinedButton.icon(
+                      onPressed: () => context.go(AppRoutes.salesReceiptsNew),
+                      icon: const Icon(Icons.payments_outlined, size: 17),
+                      label: Text(l.recordReceipt),
+                    ),
+                  ),
+                  HasPermission(
+                    permission: 'INVOICE_CREATE',
+                    grantedPermissionsOverride:
+                        widget.grantedPermissionsOverride,
+                    child: ElevatedButton.icon(
+                      onPressed: () => context.go(AppRoutes.salesInvoicesNew),
+                      icon: const Icon(Icons.add, size: 17),
+                      label: Text(l.createTaxInvoice),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              total,
-              maxLines: 1,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _SalesHubTabChip(
+                  label: l.invoices,
+                  icon: Icons.receipt_long_outlined,
+                  selected: _activeTab == 'invoices',
+                  onTap: () => _selectTab('invoices'),
+                ),
+                const SizedBox(width: 8),
+                _SalesHubTabChip(
+                  label: l.customers,
+                  icon: Icons.people_outline,
+                  selected: _activeTab == 'customers',
+                  onTap: () => _selectTab('customers'),
+                ),
+                const SizedBox(width: 8),
+                _SalesHubTabChip(
+                  label: l.customerReceipts,
+                  icon: Icons.account_balance_wallet_outlined,
+                  selected: _activeTab == 'receipts',
+                  onTap: () => _selectTab('receipts'),
+                ),
+              ],
             ),
           ),
-          Text(
-            count,
-            style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+          const SizedBox(height: 12),
+          Expanded(
+            child: _buildTabBody(),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildInvoiceListCard() {
-    return RoundedCard(
-      title: 'Tax Invoices',
-      subtitle: 'Sorted by invoice issue date (descending)',
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Filter Chips
-          Container(
-            height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.border),
-              borderRadius: BorderRadius.circular(6),
-              color: Colors.white,
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: _selectedStatusFilter,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: Color(0xFF64748B)),
-                style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
-                items: ['All', 'Draft', 'Sent', 'Partial', 'Paid', 'Overdue']
-                    .map((s) => DropdownMenuItem(value: s, child: Text(s, style: const TextStyle(fontSize: 12.5))))
-                    .toList(),
-                onChanged: (val) {
-                  if (val != null) setState(() => _selectedStatusFilter = val);
-                },
-              ),
+  Widget _buildTabBody() {
+    switch (_activeTab) {
+      case 'customers':
+        return CustomerListScreen(
+          embedded: true,
+          salesServiceOverride: widget.salesServiceOverride,
+          grantedPermissionsOverride: widget.grantedPermissionsOverride,
+        );
+      case 'receipts':
+        return _CustomerReceiptsTab(
+          salesServiceOverride: widget.salesServiceOverride,
+          grantedPermissionsOverride: widget.grantedPermissionsOverride,
+        );
+      case 'invoices':
+      default:
+        return SalesInvoicesListScreen(
+          embedded: true,
+          salesService: widget.salesServiceOverride,
+          grantedPermissionsOverride: widget.grantedPermissionsOverride,
+        );
+    }
+  }
+}
+
+class _SalesHubTabChip extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _SalesHubTabChip({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      avatar: Icon(
+        icon,
+        size: 16,
+        color: selected ? Colors.white : AppColors.textSecondary,
+      ),
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
+      selectedColor: AppColors.primary,
+      backgroundColor: AppColors.cardBackground,
+      side: BorderSide(
+        color: selected ? AppColors.primary : AppColors.border,
+      ),
+      labelStyle: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: selected ? Colors.white : AppColors.textPrimary,
+      ),
+    );
+  }
+}
+
+class _CustomerReceiptsTab extends ConsumerStatefulWidget {
+  final SalesService? salesServiceOverride;
+  final Set<String>? grantedPermissionsOverride;
+
+  const _CustomerReceiptsTab({
+    this.salesServiceOverride,
+    this.grantedPermissionsOverride,
+  });
+
+  @override
+  ConsumerState<_CustomerReceiptsTab> createState() =>
+      _CustomerReceiptsTabState();
+}
+
+class _CustomerReceiptsTabState extends ConsumerState<_CustomerReceiptsTab> {
+  final NumberFormat _amtFmt = NumberFormat('#,##0.00', 'en_US');
+  late final SalesService _salesService;
+  bool _serviceInitialized = false;
+
+  SalesPage<CustomerReceipt> _pageData = const SalesPage(
+    content: [],
+    page: 0,
+    size: 15,
+    totalElements: 0,
+    totalPages: 0,
+  );
+  bool _isLoading = true;
+  String? _errorMessage;
+  int _currentPage = 0;
+  static const int _pageSize = 15;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_serviceInitialized) {
+      _serviceInitialized = true;
+      _salesService = resolveSalesService(
+        context,
+        ref,
+        override: widget.salesServiceOverride,
+      );
+      _loadReceipts();
+    }
+  }
+
+  Future<void> _loadReceipts() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final res = await _salesService.getReceiptsPage(
+        page: _currentPage,
+        size: _pageSize,
+      );
+      if (!mounted) return;
+      setState(() {
+        _pageData = res;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = extractSalesApiError(e);
+      });
+    }
+  }
+
+  Future<void> _voidReceipt(CustomerReceipt receipt) async {
+    final l = context.l10n;
+    final reasonCtrl = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('${l.statusVoid} — ${receipt.receiptNo}'),
+        content: TextField(
+          controller: reasonCtrl,
+          maxLines: 2,
+          decoration: InputDecoration(
+            hintText: l.voidReasonHint,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
             ),
           ),
-          const SizedBox(width: 8),
-          IconButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Invoices exported to CSV successfully.'),
-                  backgroundColor: AppColors.paid,
-                ),
-              );
-            },
-            tooltip: 'Export CSV',
-            icon: const Icon(Icons.download_rounded, size: 18, color: AppColors.textSecondary),
-            visualDensity: VisualDensity.compact,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l.cancel),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.overdue,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l.statusVoid),
           ),
         ],
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          headingRowHeight: 42,
-          dataRowMinHeight: 52,
-          dataRowMaxHeight: 52,
-          headingRowColor: const WidgetStatePropertyAll(Color(0xFFF8FAFC)),
-          columns: [
-            DataColumn(label: Text(context.l10n.invoiceNumber.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-            DataColumn(label: Text(context.l10n.customer.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-            DataColumn(label: Text(context.l10n.issueDate.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-            DataColumn(label: Text(context.l10n.dueDate.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-            DataColumn(label: Text(context.l10n.totalAmount.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-            DataColumn(label: Text(context.l10n.balanceDue.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-            DataColumn(label: Text(context.l10n.status.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-            DataColumn(label: Text(context.l10n.actions.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-          ],
-          rows: _invoices.map((inv) {
-            return DataRow(
-              cells: [
-                DataCell(
-                  Text(
-                    inv['number'],
-                    style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2563EB), fontSize: 13),
+    );
+    final reason = reasonCtrl.text.trim();
+    reasonCtrl.dispose();
+
+    if (confirmed != true || !mounted) return;
+    try {
+      await _salesService.voidReceipt(
+        receipt.id,
+        reason: reason.isEmpty ? null : reason,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l.receiptVoidedMsg),
+          backgroundColor: AppColors.paid,
+        ),
+      );
+      await _loadReceipts();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(extractSalesApiError(e)),
+          backgroundColor: AppColors.overdue,
+        ),
+      );
+    }
+  }
+
+  String _methodLabel(BuildContext context, String method) {
+    final l = context.l10n;
+    switch (method.toUpperCase()) {
+      case 'CHEQUE':
+        return l.cheque;
+      case 'CASH':
+        return l.cash;
+      case 'CARD':
+        return l.creditCard;
+      case 'BANK_TRANSFER':
+      default:
+        return l.bankTransfer;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_errorMessage != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.error_outline,
+                size: 38,
+                color: AppColors.overdue,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                _errorMessage!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                onPressed: _loadReceipts,
+                icon: const Icon(Icons.refresh, size: 17),
+                label: Text(l.retryLabel),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_pageData.content.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _loadReceipts,
+        child: ListView(
+          children: [
+            const SizedBox(height: 56),
+            Center(
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.payments_outlined,
+                    size: 46,
+                    color: AppColors.textMuted,
                   ),
-                ),
-                DataCell(
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(inv['customer'], style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                      Text('TRN: ${inv['trn']}', style: const TextStyle(fontSize: 10.5, color: AppColors.textMuted)),
-                    ],
-                  ),
-                ),
-                DataCell(Text(inv['date'], style: const TextStyle(fontSize: 12))),
-                DataCell(Text(inv['dueDate'], style: const TextStyle(fontSize: 12))),
-                DataCell(Text(inv['total'], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13))),
-                DataCell(
+                  const SizedBox(height: 10),
                   Text(
-                    inv['balance'],
-                    style: TextStyle(
+                    l.noReceiptsFound,
+                    style: const TextStyle(
+                      fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      fontSize: 12.5,
-                      color: inv['balance'] == 'AED 0.00' ? AppColors.textMuted : AppColors.textPrimary,
+                      color: AppColors.textSecondary,
                     ),
                   ),
+                  const SizedBox(height: 14),
+                  HasPermission(
+                    permission: 'RECEIPT_CREATE',
+                    grantedPermissionsOverride:
+                        widget.grantedPermissionsOverride,
+                    child: ElevatedButton.icon(
+                      onPressed: () => context.go(AppRoutes.salesReceiptsNew),
+                      icon: const Icon(Icons.add, size: 17),
+                      label: Text(l.recordReceipt),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadReceipts,
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          for (final receipt in _pageData.content) ...[
+            _buildReceiptCard(receipt),
+            const SizedBox(height: 10),
+          ],
+          if (_pageData.totalPages > 1)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                IconButton(
+                  onPressed: _currentPage > 0
+                      ? () {
+                          setState(() => _currentPage--);
+                          _loadReceipts();
+                        }
+                      : null,
+                  icon: const Icon(Icons.chevron_left),
                 ),
-                DataCell(StatusChip.fromStatusString(inv['status'])),
-                DataCell(
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                Text('${_currentPage + 1} / ${_pageData.totalPages}'),
+                IconButton(
+                  onPressed: _currentPage + 1 < _pageData.totalPages
+                      ? () {
+                          setState(() => _currentPage++);
+                          _loadReceipts();
+                        }
+                      : null,
+                  icon: const Icon(Icons.chevron_right),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReceiptCard(CustomerReceipt receipt) {
+    final l = context.l10n;
+    final canVoid = receipt.status.toUpperCase() != 'VOID';
+
+    return Card(
+      color: AppColors.cardBackground,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      IconButton(
-                        onPressed: () {
-                          final invObj = Invoice(
-                            id: 1,
-                            invoiceNo: inv['number'] ?? 'INV-2026-001',
-                            customerId: 1,
-                            customerName: inv['customer'] ?? 'Customer',
-                            customerTrn: inv['trn'] ?? '100234891000003',
-                            customerAddress: 'Building 4, Al Quoz, Dubai, UAE',
-                            invoiceDate: inv['date'] ?? '28-Oct-2026',
-                            dueDate: inv['dueDate'] ?? '27-Nov-2026',
-                            paymentTerms: 'Net 30',
-                            currencyCode: 'AED',
-                            subtotal: 10000.0,
-                            taxTotal: 500.0,
-                            total: 10500.0,
-                            amountPaid: 0.0,
-                            balanceDue: 10500.0,
-                            status: inv['status'] ?? 'SENT',
-                            lines: const [],
-                          );
-                          showDialog(
-                            context: context,
-                            builder: (ctx) => InvoicePdfPreviewDialog(invoice: invObj),
-                          );
-                        },
-                        icon: const Icon(Icons.picture_as_pdf_outlined, size: 16, color: Color(0xFF2563EB)),
-                        tooltip: 'Download Tax PDF',
-                        visualDensity: VisualDensity.compact,
+                      Text(
+                        receipt.receiptNo,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                      IconButton(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Tax Invoice ${inv['number']} sent to ${inv['customer']} successfully.'),
-                              backgroundColor: AppColors.paid,
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.send_outlined, size: 16, color: AppColors.textSecondary),
-                        tooltip: 'Send to Customer',
-                        visualDensity: VisualDensity.compact,
+                      const SizedBox(height: 2),
+                      Text(
+                        '${receipt.customerName}${receipt.customerCode.isNotEmpty ? ' (${receipt.customerCode})' : ''}',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ],
                   ),
                 ),
+                StatusChip.fromStatusString(receipt.status),
               ],
-            );
-          }).toList(),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 12,
+              runSpacing: 6,
+              children: [
+                Text(
+                  receipt.receiptDate,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                Text(
+                  receipt.bankAccountName,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                Text(
+                  _methodLabel(context, receipt.paymentMethod),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                if (receipt.reference != null &&
+                    receipt.reference!.trim().isNotEmpty)
+                  Text(
+                    receipt.reference!,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+              ],
+            ),
+            const Divider(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${receipt.currencyCode} ${_amtFmt.format(receipt.amount)}',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      if (receipt.unappliedAmount > 0.001)
+                        Text(
+                          '${l.unappliedAmountLabel}: ${receipt.currencyCode} ${_amtFmt.format(receipt.unappliedAmount)}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.partial,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (canVoid)
+                  HasPermission(
+                    permission: 'RECEIPT_VOID',
+                    grantedPermissionsOverride:
+                        widget.grantedPermissionsOverride,
+                    child: TextButton.icon(
+                      onPressed: () => _voidReceipt(receipt),
+                      icon: const Icon(
+                        Icons.block,
+                        size: 16,
+                        color: AppColors.overdue,
+                      ),
+                      label: Text(
+                        l.statusVoid,
+                        style: const TextStyle(color: AppColors.overdue),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
     );

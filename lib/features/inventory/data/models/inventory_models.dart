@@ -76,6 +76,7 @@ class StockSummaryItem {
   final int id;
   final String sku;
   final String name;
+  final int? categoryId;
   final String category;
   final Map<String, int> warehouseStock; // e.g. {'DXB-WH': 64, 'RUH-WH': 38}
   final int onHand;
@@ -83,7 +84,7 @@ class StockSummaryItem {
   final int reorderQty;
   final double avgCost;
   final double stockValue;
-  final String status; // 'IN_STOCK', 'LOW', 'OUT_OF_STOCK'
+  final String status; // 'IN_STOCK', 'LOW_STOCK', 'OUT_OF_STOCK'
   final String barcode;
   final String unit;
 
@@ -91,6 +92,7 @@ class StockSummaryItem {
     required this.id,
     required this.sku,
     required this.name,
+    this.categoryId,
     required this.category,
     required this.warehouseStock,
     required this.onHand,
@@ -107,34 +109,38 @@ class StockSummaryItem {
 
   factory StockSummaryItem.fromJson(Map<String, dynamic> json) {
     final whMap = <String, int>{};
-    if (json['warehouseStock'] != null) {
-      final map = json['warehouseStock'] as Map<String, dynamic>;
-      map.forEach((key, value) {
-        whMap[key] = (value as num).toInt();
+    final rawWh =
+        json['warehouseQuantities'] ?? json['whQuantities'] ?? json['warehouseStock'];
+    if (rawWh is Map) {
+      rawWh.forEach((key, value) {
+        if (value is num) {
+          whMap[key.toString()] = value.toInt();
+        }
       });
     }
 
-    final onHand = (json['onHand'] as num?)?.toInt() ?? 0;
+    final onHand = ((json['totalOnHand'] ?? json['onHand']) as num?)?.toInt() ?? 0;
     final reorder = (json['reorderLevel'] as num?)?.toInt() ?? 0;
     final avgCost = (json['avgCost'] as num?)?.toDouble() ?? 0.0;
-    final stockVal = (json['stockValue'] as num?)?.toDouble() ?? (onHand * avgCost);
+    final stockVal = ((json['totalStockValue'] ?? json['stockValue']) as num?)?.toDouble() ?? (onHand * avgCost);
 
     String statusStr = json['status'] as String? ?? '';
     if (statusStr.isEmpty) {
       if (onHand <= 0) {
         statusStr = 'OUT_OF_STOCK';
       } else if (onHand <= reorder) {
-        statusStr = 'LOW';
+        statusStr = 'LOW_STOCK';
       } else {
         statusStr = 'IN_STOCK';
       }
     }
 
     return StockSummaryItem(
-      id: json['id'] as int? ?? 0,
+      id: ((json['itemId'] ?? json['id']) as num?)?.toInt() ?? 0,
       sku: json['sku'] as String? ?? '',
       name: json['name'] as String? ?? '',
-      category: json['category'] as String? ?? '',
+      categoryId: (json['categoryId'] as num?)?.toInt(),
+      category: (json['categoryName'] as String?) ?? (json['category'] as String? ?? ''),
       warehouseStock: whMap,
       onHand: onHand,
       reorderLevel: reorder,
@@ -143,7 +149,7 @@ class StockSummaryItem {
       stockValue: stockVal,
       status: statusStr,
       barcode: json['barcode'] as String? ?? '',
-      unit: json['unit'] as String? ?? 'Units',
+      unit: json['unit'] as String? ?? 'PCS',
     );
   }
 
@@ -187,13 +193,13 @@ class StockKpis {
 
   factory StockKpis.fromJson(Map<String, dynamic> json) {
     return StockKpis(
-      totalStockValue: (json['totalStockValue'] as num?)?.toDouble() ?? 612500.0,
-      activeSkus: (json['activeSkus'] as num?)?.toInt() ?? 148,
-      totalWarehouses: (json['totalWarehouses'] as num?)?.toInt() ?? 2,
-      belowReorderCount: (json['belowReorderCount'] as num?)?.toInt() ?? 7,
-      suggestedPoValue: (json['suggestedPoValue'] as num?)?.toDouble() ?? 84200.0,
-      outOfStockCount: (json['outOfStockCount'] as num?)?.toInt() ?? 2,
-      openQuotationsCount: (json['openQuotationsCount'] as num?)?.toInt() ?? 1,
+      totalStockValue: (json['totalStockValue'] as num?)?.toDouble() ?? 0.0,
+      activeSkus: (json['activeSkus'] as num?)?.toInt() ?? 0,
+      totalWarehouses: (json['totalWarehouses'] as num?)?.toInt() ?? 0,
+      belowReorderCount: (json['belowReorderCount'] as num?)?.toInt() ?? 0,
+      suggestedPoValue: (json['suggestedPoValue'] as num?)?.toDouble() ?? 0.0,
+      outOfStockCount: (json['outOfStockCount'] as num?)?.toInt() ?? 0,
+      openQuotationsCount: (json['openQuotationsCount'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -216,6 +222,7 @@ class StockMovement {
   final String sku;
   final String itemName;
   final String warehouseCode;
+  final String warehouseName;
   final String movementDate;
   final String movementType; // 'OPENING', 'PURCHASE', 'SALE', 'ADJUSTMENT_IN', 'ADJUSTMENT_OUT', 'TRANSFER_IN', 'TRANSFER_OUT'
   final double quantity; // + in / - out
@@ -224,6 +231,7 @@ class StockMovement {
   final double balanceQty;
   final String sourceType; // 'INVOICE', 'BILL', 'ADJUSTMENT', 'TRANSFER', 'OPENING'
   final String sourceRef;
+  final int? sourceId;
 
   const StockMovement({
     required this.id,
@@ -231,6 +239,7 @@ class StockMovement {
     required this.sku,
     required this.itemName,
     required this.warehouseCode,
+    this.warehouseName = '',
     required this.movementDate,
     required this.movementType,
     required this.quantity,
@@ -239,23 +248,28 @@ class StockMovement {
     required this.balanceQty,
     required this.sourceType,
     required this.sourceRef,
+    this.sourceId,
   });
 
   factory StockMovement.fromJson(Map<String, dynamic> json) {
+    final sourceId = (json['sourceId'] ?? json['source_id']) as int?;
+    final rawSourceRef = (json['sourceRef'] ?? json['source_ref']) as String?;
     return StockMovement(
-      id: json['id'] as int? ?? 0,
-      itemId: json['itemId'] as int? ?? (json['item_id'] as int? ?? 0),
-      sku: json['sku'] as String? ?? '',
-      itemName: json['itemName'] as String? ?? (json['item_name'] as String? ?? ''),
-      warehouseCode: json['warehouseCode'] as String? ?? (json['warehouse_code'] as String? ?? ''),
-      movementDate: json['movementDate'] as String? ?? (json['movement_date'] as String? ?? ''),
-      movementType: json['movementType'] as String? ?? (json['movement_type'] as String? ?? ''),
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      itemId: ((json['itemId'] ?? json['item_id']) as num?)?.toInt() ?? 0,
+      sku: (json['itemSku'] as String?) ?? (json['sku'] as String? ?? ''),
+      itemName: (json['itemName'] as String?) ?? (json['item_name'] as String? ?? ''),
+      warehouseCode: (json['warehouseCode'] as String?) ?? (json['warehouse_code'] as String? ?? ''),
+      warehouseName: (json['warehouseName'] as String?) ?? (json['warehouse_name'] as String? ?? ''),
+      movementDate: (json['movementDate'] as String?) ?? (json['movement_date'] as String?) ?? (json['createdAt'] as String? ?? ''),
+      movementType: (json['movementType'] as String?) ?? (json['movement_type'] as String? ?? ''),
       quantity: (json['quantity'] as num?)?.toDouble() ?? 0.0,
-      unitCost: (json['unitCost'] as num?)?.toDouble() ?? ((json['unit_cost'] as num?)?.toDouble() ?? 0.0),
-      totalCost: (json['totalCost'] as num?)?.toDouble() ?? ((json['total_cost'] as num?)?.toDouble() ?? 0.0),
-      balanceQty: (json['balanceQty'] as num?)?.toDouble() ?? ((json['balance_qty'] as num?)?.toDouble() ?? 0.0),
-      sourceType: json['sourceType'] as String? ?? (json['source_type'] as String? ?? ''),
-      sourceRef: json['sourceRef'] as String? ?? (json['source_ref'] as String? ?? ''),
+      unitCost: ((json['unitCost'] ?? json['unit_cost']) as num?)?.toDouble() ?? 0.0,
+      totalCost: ((json['totalCost'] ?? json['total_cost']) as num?)?.toDouble() ?? 0.0,
+      balanceQty: ((json['balanceQty'] ?? json['balance_qty']) as num?)?.toDouble() ?? 0.0,
+      sourceType: (json['sourceType'] as String?) ?? (json['source_type'] as String? ?? ''),
+      sourceRef: rawSourceRef ?? (sourceId != null ? '#$sourceId' : ''),
+      sourceId: sourceId,
     );
   }
 
@@ -566,4 +580,144 @@ class StockTransfer {
     'total_value': totalValue,
     'lines': lines.map((l) => l.toJson()).toList(),
   };
+}
+
+/// Full catalog item DTO matching Angular Item & ItemRequest (Part 8 parity)
+@immutable
+class InventoryItemDetail {
+  final int id;
+  final String sku;
+  final String? barcode;
+  final String name;
+  final int? categoryId;
+  final String? categoryName;
+  final String itemType; // 'INVENTORY', 'NON_INVENTORY', 'SERVICE'
+  final String unit;
+  final String costingMethod; // 'WEIGHTED_AVERAGE', 'FIFO', 'STANDARD'
+  final double salesPrice;
+  final double purchasePrice;
+  final int reorderLevel;
+  final int reorderQty;
+  final int? incomeAccountId;
+  final int? cogsAccountId;
+  final int? inventoryAccountId;
+  final int? taxRateId;
+  final bool isActive;
+  final double? totalOnHand;
+
+  const InventoryItemDetail({
+    required this.id,
+    required this.sku,
+    this.barcode,
+    required this.name,
+    this.categoryId,
+    this.categoryName,
+    this.itemType = 'INVENTORY',
+    this.unit = 'PCS',
+    this.costingMethod = 'WEIGHTED_AVERAGE',
+    this.salesPrice = 0.0,
+    this.purchasePrice = 0.0,
+    this.reorderLevel = 0,
+    this.reorderQty = 0,
+    this.incomeAccountId,
+    this.cogsAccountId,
+    this.inventoryAccountId,
+    this.taxRateId,
+    this.isActive = true,
+    this.totalOnHand,
+  });
+
+  factory InventoryItemDetail.fromJson(Map<String, dynamic> json) {
+    return InventoryItemDetail(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      sku: json['sku'] as String? ?? '',
+      barcode: json['barcode'] as String?,
+      name: json['name'] as String? ?? '',
+      categoryId: (json['categoryId'] as num?)?.toInt() ?? (json['category_id'] as num?)?.toInt(),
+      categoryName: json['categoryName'] as String? ?? json['category'] as String?,
+      itemType: json['itemType'] as String? ?? json['item_type'] as String? ?? 'INVENTORY',
+      unit: json['unit'] as String? ?? 'PCS',
+      costingMethod: json['costingMethod'] as String? ?? json['costing_method'] as String? ?? 'WEIGHTED_AVERAGE',
+      salesPrice: (json['salesPrice'] as num?)?.toDouble() ?? (json['sales_price'] as num?)?.toDouble() ?? 0.0,
+      purchasePrice: (json['purchasePrice'] as num?)?.toDouble() ?? (json['purchase_price'] as num?)?.toDouble() ?? (json['avgCost'] as num?)?.toDouble() ?? 0.0,
+      reorderLevel: (json['reorderLevel'] as num?)?.toInt() ?? (json['reorder_level'] as num?)?.toInt() ?? 0,
+      reorderQty: (json['reorderQty'] as num?)?.toInt() ?? (json['reorder_qty'] as num?)?.toInt() ?? 0,
+      incomeAccountId: (json['incomeAccountId'] as num?)?.toInt() ?? (json['income_account_id'] as num?)?.toInt(),
+      cogsAccountId: (json['cogsAccountId'] as num?)?.toInt() ?? (json['cogs_account_id'] as num?)?.toInt(),
+      inventoryAccountId: (json['inventoryAccountId'] as num?)?.toInt() ?? (json['inventory_account_id'] as num?)?.toInt(),
+      taxRateId: (json['taxRateId'] as num?)?.toInt() ?? (json['tax_rate_id'] as num?)?.toInt(),
+      isActive: json['isActive'] as bool? ?? json['is_active'] as bool? ?? true,
+      totalOnHand: (json['totalOnHand'] as num?)?.toDouble() ?? (json['onHand'] as num?)?.toDouble(),
+    );
+  }
+
+  Map<String, dynamic> toRequestJson() => {
+        'sku': sku,
+        if (barcode != null && barcode!.isNotEmpty) 'barcode': barcode,
+        'name': name,
+        if (categoryId != null) 'categoryId': categoryId,
+        'itemType': itemType,
+        'unit': unit,
+        'costingMethod': costingMethod,
+        'salesPrice': salesPrice,
+        'purchasePrice': purchasePrice,
+        'reorderLevel': reorderLevel,
+        'reorderQty': reorderQty,
+        if (incomeAccountId != null) 'incomeAccountId': incomeAccountId,
+        if (cogsAccountId != null) 'cogsAccountId': cogsAccountId,
+        if (inventoryAccountId != null) 'inventoryAccountId': inventoryAccountId,
+        if (taxRateId != null) 'taxRateId': taxRateId,
+        'isActive': isActive,
+      };
+}
+
+@immutable
+class StockBalanceRecord {
+  final int id;
+  final int itemId;
+  final String itemSku;
+  final String itemName;
+  final int warehouseId;
+  final double qtyOnHand;
+  final double avgCost;
+  final double stockValue;
+
+  const StockBalanceRecord({
+    required this.id,
+    required this.itemId,
+    required this.itemSku,
+    required this.itemName,
+    required this.warehouseId,
+    required this.qtyOnHand,
+    required this.avgCost,
+    required this.stockValue,
+  });
+
+  factory StockBalanceRecord.fromJson(Map<String, dynamic> json) {
+    return StockBalanceRecord(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      itemId: ((json['itemId'] ?? json['item_id']) as num?)?.toInt() ?? 0,
+      itemSku: (json['itemSku'] as String?) ?? (json['sku'] as String? ?? ''),
+      itemName: (json['itemName'] as String?) ?? (json['name'] as String? ?? ''),
+      warehouseId: ((json['warehouseId'] ?? json['warehouse_id']) as num?)?.toInt() ?? 0,
+      qtyOnHand: ((json['qtyOnHand'] ?? json['qty_on_hand'] ?? json['onHand']) as num?)?.toDouble() ?? 0.0,
+      avgCost: ((json['avgCost'] ?? json['avg_cost']) as num?)?.toDouble() ?? 0.0,
+      stockValue: ((json['stockValue'] ?? json['stock_value']) as num?)?.toDouble() ?? 0.0,
+    );
+  }
+}
+
+@immutable
+class InventorySimpleOption {
+  final int id;
+  final String code;
+  final String name;
+  final String type;
+
+  const InventorySimpleOption({
+    required this.id,
+    required this.code,
+    required this.name,
+    this.type = '',
+  });
 }

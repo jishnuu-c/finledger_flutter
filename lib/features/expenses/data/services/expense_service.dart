@@ -496,10 +496,217 @@ class ExpenseService {
     return result;
   }
 
-  /// Approve expense (POST /api/v1/expenses/{id}/approve)
-  Future<Expense> approveExpense(int id) async {
+  /// Fetch paged expenses (GET /api/v1/expenses) matching Angular ExpenseListComponent
+  Future<ExpensePageResult> getExpensesPage({
+    String tab = 'all',
+    String? status,
+    String? from,
+    String? to,
+    int page = 0,
+    int size = 15,
+  }) async {
+    final queryParams = <String, dynamic>{
+      'tab': tab,
+      'page': page,
+      'size': size,
+      if (status != null && status.isNotEmpty) 'status': status,
+      if (from != null && from.isNotEmpty) 'from': from,
+      if (to != null && to.isNotEmpty) 'to': to,
+    };
+
+    final response = await _dio?.get(Endpoints.expenses, queryParameters: queryParams);
+    if (response != null && response.data != null) {
+      final raw = response.data;
+      if (raw is Map<String, dynamic>) {
+        final rawList = (raw['content'] ?? raw['data'] ?? <dynamic>[]) as List<dynamic>;
+        final items = rawList
+            .whereType<Map<String, dynamic>>()
+            .map(Expense.fromJson)
+            .toList();
+        return ExpensePageResult(
+          content: items,
+          page: (raw['page'] as num?)?.toInt() ?? page,
+          size: (raw['size'] as num?)?.toInt() ?? size,
+          totalElements: (raw['totalElements'] as num?)?.toInt() ?? items.length,
+          totalPages: (raw['totalPages'] as num?)?.toInt() ?? 1,
+        );
+      } else if (raw is List) {
+        final items = raw
+            .whereType<Map<String, dynamic>>()
+            .map(Expense.fromJson)
+            .toList();
+        return ExpensePageResult(
+          content: items,
+          page: 0,
+          size: items.length,
+          totalElements: items.length,
+          totalPages: 1,
+        );
+      }
+    }
+    return const ExpensePageResult(
+      content: [],
+      page: 0,
+      size: 15,
+      totalElements: 0,
+      totalPages: 0,
+    );
+  }
+
+  /// Fetch all active expense categories (GET /api/v1/expense-categories/all)
+  Future<List<ExpenseCategory>> getAllActiveCategories() async {
     try {
-      final response = await _dio?.post('${Endpoints.expenses}/$id/approve');
+      final response = await _dio?.get(Endpoints.expenseCategoriesAll);
+      if (response != null && response.data != null) {
+        final raw = response.data;
+        final list = raw is List
+            ? raw
+            : (raw is Map && raw['data'] is List ? raw['data'] as List : <dynamic>[]);
+        return list
+            .whereType<Map<String, dynamic>>()
+            .map(ExpenseCategory.fromJson)
+            .toList();
+      }
+    } catch (_) {
+      // Non-fatal fallback
+    }
+    return [];
+  }
+
+  /// Fetch bank/cash accounts for reimbursement modal (GET /api/v1/bank-accounts)
+  Future<List<ExpenseBankAccountOption>> getBankAccounts() async {
+    try {
+      final response = await _dio?.get(Endpoints.bankAccounts);
+      if (response != null && response.data != null) {
+        final raw = response.data;
+        final list = raw is List
+            ? raw
+            : (raw is Map && raw['content'] is List
+                ? raw['content'] as List
+                : (raw is Map && raw['data'] is List ? raw['data'] as List : <dynamic>[]));
+        return list
+            .whereType<Map<String, dynamic>>()
+            .map(ExpenseBankAccountOption.fromJson)
+            .toList();
+      }
+    } catch (_) {
+      // Non-fatal
+    }
+    return [];
+  }
+
+  /// Batch reimburse approved employee claims (POST /api/v1/expenses/reimburse)
+  Future<Map<String, dynamic>> reimburseExpensesBatch({
+    required List<int> expenseIds,
+    required int bankAccountId,
+    required String paymentDate,
+  }) async {
+    if (_dio == null) throw Exception('Network client not initialized');
+    final response = await _dio.post(
+      '${Endpoints.expenses}/reimburse',
+      data: {
+        'expenseIds': expenseIds,
+        'bankAccountId': bankAccountId,
+        'paymentDate': paymentDate,
+      },
+    );
+    if (response.data is Map<String, dynamic>) {
+      return response.data as Map<String, dynamic>;
+    }
+    return {'processedCount': expenseIds.length, 'totalAmount': 0.0};
+  }
+
+  /// Fetch tax rates for expense form (GET /api/v1/tax-rates)
+  Future<List<Map<String, dynamic>>> getExpenseTaxRates() async {
+    try {
+      final response = await _dio?.get(Endpoints.taxRates);
+      if (response != null && response.data != null) {
+        final raw = response.data;
+        final list = raw is List
+            ? raw
+            : (raw is Map && raw['data'] is List ? raw['data'] as List : <dynamic>[]);
+        return list.whereType<Map<String, dynamic>>().toList();
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  /// Fetch cost centers for expense form (GET /api/v1/cost-centers)
+  Future<List<Map<String, dynamic>>> getExpenseCostCenters() async {
+    try {
+      final response = await _dio?.get(Endpoints.costCenters);
+      if (response != null && response.data != null) {
+        final raw = response.data;
+        final list = raw is List
+            ? raw
+            : (raw is Map && raw['data'] is List ? raw['data'] as List : <dynamic>[]);
+        return list.whereType<Map<String, dynamic>>().toList();
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  /// Fetch active customers for billable expense lines (GET /api/v1/customers?isActive=true)
+  Future<List<Map<String, dynamic>>> getExpenseCustomers() async {
+    try {
+      final response = await _dio?.get(Endpoints.customers, queryParameters: {'isActive': true});
+      if (response != null && response.data != null) {
+        final raw = response.data;
+        final list = raw is List
+            ? raw
+            : (raw is Map && raw['content'] is List
+                ? raw['content'] as List
+                : (raw is Map && raw['data'] is List ? raw['data'] as List : <dynamic>[]));
+        return list.whereType<Map<String, dynamic>>().toList();
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  /// Fetch employees/users for claimant dropdown (GET /api/v1/users)
+  Future<List<Map<String, dynamic>>> getEmployees() async {
+    try {
+      final response = await _dio?.get(Endpoints.users);
+      if (response != null && response.data != null) {
+        final raw = response.data;
+        final list = raw is List
+            ? raw
+            : (raw is Map && raw['content'] is List
+                ? raw['content'] as List
+                : (raw is Map && raw['data'] is List ? raw['data'] as List : <dynamic>[]));
+        return list.whereType<Map<String, dynamic>>().toList();
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  /// Create expense from Angular CreateExpenseRequest payload (POST /api/v1/expenses)
+  Future<Expense> createExpensePayload(Map<String, dynamic> payload) async {
+    if (_dio == null) throw Exception('Network client not initialized');
+    final response = await _dio.post(Endpoints.expenses, data: payload);
+    final data = response.data is Map<String, dynamic>
+        ? (response.data['data'] ?? response.data)
+        : response.data;
+    return Expense.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Submit draft expense for approval (POST /api/v1/expenses/{id}/submit)
+  Future<Expense> submitExpenseById(int id) async {
+    if (_dio == null) throw Exception('Network client not initialized');
+    final response = await _dio.post('${Endpoints.expenses}/$id/submit', data: <String, dynamic>{});
+    final data = response.data is Map<String, dynamic>
+        ? (response.data['data'] ?? response.data)
+        : response.data;
+    return Expense.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Approve expense (POST /api/v1/expenses/{id}/approve)
+  Future<Expense> approveExpense(int id, {String comment = 'Approved inline'}) async {
+    try {
+      final response = await _dio?.post(
+        '${Endpoints.expenses}/$id/approve',
+        data: {'comment': comment},
+      );
       if (response != null && response.data != null) {
         return Expense.fromJson(response.data as Map<String, dynamic>);
       }

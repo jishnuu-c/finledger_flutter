@@ -17,81 +17,107 @@ class BankAccount {
     required this.glAccountId,
   });
 
-  String get displayName => '$name ($code)';
+  String get displayName => '$name ($currency)';
 
   factory BankAccount.fromJson(Map<String, dynamic> json) {
     return BankAccount(
-      id: json['id'] as int? ?? 1,
+      id: (json['id'] as num?)?.toInt() ?? 1,
       code: json['code'] as String? ?? '1110',
       name: json['name'] as String? ?? 'Emirates NBD - Current',
       iban: json['iban'] as String? ?? '',
-      currency: json['currency'] as String? ?? 'AED',
+      currency: json['currencyCode'] as String? ??
+          (json['currency'] as String? ?? 'AED'),
       currentBalance: (json['currentBalance'] as num?)?.toDouble() ?? 0.0,
-      glAccountId: json['glAccountId'] as int? ?? 1110,
+      glAccountId: (json['glAccountId'] as num?)?.toInt() ?? 1110,
     );
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'code': code,
-    'name': name,
-    'iban': iban,
-    'currency': currency,
-    'currentBalance': currentBalance,
-    'glAccountId': glAccountId,
-  };
+        'id': id,
+        'code': code,
+        'name': name,
+        'iban': iban,
+        'currencyCode': currency,
+        'currentBalance': currentBalance,
+        'glAccountId': glAccountId,
+      };
 }
 
 class BankStatementLine {
   final String id;
+  final int? apiId;
   final String date;
   final String description;
+  final String reference;
   final double amount;
   bool isChecked;
   String? matchRef;
   bool isSuggested;
   bool requiresCreateEntry;
+  String matchStatus; // 'UNMATCHED', 'SUGGESTED', 'MATCHED', 'IGNORED'
 
   BankStatementLine({
     required this.id,
+    this.apiId,
     required this.date,
     required this.description,
+    this.reference = '',
     required this.amount,
     this.isChecked = false,
     this.matchRef,
     this.isSuggested = false,
     this.requiresCreateEntry = false,
-  });
+    String? matchStatus,
+  }) : matchStatus = matchStatus ??
+            (isChecked ? 'MATCHED' : (isSuggested ? 'SUGGESTED' : 'UNMATCHED'));
 
   factory BankStatementLine.fromJson(Map<String, dynamic> json) {
+    final rawStatus = json['matchStatus'] as String?;
+    final isCheckedVal =
+        rawStatus != null ? rawStatus == 'MATCHED' : (json['isChecked'] as bool? ?? false);
+    final isSuggestedVal =
+        rawStatus != null ? rawStatus == 'SUGGESTED' : (json['isSuggested'] as bool? ?? false);
+
     return BankStatementLine(
       id: json['id']?.toString() ?? '',
-      date: json['date'] as String? ?? '',
+      apiId: (json['id'] as num?)?.toInt(),
+      date: json['txnDate'] as String? ?? (json['date'] as String? ?? ''),
       description: json['description'] as String? ?? '',
+      reference: json['reference'] as String? ?? '',
       amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
-      isChecked: json['isChecked'] as bool? ?? false,
-      matchRef: json['matchRef'] as String?,
-      isSuggested: json['isSuggested'] as bool? ?? false,
+      isChecked: isCheckedVal,
+      matchRef: json['matchRef'] as String? ??
+          (json['matchedJournalLineId'] != null
+              ? '#${json['matchedJournalLineId']}'
+              : null),
+      isSuggested: isSuggestedVal,
       requiresCreateEntry: json['requiresCreateEntry'] as bool? ?? false,
+      matchStatus: rawStatus,
     );
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'date': date,
-    'description': description,
-    'amount': amount,
-    'isChecked': isChecked,
-    'matchRef': matchRef,
-    'isSuggested': isSuggested,
-    'requiresCreateEntry': requiresCreateEntry,
-  };
+        'id': id,
+        'txnDate': date,
+        'description': description,
+        'reference': reference,
+        'amount': amount,
+        'isChecked': isChecked,
+        'matchRef': matchRef,
+        'isSuggested': isSuggested,
+        'requiresCreateEntry': requiresCreateEntry,
+        'matchStatus': matchStatus,
+      };
 }
 
 class BookTransaction {
   final String id;
+  final int? journalLineId;
   final String date;
   final String reference;
+  final String description;
+  final double debit;
+  final double credit;
   final double amount;
   bool isChecked;
   bool isCleared;
@@ -99,66 +125,133 @@ class BookTransaction {
 
   BookTransaction({
     required this.id,
+    this.journalLineId,
     required this.date,
     required this.reference,
+    this.description = '',
+    double? debit,
+    double? credit,
     required this.amount,
     this.isChecked = false,
     this.isCleared = false,
     this.matchedStatementLineId,
-  });
+  })  : debit = debit ?? (amount > 0 ? amount : 0.0),
+        credit = credit ?? (amount < 0 ? amount.abs() : 0.0);
 
   factory BookTransaction.fromJson(Map<String, dynamic> json) {
+    final debitVal = (json['debit'] as num?)?.toDouble() ?? 0.0;
+    final creditVal = (json['credit'] as num?)?.toDouble() ?? 0.0;
+    final net = (json['netAmount'] as num?)?.toDouble() ??
+        (json['amount'] as num?)?.toDouble() ??
+        (debitVal - creditVal);
+    final reconciled =
+        json['isReconciled'] as bool? ?? (json['isChecked'] as bool? ?? false);
+
     return BookTransaction(
-      id: json['id']?.toString() ?? '',
-      date: json['date'] as String? ?? '',
-      reference: json['reference'] as String? ?? '',
-      amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
-      isChecked: json['isChecked'] as bool? ?? false,
-      isCleared: json['isCleared'] as bool? ?? false,
-      matchedStatementLineId: json['matchedStatementLineId'] as String?,
+      id: (json['journalLineId'] ?? json['id'])?.toString() ?? '',
+      journalLineId: (json['journalLineId'] as num?)?.toInt(),
+      date: json['entryDate'] as String? ?? (json['date'] as String? ?? ''),
+      reference: json['entryNo'] as String? ??
+          (json['reference'] as String? ?? ''),
+      description: json['description'] as String? ??
+          (json['reference'] as String? ?? ''),
+      debit: debitVal,
+      credit: creditVal,
+      amount: net,
+      isChecked: reconciled,
+      isCleared: reconciled || (json['isCleared'] as bool? ?? false),
+      matchedStatementLineId: json['matchedStatementLineId']?.toString(),
     );
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'date': date,
-    'reference': reference,
-    'amount': amount,
-    'isChecked': isChecked,
-    'isCleared': isCleared,
-    'matchedStatementLineId': matchedStatementLineId,
-  };
+        'id': id,
+        'journalLineId': journalLineId,
+        'entryDate': date,
+        'entryNo': reference,
+        'description': description,
+        'debit': debit,
+        'credit': credit,
+        'netAmount': amount,
+        'isReconciled': isChecked,
+        'isCleared': isCleared,
+        'matchedStatementLineId': matchedStatementLineId,
+      };
 }
 
 class BankReconciliationSession {
+  final int? reconciliationId;
   final int bankAccountId;
   final String bankAccountName;
   final String statementDate;
   double statementEndingBalance;
   double baseClearedBalance;
+  final double? apiBookBalance;
+  final double? apiDifference;
+  final int? apiMatchedCount;
+  final int? apiUnmatchedStmtCount;
+  final int? apiUnmatchedBookCount;
+  final String status; // 'IN_PROGRESS', 'COMPLETED'
   List<BankStatementLine> statementLines;
   List<BookTransaction> bookTransactions;
   bool isFinished;
 
   BankReconciliationSession({
+    this.reconciliationId,
     required this.bankAccountId,
     required this.bankAccountName,
     required this.statementDate,
     required this.statementEndingBalance,
     required this.baseClearedBalance,
+    this.apiBookBalance,
+    this.apiDifference,
+    this.apiMatchedCount,
+    this.apiUnmatchedStmtCount,
+    this.apiUnmatchedBookCount,
+    String? status,
     required this.statementLines,
     required this.bookTransactions,
     this.isFinished = false,
-  });
+  }) : status = status ?? (isFinished ? 'COMPLETED' : 'IN_PROGRESS');
+
+  factory BankReconciliationSession.fromApiJson(Map<String, dynamic> json) {
+    final stmtLines = (json['statementLines'] as List? ?? [])
+        .whereType<Map>()
+        .map((e) => BankStatementLine.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+    final bookTxs = (json['bookTransactions'] as List? ?? [])
+        .whereType<Map>()
+        .map((e) => BookTransaction.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+    final statusStr = json['status'] as String? ?? 'IN_PROGRESS';
+
+    return BankReconciliationSession(
+      reconciliationId: (json['id'] as num?)?.toInt(),
+      bankAccountId: (json['bankAccountId'] as num?)?.toInt() ?? 1,
+      bankAccountName: json['bankAccountName'] as String? ?? '',
+      statementDate: json['statementDate'] as String? ?? '',
+      statementEndingBalance:
+          (json['statementBalance'] as num?)?.toDouble() ??
+              (json['statementEndingBalance'] as num?)?.toDouble() ??
+              0.0,
+      baseClearedBalance:
+          (json['baseClearedBalance'] as num?)?.toDouble() ?? 0.0,
+      apiBookBalance: (json['bookBalance'] as num?)?.toDouble(),
+      apiDifference: (json['difference'] as num?)?.toDouble(),
+      apiMatchedCount: (json['matchedCount'] as num?)?.toInt(),
+      apiUnmatchedStmtCount:
+          (json['unmatchedStatementCount'] as num?)?.toInt(),
+      apiUnmatchedBookCount: (json['unmatchedBookCount'] as num?)?.toInt(),
+      status: statusStr,
+      isFinished: statusStr == 'COMPLETED',
+      statementLines: stmtLines,
+      bookTransactions: bookTxs,
+    );
+  }
 
   /// Dynamic cleared book balance calculated from base cleared balance + checked book transactions
   double get clearedBookBalance {
-    // In double-entry accounting reconciliation:
-    // Base book balance + checked cleared transactions
-    // For Figure 15:
-    // Base starting balance is 689,700.00
-    // Checked transactions: RCT-2026-0219 (+18,900) + PAY-2026-0144 (-6,300) = +12,600
-    // 689,700 + 12,600 = 702,300.00
+    if (apiBookBalance != null) return apiBookBalance!;
     double sum = baseClearedBalance;
     for (final tx in bookTransactions) {
       if (tx.isChecked) {
@@ -170,11 +263,24 @@ class BankReconciliationSession {
 
   /// Difference = statementEndingBalance - clearedBookBalance
   double get difference {
+    if (apiDifference != null) return (apiDifference! * 100).roundToDouble() / 100;
     final diff = statementEndingBalance - clearedBookBalance;
-    // Round to 2 decimal places to avoid IEEE 754 precision issues
     return (diff * 100).roundToDouble() / 100;
   }
 
+  int get matchedCount =>
+      apiMatchedCount ??
+      statementLines.where((l) => l.isChecked || l.matchStatus == 'MATCHED').length;
+
+  int get unmatchedStatementCount =>
+      apiUnmatchedStmtCount ??
+      statementLines.where((l) => !l.isChecked && l.matchStatus != 'MATCHED').length;
+
+  int get unmatchedBookCount =>
+      apiUnmatchedBookCount ??
+      bookTransactions.where((b) => !b.isChecked && !b.isCleared).length;
+
   /// Finish button is ONLY enabled when difference == 0.00
-  bool get canFinishReconciliation => difference.abs() < 0.001;
+  bool get canFinishReconciliation =>
+      difference.abs() < 0.001 && status != 'COMPLETED';
 }

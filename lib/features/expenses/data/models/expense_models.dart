@@ -9,6 +9,7 @@ class ExpenseCategory {
   final String accountCode;
   final String accountName;
   final double defaultTaxRatePct;
+  final int? defaultTaxRateId;
   final String defaultTaxRateName;
   final double? limitPerClaim;
   final bool receiptRequired;
@@ -21,6 +22,7 @@ class ExpenseCategory {
     required this.accountCode,
     required this.accountName,
     this.defaultTaxRatePct = 5.0,
+    this.defaultTaxRateId,
     this.defaultTaxRateName = 'VAT 5%',
     this.limitPerClaim,
     this.receiptRequired = true,
@@ -35,6 +37,7 @@ class ExpenseCategory {
       accountCode: json['accountCode'] as String? ?? '6100',
       accountName: json['accountName'] as String? ?? 'Operating Expense',
       defaultTaxRatePct: (json['defaultTaxRatePct'] as num?)?.toDouble() ?? 5.0,
+      defaultTaxRateId: (json['defaultTaxRateId'] ?? json['default_tax_rate_id']) as int?,
       defaultTaxRateName: json['defaultTaxRateName'] as String? ?? 'VAT 5%',
       limitPerClaim: (json['limit_per_claim'] as num?)?.toDouble() ?? (json['limitPerClaim'] as num?)?.toDouble(),
       receiptRequired: json['receipt_required'] as bool? ?? (json['receiptRequired'] as bool? ?? true),
@@ -138,7 +141,12 @@ class ExpenseLine {
     required this.totalAmount,
     this.receiptCount = 0,
     this.isReceiptMissing = false,
+    this.isBillable = false,
+    this.customerName,
   });
+
+  final bool isBillable;
+  final String? customerName;
 
   ExpenseLine copyWith({
     int? id,
@@ -194,8 +202,8 @@ class ExpenseLine {
       categoryId: json['category_id'] as int? ?? (json['categoryId'] as int? ?? 0),
       categoryName: json['categoryName'] as String? ?? (json['category'] as String? ?? ''),
       description: json['description'] as String? ?? '',
-      costCenter: json['cost_center'] as String? ?? (json['costCenter'] as String? ?? 'Sales'),
-      billableTo: json['billable_to'] as String? ?? json['billableTo'] as String?,
+      costCenter: json['costCenterName'] as String? ?? (json['cost_center'] as String? ?? (json['costCenter'] as String? ?? '')),
+      billableTo: json['customerName'] as String? ?? (json['billable_to'] as String? ?? json['billableTo'] as String?),
       amount: net,
       taxRateName: json['taxRateName'] as String? ?? 'VAT 5%',
       taxRatePct: (json['taxRatePct'] as num?)?.toDouble() ?? 5.0,
@@ -203,6 +211,8 @@ class ExpenseLine {
       totalAmount: total,
       receiptCount: (json['receiptCount'] as num?)?.toInt() ?? 0,
       isReceiptMissing: json['isReceiptMissing'] as bool? ?? false,
+      isBillable: json['isBillable'] as bool? ?? (json['is_billable'] as bool? ?? false),
+      customerName: json['customerName'] as String?,
     );
   }
 
@@ -249,6 +259,9 @@ class Expense {
   final String? submittedAt;
   final String? approvedBy;
   final String? rejectionReason;
+  final int? employeeUserId;
+  final String? journalEntryNo;
+  final List<ExpenseApprovalRecord> approvals;
   final List<ExpenseLine> lines;
   final List<ExpenseAttachment> attachments;
 
@@ -274,6 +287,9 @@ class Expense {
     this.submittedAt,
     this.approvedBy,
     this.rejectionReason,
+    this.employeeUserId,
+    this.journalEntryNo,
+    this.approvals = const [],
     this.lines = const [],
     this.attachments = const [],
   });
@@ -353,6 +369,13 @@ class Expense {
       submittedAt: json['submitted_at'] as String? ?? json['submittedAt'] as String?,
       approvedBy: json['approved_by'] as String? ?? json['approvedBy'] as String?,
       rejectionReason: json['rejection_reason'] as String? ?? json['rejectionReason'] as String?,
+      employeeUserId: (json['employeeUserId'] ?? json['employee_user_id']) as int?,
+      journalEntryNo: (json['journalEntryNo'] ?? json['journal_entry_no']) as String?,
+      approvals: (json['approvals'] as List<dynamic>?)
+              ?.whereType<Map<String, dynamic>>()
+              .map(ExpenseApprovalRecord.fromJson)
+              .toList() ??
+          [],
       lines: (json['lines'] as List<dynamic>?)
               ?.map((l) => ExpenseLine.fromJson(l as Map<String, dynamic>))
               .toList() ??
@@ -389,6 +412,74 @@ class Expense {
     'lines': lines.map((l) => l.toJson()).toList(),
     'attachments': attachments.map((a) => a.toJson()).toList(),
   };
+}
+
+@immutable
+class ExpenseApprovalRecord {
+  final int step;
+  final String approverName;
+  final String decision; // 'APPROVED' | 'REJECTED'
+  final String? comment;
+  final String? decidedAt;
+
+  const ExpenseApprovalRecord({
+    required this.step,
+    required this.approverName,
+    required this.decision,
+    this.comment,
+    this.decidedAt,
+  });
+
+  factory ExpenseApprovalRecord.fromJson(Map<String, dynamic> json) {
+    return ExpenseApprovalRecord(
+      step: (json['step'] as num?)?.toInt() ?? 1,
+      approverName: json['approverName'] as String? ?? (json['approver_name'] as String? ?? ''),
+      decision: json['decision'] as String? ?? '',
+      comment: json['comment'] as String?,
+      decidedAt: json['decidedAt'] as String? ?? json['decided_at'] as String?,
+    );
+  }
+}
+
+@immutable
+class ExpenseBankAccountOption {
+  final int id;
+  final String name;
+  final String currencyCode;
+  final String accountKind;
+
+  const ExpenseBankAccountOption({
+    required this.id,
+    required this.name,
+    required this.currencyCode,
+    required this.accountKind,
+  });
+
+  factory ExpenseBankAccountOption.fromJson(Map<String, dynamic> json) {
+    return ExpenseBankAccountOption(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      name: json['name'] as String? ?? '',
+      currencyCode: json['currencyCode'] as String? ?? (json['currency_code'] as String? ?? 'AED'),
+      accountKind: json['accountKind'] as String? ?? (json['account_kind'] as String? ?? 'BANK'),
+    );
+  }
+}
+
+@immutable
+class ExpensePageResult {
+  final List<Expense> content;
+  final int page;
+  final int size;
+  final int totalElements;
+  final int totalPages;
+
+  const ExpensePageResult({
+    required this.content,
+    required this.page,
+    required this.size,
+    required this.totalElements,
+    required this.totalPages,
+  });
 }
 
 /// 4 KPI Cards for Expenses (Figure 11, Page 20)

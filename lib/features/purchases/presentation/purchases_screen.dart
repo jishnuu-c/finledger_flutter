@@ -1,26 +1,51 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/theme/app_colors.dart';
+import 'package:intl/intl.dart';
 import '../../../core/localization/locale_provider.dart';
-import '../../../shared/widgets/rounded_card.dart';
+import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/has_permission.dart';
 import '../../../shared/widgets/status_chip.dart';
+import '../data/models/purchase_models.dart';
+import '../data/services/bill_service.dart';
+import '../data/services/payment_service.dart';
+import '../data/services/purchase_api_error.dart';
+import '../data/services/purchase_lookup_service.dart';
+import '../data/services/vendor_service.dart';
+import 'bill_list_screen.dart';
+import 'vendor_list_screen.dart';
+import 'widgets/purchase_service_resolver.dart';
 
-class PurchasesScreen extends StatefulWidget {
+class PurchasesScreen extends ConsumerStatefulWidget {
   final String initialTab;
+  final VendorService? vendorServiceOverride;
+  final BillService? billServiceOverride;
+  final PaymentService? paymentServiceOverride;
+  final PurchaseLookupService? lookupServiceOverride;
+  final Set<String>? grantedPermissionsOverride;
 
-  const PurchasesScreen({super.key, this.initialTab = 'bills'});
+  const PurchasesScreen({
+    super.key,
+    this.initialTab = 'bills',
+    this.vendorServiceOverride,
+    this.billServiceOverride,
+    this.paymentServiceOverride,
+    this.lookupServiceOverride,
+    this.grantedPermissionsOverride,
+  });
 
   @override
-  State<PurchasesScreen> createState() => _PurchasesScreenState();
+  ConsumerState<PurchasesScreen> createState() => _PurchasesScreenState();
 }
 
-class _PurchasesScreenState extends State<PurchasesScreen> {
+class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
   late String _activeTab;
 
   @override
   void initState() {
     super.initState();
-    _activeTab = widget.initialTab;
+    _activeTab = _normalizeTab(widget.initialTab);
   }
 
   @override
@@ -28,732 +53,607 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
     super.didUpdateWidget(oldWidget);
     if (widget.initialTab != oldWidget.initialTab) {
       setState(() {
-        _activeTab = widget.initialTab;
+        _activeTab = _normalizeTab(widget.initialTab);
       });
     }
   }
 
-  void _showNewBillDialog() {
-    final billNoController = TextEditingController(text: 'BILL-2026-004');
-    final vendorController = TextEditingController();
-    final amountController = TextEditingController();
+  String _normalizeTab(String tab) {
+    switch (tab) {
+      case 'vendors':
+      case 'payments':
+      case 'bills':
+        return tab;
+      default:
+        return 'bills';
+    }
+  }
 
-    showDialog(
-      context: context,
-      builder: (ctx) {
-        final screenWidth = MediaQuery.of(ctx).size.width;
-        final isMobile = screenWidth < 550;
-
-        return Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          insetPadding: EdgeInsets.symmetric(
-            horizontal: isMobile ? 16 : 28,
-            vertical: 24,
-          ),
-          child: Container(
-            width: isMobile ? screenWidth - 32 : 480,
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Dialog Header
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEFF6FF),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(Icons.receipt_long_rounded, color: Color(0xFF2563EB), size: 20),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        context.l10n.enterVendorBill,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      icon: const Icon(Icons.close, size: 20, color: AppColors.textMuted),
-                      splashRadius: 18,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const Divider(height: 1, color: AppColors.borderSubtle),
-                const SizedBox(height: 16),
-
-                // Form Fields
-                Text(
-                  context.l10n.billNumber,
-                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  height: 40,
-                  child: TextField(
-                    controller: billNoController,
-                    style: const TextStyle(fontSize: 13),
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.tag_rounded, size: 16, color: AppColors.textMuted),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: AppColors.border)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: AppColors.border)),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-
-                Text(
-                  context.l10n.vendor,
-                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  height: 40,
-                  child: TextField(
-                    controller: vendorController,
-                    style: const TextStyle(fontSize: 13),
-                    decoration: InputDecoration(
-                      hintText: 'e.g. Al-Futtaim Logistics',
-                      hintStyle: const TextStyle(fontSize: 12.5, color: AppColors.textMuted),
-                      prefixIcon: const Icon(Icons.store_outlined, size: 16, color: AppColors.textMuted),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: AppColors.border)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: AppColors.border)),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-
-                Text(
-                  '${context.l10n.totalAmount} (${context.l10n.currencyAed})',
-                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  height: 40,
-                  child: TextField(
-                    controller: amountController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    style: const TextStyle(fontSize: 13),
-                    decoration: InputDecoration(
-                      hintText: '0.00',
-                      hintStyle: const TextStyle(fontSize: 12.5, color: AppColors.textMuted),
-                      prefixIcon: const Icon(Icons.payments_outlined, size: 16, color: AppColors.textMuted),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: AppColors.border)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: const BorderSide(color: AppColors.border)),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 22),
-
-                // Dialog Actions
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    OutlinedButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.border),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        minimumSize: const Size(0, 38),
-                      ),
-                      child: Text(
-                        context.l10n.cancel,
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(context.l10n.vendorBillRecorded),
-                            backgroundColor: AppColors.paid,
-                          ),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2563EB),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                        minimumSize: const Size(0, 38),
-                        elevation: 0,
-                      ),
-                      child: Text(
-                        context.l10n.saveBill,
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+  void _selectTab(String tab) {
+    if (_activeTab == tab) return;
+    setState(() => _activeTab = tab);
   }
 
   @override
   Widget build(BuildContext context) {
-    final bills = [
-      {'num': 'BIL-2026-0344', 'vendor': 'Gulf Petrochem Distribution', 'date': '28-Oct-2026', 'dueDate': '27-Nov-2026', 'amount': 'AED 78,120.00', 'status': 'Partial'},
-      {'num': 'BIL-2026-0343', 'vendor': 'Schneider Electric UAE', 'date': '20-Oct-2026', 'dueDate': '19-Nov-2026', 'amount': 'AED 44,500.00', 'status': 'Paid'},
-      {'num': 'BIL-2026-0342', 'vendor': 'Al Habtoor Motors Spares', 'date': '14-Oct-2026', 'dueDate': '13-Nov-2026', 'amount': 'AED 29,800.00', 'status': 'Paid'},
-      {'num': 'BIL-2026-0341', 'vendor': 'Canon Middle East FZ', 'date': '02-Oct-2026', 'dueDate': '01-Nov-2026', 'amount': 'AED 12,350.00', 'status': 'Draft'},
-    ];
-
-    final vendors = [
-      {'code': 'VND-001', 'name': 'Gulf Petrochem Distribution', 'trn': '100928374600003', 'terms': 'Net 30', 'openPayables': 'AED 78,120.00', 'status': 'Active'},
-      {'code': 'VND-002', 'name': 'Schneider Electric UAE', 'trn': '100192837400003', 'terms': 'Net 30', 'openPayables': 'AED 0.00', 'status': 'Active'},
-      {'code': 'VND-003', 'name': 'Al Habtoor Motors Spares', 'trn': '100384726100003', 'terms': 'Net 30', 'openPayables': 'AED 0.00', 'status': 'Active'},
-      {'code': 'VND-004', 'name': 'Canon Middle East FZ', 'trn': '100582910200003', 'terms': 'Net 30', 'openPayables': 'AED 12,350.00', 'status': 'Active'},
-    ];
-
-    final payments = [
-      {'num': 'PAY-2026-0188', 'vendor': 'Schneider Electric UAE', 'bill': 'BIL-2026-0343', 'date': '22-Oct-2026', 'amount': 'AED 44,500.00', 'method': 'Bank Transfer', 'status': 'Cleared'},
-      {'num': 'PAY-2026-0187', 'vendor': 'Al Habtoor Motors Spares', 'bill': 'BIL-2026-0342', 'date': '16-Oct-2026', 'amount': 'AED 29,800.00', 'method': 'Cheque #4001', 'status': 'Cleared'},
-      {'num': 'PAY-2026-0186', 'vendor': 'Gulf Petrochem Distribution', 'bill': 'BIL-2026-0344', 'date': '30-Oct-2026', 'amount': 'AED 39,060.00', 'method': 'Bank Transfer', 'status': 'Cleared'},
-    ];
-
+    final l = context.l10n;
     final isMobile = MediaQuery.of(context).size.width < 768;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 16 : 28,
-        vertical: isMobile ? 16 : 24,
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        isMobile ? 16 : 24,
+        isMobile ? 14 : 20,
+        isMobile ? 16 : 24,
+        0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Breadcrumbs & Header
-          _buildBreadcrumbsAndHeader(isMobile),
-          const SizedBox(height: 18),
-
-          // KPI Summary Cards
-          _buildKpiCards(),
-          const SizedBox(height: 18),
-
-          // Sub-navigation tabs
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _buildTabButton('bills', '${context.l10n.bills} (4)', Icons.receipt_long_outlined),
-                const SizedBox(width: 8),
-                _buildTabButton('vendors', '${context.l10n.vendors} (4)', Icons.store_mall_directory_outlined),
-                const SizedBox(width: 8),
-                _buildTabButton('payments', '${context.l10n.payments} (3)', Icons.payments_outlined),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Active Tab Content
-          if (_activeTab == 'vendors') ...[
-            _buildVendorsTable(vendors),
-          ] else if (_activeTab == 'payments') ...[
-            _buildPaymentsTable(payments),
-          ] else ...[
-            _buildBillsTable(bills),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBreadcrumbsAndHeader(bool isMobile) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            InkWell(
-              onTap: () => context.go('/dashboard'),
-              child: Text(context.l10n.home, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
-            ),
-            const Text('  /  ', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-            Text(context.l10n.purchases, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
-          ],
-        ),
-        const SizedBox(height: 6),
-        if (isMobile) ...[
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Wrap(
+            spacing: 12,
+            runSpacing: 10,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                context.l10n.purchasesTitle,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                context.l10n.purchasesSubtitle,
-                style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton.icon(
-                onPressed: _showNewBillDialog,
-                icon: const Icon(Icons.add, size: 16, color: Colors.white),
-                label: Text('+ ${context.l10n.enterVendorBill}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2563EB),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  minimumSize: const Size(0, 40),
-                  elevation: 0,
-                ),
-              ),
-            ],
-          ),
-        ] else ...[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 620),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      context.l10n.purchasesTitle,
-                      style: const TextStyle(
-                        fontSize: 22,
+                      l.purchasesTitle,
+                      style: TextStyle(
+                        fontSize: isMobile ? 20 : 22,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
-                        letterSpacing: -0.5,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
-                      context.l10n.purchasesSubtitle,
-                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                      l.purchasesSubtitle,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 16),
-              ElevatedButton.icon(
-                onPressed: _showNewBillDialog,
-                icon: const Icon(Icons.add, size: 16, color: Colors.white),
-                label: Text('+ ${context.l10n.enterVendorBill}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2563EB),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  minimumSize: const Size(0, 40),
-                  elevation: 0,
-                ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  HasPermission(
+                    permission: 'PAYMENT_CREATE',
+                    grantedPermissionsOverride:
+                        widget.grantedPermissionsOverride,
+                    child: OutlinedButton.icon(
+                      onPressed: () =>
+                          context.go(AppRoutes.purchasesPaymentsNew),
+                      icon: const Icon(Icons.payments_outlined, size: 17),
+                      label: Text(l.recordPayment),
+                    ),
+                  ),
+                  HasPermission(
+                    permission: 'BILL_CREATE',
+                    grantedPermissionsOverride:
+                        widget.grantedPermissionsOverride,
+                    child: ElevatedButton.icon(
+                      onPressed: () => context.go(AppRoutes.purchasesBillsNew),
+                      icon: const Icon(Icons.add, size: 17),
+                      label: Text(l.enterVendorBill),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _HubTabChip(
+                  label: l.vendorBills,
+                  icon: Icons.receipt_long_outlined,
+                  selected: _activeTab == 'bills',
+                  onTap: () => _selectTab('bills'),
+                ),
+                const SizedBox(width: 8),
+                _HubTabChip(
+                  label: l.vendors,
+                  icon: Icons.storefront_outlined,
+                  selected: _activeTab == 'vendors',
+                  onTap: () => _selectTab('vendors'),
+                ),
+                const SizedBox(width: 8),
+                _HubTabChip(
+                  label: l.vendorPayments,
+                  icon: Icons.account_balance_wallet_outlined,
+                  selected: _activeTab == 'payments',
+                  onTap: () => _selectTab('payments'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: _buildTabBody(),
+          ),
         ],
-      ],
+      ),
     );
   }
 
-  Widget _buildKpiCards() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isDesktop = constraints.maxWidth >= 950;
-        final isTablet = constraints.maxWidth >= 550;
-        final cardWidth = isDesktop
-            ? (constraints.maxWidth - 36) / 4
-            : (isTablet ? (constraints.maxWidth - 12) / 2 : constraints.maxWidth);
-
-        final cards = [
-          _buildSummaryCard(
-            title: 'Total Payables',
-            value: 'AED 195,400',
-            valueColor: AppColors.textPrimary,
-            icon: Icons.receipt_long_rounded,
-            width: cardWidth,
-          ),
-          _buildSummaryCard(
-            title: 'Due in 30 Days',
-            value: 'AED 78,120',
-            valueColor: const Color(0xFFDC2626),
-            icon: Icons.schedule_rounded,
-            width: cardWidth,
-          ),
-          _buildSummaryCard(
-            title: 'Disbursed This Month',
-            value: 'AED 113,360',
-            valueColor: const Color(0xFF16A34A),
-            icon: Icons.check_circle_outline_rounded,
-            width: cardWidth,
-          ),
-          _buildSummaryCard(
-            title: 'Approved Suppliers',
-            value: '4 Active',
-            valueColor: AppColors.textPrimary,
-            icon: Icons.store_mall_directory_rounded,
-            width: cardWidth,
-          ),
-        ];
-
-        return Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: cards,
+  Widget _buildTabBody() {
+    switch (_activeTab) {
+      case 'vendors':
+        return VendorListScreen(
+          embedded: true,
+          vendorServiceOverride: widget.vendorServiceOverride,
+          lookupServiceOverride: widget.lookupServiceOverride,
         );
-      },
+      case 'payments':
+        return _VendorPaymentsTab(
+          paymentServiceOverride: widget.paymentServiceOverride,
+          grantedPermissionsOverride: widget.grantedPermissionsOverride,
+        );
+      case 'bills':
+      default:
+        return BillListScreen(
+          embedded: true,
+          billServiceOverride: widget.billServiceOverride,
+        );
+    }
+  }
+}
+
+class _HubTabChip extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _HubTabChip({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      avatar: Icon(
+        icon,
+        size: 16,
+        color: selected ? Colors.white : AppColors.textSecondary,
+      ),
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
+      selectedColor: AppColors.primary,
+      backgroundColor: AppColors.cardBackground,
+      side: BorderSide(
+        color: selected ? AppColors.primary : AppColors.border,
+      ),
+      labelStyle: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: selected ? Colors.white : AppColors.textPrimary,
+      ),
     );
   }
+}
 
-  Widget _buildSummaryCard({
-    required String title,
-    required String value,
-    required Color valueColor,
-    required IconData icon,
-    required double width,
-  }) {
-    return Container(
-      width: width,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textMuted),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  color: valueColor == const Color(0xFFDC2626)
-                      ? AppColors.overdueBg
-                      : (valueColor == const Color(0xFF16A34A) ? AppColors.paidBg : AppColors.primarySurface),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  icon,
-                  size: 15,
-                  color: valueColor == const Color(0xFFDC2626)
-                      ? const Color(0xFFDC2626)
-                      : (valueColor == const Color(0xFF16A34A) ? const Color(0xFF16A34A) : AppColors.primary),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: valueColor,
-                letterSpacing: -0.4,
-              ),
+class _VendorPaymentsTab extends ConsumerStatefulWidget {
+  final PaymentService? paymentServiceOverride;
+  final Set<String>? grantedPermissionsOverride;
+
+  const _VendorPaymentsTab({
+    this.paymentServiceOverride,
+    this.grantedPermissionsOverride,
+  });
+
+  @override
+  ConsumerState<_VendorPaymentsTab> createState() => _VendorPaymentsTabState();
+}
+
+class _VendorPaymentsTabState extends ConsumerState<_VendorPaymentsTab> {
+  final NumberFormat _amtFmt = NumberFormat('#,##0.00', 'en_US');
+  late final PaymentService _paymentService;
+  bool _serviceInitialized = false;
+
+  PurchasePage<VendorPayment> _pageData = const PurchasePage(
+    content: [],
+    page: 0,
+    size: 15,
+    totalElements: 0,
+    totalPages: 0,
+  );
+  bool _isLoading = true;
+  String? _errorMessage;
+  int _currentPage = 0;
+  static const int _pageSize = 15;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_serviceInitialized) {
+      _serviceInitialized = true;
+      _paymentService = resolvePurchaseServices(
+        context,
+        ref,
+        paymentOverride: widget.paymentServiceOverride,
+      ).payments;
+      _loadPayments();
+    }
+  }
+
+  Future<void> _loadPayments() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final res = await _paymentService.getPayments(
+        PaymentQuery(page: _currentPage, size: _pageSize),
+      );
+      if (!mounted) return;
+      setState(() {
+        _pageData = res;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = extractPurchaseApiError(e);
+      });
+    }
+  }
+
+  Future<void> _voidPayment(VendorPayment payment) async {
+    final l = context.l10n;
+    final reasonCtrl = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('${l.statusVoid} — ${payment.paymentNo}'),
+        content: TextField(
+          controller: reasonCtrl,
+          maxLines: 2,
+          decoration: InputDecoration(
+            hintText: l.voidReasonHint,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBillsTable(List<Map<String, String>> bills) {
-    return RoundedCard(
-      title: 'Vendor Bills & Payables (AP)',
-      subtitle: 'AED 195,400 total active payables',
-      padding: EdgeInsets.zero,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: constraints.maxWidth),
-              child: DataTable(
-                headingRowHeight: 42,
-                dataRowMinHeight: 52,
-                dataRowMaxHeight: 52,
-                headingRowColor: const WidgetStatePropertyAll(Color(0xFFF8FAFC)),
-                dividerThickness: 1,
-                horizontalMargin: 20,
-                columnSpacing: 18,
-                columns: [
-                  DataColumn(label: Text(context.l10n.colBillNo, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.vendor, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.colBillDate, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.colDueDate, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text('${context.l10n.amount} (${context.l10n.currencyAed})', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.status, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.colActions, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                ],
-                rows: bills.map((b) {
-                  return DataRow(
-                    cells: [
-                      DataCell(
-                        Text(
-                          b['num']!,
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF2563EB), fontSize: 13),
-                        ),
-                      ),
-                      DataCell(
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 220),
-                          child: Text(
-                            b['vendor']!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.textPrimary),
-                          ),
-                        ),
-                      ),
-                      DataCell(Text(b['date']!, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
-                      DataCell(Text(b['dueDate']!, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
-                      DataCell(
-                        Text(
-                          b['amount']!,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textPrimary),
-                        ),
-                      ),
-                      DataCell(StatusChip.fromStatusString(b['status']!)),
-                      DataCell(
-                        OutlinedButton(
-                          onPressed: () {
-                            setState(() => _activeTab = 'payments');
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Switched to Payments tab for ${b['num']} (${b['vendor']})'),
-                                backgroundColor: AppColors.primary,
-                              ),
-                            );
-                          },
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Color(0xFF93C5FD)),
-                            foregroundColor: const Color(0xFF2563EB),
-                            backgroundColor: const Color(0xFFEFF6FF),
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-                            minimumSize: const Size(0, 30),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                          ),
-                          child: const Text('Record Payment', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
-                        ),
-                      ),
-                    ],
-                  );
-                }).toList(),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildVendorsTable(List<Map<String, String>> vendors) {
-    return RoundedCard(
-      title: 'Vendor Accounts Directory (AP)',
-      subtitle: '4 active approved suppliers',
-      padding: EdgeInsets.zero,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: constraints.maxWidth),
-              child: DataTable(
-                headingRowHeight: 42,
-                dataRowMinHeight: 52,
-                dataRowMaxHeight: 52,
-                headingRowColor: const WidgetStatePropertyAll(Color(0xFFF8FAFC)),
-                dividerThickness: 1,
-                horizontalMargin: 20,
-                columnSpacing: 18,
-                columns: [
-                  DataColumn(label: Text(context.l10n.colCode, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.colVendorName, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.colTrn, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.colPaymentTerms, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.colOpenPayables, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.status, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                ],
-                rows: vendors.map((v) {
-                  return DataRow(
-                    cells: [
-                      DataCell(
-                        Text(
-                          v['code']!,
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF2563EB), fontSize: 13),
-                        ),
-                      ),
-                      DataCell(
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 240),
-                          child: Text(
-                            v['name']!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.textPrimary),
-                          ),
-                        ),
-                      ),
-                      DataCell(Text(v['trn']!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontFamily: 'monospace'))),
-                      DataCell(Text(v['terms']!, style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary))),
-                      DataCell(
-                        Text(
-                          v['openPayables']!,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textPrimary),
-                        ),
-                      ),
-                      DataCell(StatusChip.fromStatusString(v['status']!)),
-                    ],
-                  );
-                }).toList(),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildPaymentsTable(List<Map<String, String>> payments) {
-    return RoundedCard(
-      title: 'Vendor Payments & Vouchers',
-      subtitle: 'AED 113,360 total disbursements',
-      padding: EdgeInsets.zero,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: constraints.maxWidth),
-              child: DataTable(
-                headingRowHeight: 42,
-                dataRowMinHeight: 52,
-                dataRowMaxHeight: 52,
-                headingRowColor: const WidgetStatePropertyAll(Color(0xFFF8FAFC)),
-                dividerThickness: 1,
-                horizontalMargin: 20,
-                columnSpacing: 18,
-                columns: [
-                  DataColumn(label: Text(context.l10n.colPaymentNo, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.vendor, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.againstBill, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.date, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.amount, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.colMethod, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  DataColumn(label: Text(context.l10n.status, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                ],
-                rows: payments.map((p) {
-                  return DataRow(
-                    cells: [
-                      DataCell(
-                        Text(
-                          p['num']!,
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF2563EB), fontSize: 13),
-                        ),
-                      ),
-                      DataCell(
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 220),
-                          child: Text(
-                            p['vendor']!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.textPrimary),
-                          ),
-                        ),
-                      ),
-                      DataCell(Text(p['bill']!, style: const TextStyle(fontSize: 12.5, color: Color(0xFF2563EB), fontWeight: FontWeight.w500))),
-                      DataCell(Text(p['date']!, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
-                      DataCell(
-                        Text(
-                          p['amount']!,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textPrimary),
-                        ),
-                      ),
-                      DataCell(Text(p['method']!, style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary))),
-                      DataCell(StatusChip.fromStatusString(p['status']!)),
-                    ],
-                  );
-                }).toList(),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildTabButton(String tabKey, String label, IconData icon) {
-    final isSelected = _activeTab == tabKey;
-    return InkWell(
-      onTap: () {
-        setState(() {
-          _activeTab = tabKey;
-        });
-      },
-      borderRadius: BorderRadius.circular(6),
-      child: Container(
-        height: 38,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2563EB) : Colors.white,
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(
-            color: isSelected ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0),
           ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 15,
-              color: isSelected ? Colors.white : const Color(0xFF64748B),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l.cancel),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.overdue,
             ),
-            const SizedBox(width: 7),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: isSelected ? Colors.white : const Color(0xFF334155),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l.statusVoid),
+          ),
+        ],
+      ),
+    );
+    final reason = reasonCtrl.text.trim();
+    reasonCtrl.dispose();
+
+    if (confirmed != true || !mounted) return;
+    try {
+      await _paymentService.voidPayment(
+        payment.id,
+        reason: reason.isEmpty ? null : reason,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l.paymentVoidedMsg),
+          backgroundColor: AppColors.paid,
+        ),
+      );
+      await _loadPayments();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(extractPurchaseApiError(e)),
+          backgroundColor: AppColors.overdue,
+        ),
+      );
+    }
+  }
+
+  String _methodLabel(BuildContext context, String method) {
+    final l = context.l10n;
+    switch (method.toUpperCase()) {
+      case 'CHEQUE':
+        return l.cheque;
+      case 'CASH':
+        return l.cash;
+      case 'CARD':
+        return l.creditCard;
+      case 'BANK_TRANSFER':
+      default:
+        return l.bankTransfer;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_errorMessage != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.error_outline,
+                size: 38,
+                color: AppColors.overdue,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                _errorMessage!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                onPressed: _loadPayments,
+                icon: const Icon(Icons.refresh, size: 17),
+                label: Text(l.retryLabel),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_pageData.content.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _loadPayments,
+        child: ListView(
+          children: [
+            const SizedBox(height: 56),
+            Center(
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.payments_outlined,
+                    size: 46,
+                    color: AppColors.textMuted,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    l.noPaymentsFound,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  HasPermission(
+                    permission: 'PAYMENT_CREATE',
+                    grantedPermissionsOverride:
+                        widget.grantedPermissionsOverride,
+                    child: ElevatedButton.icon(
+                      onPressed: () =>
+                          context.go(AppRoutes.purchasesPaymentsNew),
+                      icon: const Icon(Icons.add, size: 17),
+                      label: Text(l.recordPayment),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadPayments,
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          for (final payment in _pageData.content) ...[
+            _buildPaymentCard(payment),
+            const SizedBox(height: 10),
+          ],
+          if (_pageData.totalPages > 1)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                IconButton(
+                  onPressed: _currentPage > 0
+                      ? () {
+                          setState(() => _currentPage--);
+                          _loadPayments();
+                        }
+                      : null,
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                Text('${_currentPage + 1} / ${_pageData.totalPages}'),
+                IconButton(
+                  onPressed: _currentPage + 1 < _pageData.totalPages
+                      ? () {
+                          setState(() => _currentPage++);
+                          _loadPayments();
+                        }
+                      : null,
+                  icon: const Icon(Icons.chevron_right),
+                ),
+              ],
+            ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildPaymentCard(VendorPayment payment) {
+    final l = context.l10n;
+    final canVoid = payment.status.toUpperCase() != 'VOID';
+
+    return Card(
+      color: AppColors.cardBackground,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        payment.paymentNo,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${payment.vendorName}${payment.vendorCode.isNotEmpty ? ' (${payment.vendorCode})' : ''}',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                StatusChip.fromStatusString(payment.status),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 12,
+              runSpacing: 6,
+              children: [
+                _PaymentTag(
+                  icon: Icons.calendar_today_outlined,
+                  text: payment.paymentDate,
+                ),
+                _PaymentTag(
+                  icon: Icons.account_balance_outlined,
+                  text: payment.bankAccountName,
+                ),
+                _PaymentTag(
+                  icon: Icons.payment_outlined,
+                  text: _methodLabel(context, payment.paymentMethod),
+                ),
+                if (payment.reference != null &&
+                    payment.reference!.trim().isNotEmpty)
+                  _PaymentTag(
+                    icon: Icons.tag,
+                    text: payment.reference!,
+                  ),
+              ],
+            ),
+            const Divider(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${payment.currencyCode} ${_amtFmt.format(payment.amount)}',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      if (payment.unappliedAmount > 0.001)
+                        Text(
+                          '${l.unappliedAmountLabel}: ${payment.currencyCode} ${_amtFmt.format(payment.unappliedAmount)}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.partial,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (canVoid)
+                  HasPermission(
+                    permission: 'PAYMENT_VOID',
+                    grantedPermissionsOverride:
+                        widget.grantedPermissionsOverride,
+                    child: TextButton.icon(
+                      onPressed: () => _voidPayment(payment),
+                      icon: const Icon(
+                        Icons.block,
+                        size: 16,
+                        color: AppColors.overdue,
+                      ),
+                      label: Text(
+                        l.statusVoid,
+                        style: const TextStyle(color: AppColors.overdue),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PaymentTag extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _PaymentTag({required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 13, color: AppColors.textMuted),
+        const SizedBox(width: 4),
+        Text(
+          text,
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -116,6 +116,18 @@ class UserProfile {
     'company': company.toJson(),
   };
 
+  /// Returns true if the user holds the given permission key.
+  bool hasPermission(String permission) {
+    if (permission.isEmpty) return true;
+    return permissions.contains(permission);
+  }
+
+  /// Returns true if [required] is empty or the user holds at least one key in [required].
+  bool hasAnyPermission(List<String> required) {
+    if (required.isEmpty) return true;
+    return required.any(permissions.contains);
+  }
+
   static UserProfile defaultMock() {
     return const UserProfile(
       id: 'USR-001',
@@ -125,12 +137,21 @@ class UserProfile {
       permissions: [
         'DASHBOARD_VIEW',
         'LEAD_VIEW',
+        'CRM_VIEW_ALL',
         'OPPORTUNITY_VIEW',
+        'QUOTATION_VIEW',
+        'CUSTOMER_VIEW',
         'INVOICE_VIEW',
         'INVOICE_CREATE',
+        'RECEIPT_VIEW',
+        'VENDOR_VIEW',
         'BILL_VIEW',
+        'PAYMENT_VIEW',
         'ITEM_VIEW',
+        'STOCK_ADJUST',
+        'STOCK_TRANSFER',
         'EXPENSE_VIEW',
+        'EXPENSE_APPROVE',
         'ACCOUNT_VIEW',
         'JOURNAL_VIEW',
         'BANK_RECONCILE',

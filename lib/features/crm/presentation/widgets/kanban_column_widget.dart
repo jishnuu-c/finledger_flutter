@@ -1,155 +1,193 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/localization/locale_provider.dart';
 import '../../data/models/crm_models.dart';
 import 'opportunity_card_widget.dart';
 
 class KanbanColumnWidget extends StatelessWidget {
   final String stageName;
+  final String stageType;
+  final int? probabilityPct;
   final List<Opportunity> opportunities;
   final double totalValue;
   final Function(Opportunity opp, String targetStage) onDropOpportunity;
   final Function(Opportunity opp) onOpportunityClick;
+  final Function(Opportunity opp)? onMoveStage;
 
   const KanbanColumnWidget({
     super.key,
     required this.stageName,
+    this.stageType = 'OPEN',
+    this.probabilityPct,
     required this.opportunities,
     required this.totalValue,
     required this.onDropOpportunity,
     required this.onOpportunityClick,
+    this.onMoveStage,
   });
 
-  Color get _topStripeColor {
-    switch (stageName) {
-      case 'New':
-        return const Color(0xFF64748B); // Slate
-      case 'Qualified':
-        return const Color(0xFF0284C7); // Cyan / Sky Blue
-      case 'Proposal':
-        return const Color(0xFF2563EB); // Royal Blue
-      case 'Negotiation':
-        return const Color(0xFFD97706); // Amber
-      case 'Won':
-        return const Color(0xFF10B981); // Emerald Green
-      case 'Lost':
-        return const Color(0xFFEF4444); // Red
+  Color get _headerBottomBorderColor {
+    switch (stageType.toUpperCase()) {
+      case 'WON':
+        return const Color(0xFF16A34A);
+      case 'LOST':
+        return const Color(0xFFDC2626);
       default:
-        return AppColors.primary;
+        return const Color(0xFFCBD5E1);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final currencyFormatter = NumberFormat('#,##0', 'en_US');
-    final formattedTotal = 'AED ${currencyFormatter.format(totalValue)}';
+    final formattedTotal = 'AED${currencyFormatter.format(totalValue)}';
+    final count = opportunities.length;
+    final countText =
+        '$count ${count == 1 ? l10n.dealSingularLabel : l10n.dealsPluralLabel}';
 
     return Container(
-      width: 275,
-      margin: const EdgeInsets.only(right: 14),
+      width: 300,
+      margin: const EdgeInsets.only(right: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9), // Light slate container background
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 2,
+            offset: const Offset(0, 1),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Top Colored Stripe
           Container(
-            height: 3.5,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
             decoration: BoxDecoration(
-              color: _topStripeColor,
+              color: Colors.white,
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(9),
-                topRight: Radius.circular(9),
+                topLeft: Radius.circular(7),
+                topRight: Radius.circular(7),
+              ),
+              border: Border(
+                bottom: BorderSide(
+                  color: _headerBottomBorderColor,
+                  width: 2,
+                ),
               ),
             ),
-          ),
-
-          // Header: Stage Title • Count & Total Value
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+                    Expanded(
+                      child: Text(
+                        stageName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
+                    ),
+                    if (probabilityPct != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEFF6FF),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          '$probabilityPct%',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF2563EB),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
                     Text(
-                      '$stageName • ${opportunities.length}',
+                      countText,
                       style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                        letterSpacing: -0.2,
+                        fontSize: 13,
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
+                    Text(
+                      formattedTotal,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF334155),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  formattedTotal,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textMuted,
-                  ),
-                ),
               ],
             ),
           ),
-
-          // Drag Target & List Area
           Expanded(
             child: DragTarget<Opportunity>(
-              onWillAcceptWithDetails: (details) {
-                // Can accept if not already in this stage
-                return details.data.stage != stageName;
-              },
-              onAcceptWithDetails: (details) {
-                onDropOpportunity(details.data, stageName);
-              },
+              onWillAcceptWithDetails: (details) =>
+                  details.data.stage != stageName,
+              onAcceptWithDetails: (details) =>
+                  onDropOpportunity(details.data, stageName),
               builder: (context, candidateData, rejectedData) {
                 final isCandidate = candidateData.isNotEmpty;
 
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: isCandidate
-                        ? _topStripeColor.withValues(alpha: 0.08)
+                        ? const Color(0xFF2563EB).withValues(alpha: 0.05)
                         : Colors.transparent,
                     borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(10),
-                      bottomRight: Radius.circular(10),
+                      bottomLeft: Radius.circular(8),
+                      bottomRight: Radius.circular(8),
                     ),
                     border: isCandidate
-                        ? Border.all(color: _topStripeColor, width: 1.5)
+                        ? Border.all(
+                            color: const Color(0xFF2563EB),
+                            width: 1.5,
+                          )
                         : null,
                   ),
                   child: opportunities.isEmpty
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 40),
-                            child: Text(
-                              'Drop deals here',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: isCandidate ? _topStripeColor : AppColors.textMuted,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
+                      ? Align(
+                          alignment: Alignment.topCenter,
+                          child: _DashedEmptyHint(
+                            label: l10n.dragDealsHereLabel,
+                            highlighted: isCandidate,
                           ),
                         )
                       : ListView.builder(
-                          padding: const EdgeInsets.only(top: 2, bottom: 8),
                           itemCount: opportunities.length,
                           itemBuilder: (context, index) {
                             final opp = opportunities[index];
                             return OpportunityCardWidget(
                               opportunity: opp,
+                              stageType: stageType,
                               onTap: () => onOpportunityClick(opp),
+                              onMoveStage: onMoveStage == null
+                                  ? null
+                                  : () => onMoveStage!(opp),
                             );
                           },
                         ),
@@ -160,5 +198,90 @@ class KanbanColumnWidget extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _DashedEmptyHint extends StatelessWidget {
+  final String label;
+  final bool highlighted;
+
+  const _DashedEmptyHint({
+    required this.label,
+    required this.highlighted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _DashedRectPainter(
+        color: highlighted ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0),
+        strokeWidth: 1.5,
+        radius: 6,
+      ),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 16),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13,
+            color:
+                highlighted ? const Color(0xFF2563EB) : const Color(0xFF94A3B8),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedRectPainter extends CustomPainter {
+  final Color color;
+  final double strokeWidth;
+  final double radius;
+
+  const _DashedRectPainter({
+    required this.color,
+    required this.strokeWidth,
+    required this.radius,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.stroke;
+
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+    final path = Path()..addRRect(rrect);
+
+    const dashWidth = 6.0;
+    const dashSpace = 4.0;
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final next = distance + dashWidth;
+        canvas.drawPath(
+          metric.extractPath(
+            distance,
+            next > metric.length ? metric.length : next,
+          ),
+          paint,
+        );
+        distance = next + dashSpace;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedRectPainter oldDelegate) {
+    return oldDelegate.color != color ||
+        oldDelegate.strokeWidth != strokeWidth ||
+        oldDelegate.radius != radius;
   }
 }

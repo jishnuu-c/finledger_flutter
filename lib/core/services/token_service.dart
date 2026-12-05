@@ -19,6 +19,17 @@ class TokenService extends ChangeNotifier {
   bool get isAuthenticated => _accessToken != null && _accessToken!.isNotEmpty;
   bool get isInitialized => _initialized;
 
+  Set<String> get permissionSet =>
+      _currentUser?.permissions.toSet() ?? const <String>{};
+
+  bool hasPermission(String permission) =>
+      _currentUser?.hasPermission(permission) ?? permission.isEmpty;
+
+  bool hasAnyPermission(List<String> permissions) {
+    if (permissions.isEmpty) return true;
+    return _currentUser?.hasAnyPermission(permissions) ?? false;
+  }
+
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     _accessToken = prefs.getString(_keyAccessToken);

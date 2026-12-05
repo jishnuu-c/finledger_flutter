@@ -164,6 +164,16 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await _authService.changePassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    );
+  }
+
   Future<void> logout() async {
     state = state.copyWith(status: AuthStatus.loading);
     await _authService.logout();

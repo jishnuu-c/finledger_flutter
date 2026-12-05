@@ -3,17 +3,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart' as legacy_provider;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:finledger/main.dart';
 import 'package:finledger/core/services/token_service.dart';
 import 'package:finledger/core/services/loading_service.dart';
 import 'package:finledger/core/api/dio_client.dart';
 import 'package:finledger/core/localization/locale_provider.dart';
+import 'package:finledger/features/auth/presentation/providers/auth_provider.dart';
 import 'package:finledger/l10n/app_localizations.dart';
 import 'package:finledger/shared/widgets/sidebar.dart';
 import 'package:finledger/shared/widgets/top_bar.dart';
 import 'package:finledger/shared/widgets/language_switcher.dart';
+import 'package:finledger/shared/models/user_profile.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('FinLedger smoke test', (WidgetTester tester) async {
     final tokenService = TokenService();
     final loadingService = LoadingService();
@@ -35,7 +42,7 @@ void main() {
   });
 
   group('Sidebar Navigation Active State Tests (Figure 3 & Single Active Item)', () {
-    Widget buildSidebarTest(String location) {
+    Widget buildSidebarTest(String location, TokenService tokenService) {
       final router = GoRouter(
         initialLocation: location,
         routes: [
@@ -51,23 +58,31 @@ void main() {
         ],
       );
 
-      return ProviderScope(
-        child: MaterialApp.router(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          routerConfig: router,
+      return legacy_provider.ChangeNotifierProvider<TokenService>.value(
+        value: tokenService,
+        child: ProviderScope(
+          overrides: [
+            tokenServiceProvider.overrideWithValue(tokenService),
+          ],
+          child: MaterialApp.router(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
         ),
       );
     }
 
     Future<void> pumpSidebar(WidgetTester tester, String location) async {
-      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.physicalSize = const Size(1200, 2200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
         tester.view.resetPhysicalSize();
         tester.view.resetDevicePixelRatio();
       });
-      await tester.pumpWidget(buildSidebarTest(location));
+      final tokenService = TokenService();
+      await tokenService.setDemoSession();
+      await tester.pumpWidget(buildSidebarTest(location, tokenService));
       await tester.pumpAndSettle();
     }
 
@@ -91,88 +106,88 @@ void main() {
       return selectedLabels;
     }
 
-    testWidgets('Only Leads is selected when location is /crm/leads', (tester) async {
+    testWidgets('Only Leads Management is selected when location is /crm/leads', (tester) async {
       await pumpSidebar(tester, '/crm/leads');
       final selected = getSelectedLabels();
-      expect(selected, ['Leads']);
+      expect(selected, ['Leads Management']);
     });
 
-    testWidgets('Only Pipeline is selected when location is /crm/pipeline', (tester) async {
+    testWidgets('Only Sales Pipeline is selected when location is /crm/pipeline', (tester) async {
       await pumpSidebar(tester, '/crm/pipeline');
       final selected = getSelectedLabels();
-      expect(selected, ['Pipeline']);
+      expect(selected, ['Sales Pipeline']);
     });
 
-    testWidgets('Only Quotations is selected when location is /crm/quotations', (tester) async {
+    testWidgets('Only New Quotation is selected when location is /crm/quotations', (tester) async {
       await pumpSidebar(tester, '/crm/quotations');
       final selected = getSelectedLabels();
-      expect(selected, ['Quotations']);
+      expect(selected, ['New Quotation']);
     });
 
-    testWidgets('Only Customers is selected when location is /sales/customers', (tester) async {
+    testWidgets('Only Customer Accounts is selected when location is /sales/customers', (tester) async {
       await pumpSidebar(tester, '/sales/customers');
       final selected = getSelectedLabels();
-      expect(selected, ['Customers']);
+      expect(selected, ['Customer Accounts']);
     });
 
-    testWidgets('Only Invoices is selected when location is /sales/invoices', (tester) async {
+    testWidgets('Only Sales Invoices is selected when location is /sales/invoices', (tester) async {
       await pumpSidebar(tester, '/sales/invoices');
       final selected = getSelectedLabels();
-      expect(selected, ['Invoices']);
+      expect(selected, ['Sales Invoices']);
     });
 
-    testWidgets('Only Receipts is selected when location is /sales/receipts/new', (tester) async {
+    testWidgets('Only Customer Receipts is selected when location is /sales/receipts/new', (tester) async {
       await pumpSidebar(tester, '/sales/receipts/new');
       final selected = getSelectedLabels();
-      expect(selected, ['Receipts']);
+      expect(selected, ['Customer Receipts']);
     });
 
-    testWidgets('Only Vendors is selected when location is /purchases/vendors', (tester) async {
+    testWidgets('Only Vendor Accounts is selected when location is /purchases/vendors', (tester) async {
       await pumpSidebar(tester, '/purchases/vendors');
       final selected = getSelectedLabels();
-      expect(selected, ['Vendors']);
+      expect(selected, ['Vendor Accounts']);
     });
 
-    testWidgets('Only Bills is selected when location is /purchases/bills', (tester) async {
+    testWidgets('Only Vendor Bills is selected when location is /purchases/bills', (tester) async {
       await pumpSidebar(tester, '/purchases/bills');
       final selected = getSelectedLabels();
-      expect(selected, ['Bills']);
+      expect(selected, ['Vendor Bills']);
     });
 
-    testWidgets('Only Payments is selected when location is /purchases/payments/new', (tester) async {
+    testWidgets('Only Vendor Payments is selected when location is /purchases/payments/new', (tester) async {
       await pumpSidebar(tester, '/purchases/payments/new');
       final selected = getSelectedLabels();
-      expect(selected, ['Payments']);
+      expect(selected, ['Vendor Payments']);
     });
 
-    testWidgets('Only Items & Stock is selected when location is /inventory/items', (tester) async {
+    testWidgets('Only Stock Overview is selected when location is /inventory/items', (tester) async {
       await pumpSidebar(tester, '/inventory/items');
       final selected = getSelectedLabels();
-      expect(selected, ['Items & Stock']);
+      expect(selected, ['Stock Overview']);
     });
 
-    testWidgets('Only Adjustments is selected when location is /inventory/adjustments/new', (tester) async {
+    testWidgets('Only Stock Adjustment is selected when location is /inventory/adjustments/new', (tester) async {
       await pumpSidebar(tester, '/inventory/adjustments/new');
       final selected = getSelectedLabels();
-      expect(selected, ['Adjustments']);
+      expect(selected, ['Stock Adjustment']);
     });
 
-    testWidgets('Only Transfers is selected when location is /inventory/transfers/new', (tester) async {
+    testWidgets('Only Stock Transfer is selected when location is /inventory/transfers/new', (tester) async {
       await pumpSidebar(tester, '/inventory/transfers/new');
       final selected = getSelectedLabels();
-      expect(selected, ['Transfers']);
+      expect(selected, ['Stock Transfer']);
     });
 
-    testWidgets('Only Expenses is selected when location is /expenses', (tester) async {
+    testWidgets('Only Expenses & Approvals is selected when location is /expenses', (tester) async {
       await pumpSidebar(tester, '/expenses');
       final selected = getSelectedLabels();
-      expect(selected, ['Expenses']);
+      expect(selected, ['Expenses & Approvals']);
     });
 
-    testWidgets('Only Approvals is selected when location is /expenses/approvals', (tester) async {
+    testWidgets('Only Approval Queue is selected when location is /expenses/approvals', (tester) async {
       await pumpSidebar(tester, '/expenses/approvals');
       final selected = getSelectedLabels();
-      expect(selected, ['Approvals']);
+      expect(selected, ['Approval Queue']);
     });
 
     testWidgets('Only Chart of Accounts is selected when location is /accounting/accounts', (tester) async {
@@ -187,16 +202,133 @@ void main() {
       expect(selected, ['Journal Entries']);
     });
 
-    testWidgets('Only Bank Accounts is selected when location is /banking', (tester) async {
+    testWidgets('Only Bank Reconciliation is selected when location is /banking', (tester) async {
       await pumpSidebar(tester, '/banking');
       final selected = getSelectedLabels();
-      expect(selected, ['Bank Accounts']);
+      expect(selected, ['Bank Reconciliation']);
     });
 
-    testWidgets('Only Reconciliation is selected when location is /banking/reconciliation', (tester) async {
+    testWidgets('Only Bank Reconciliation is selected when location is /banking/reconciliation', (tester) async {
       await pumpSidebar(tester, '/banking/reconciliation');
       final selected = getSelectedLabels();
-      expect(selected, ['Reconciliation']);
+      expect(selected, ['Bank Reconciliation']);
+    });
+
+    testWidgets('Sidebar renders all 10 Angular sections and all 33 menu items without overflow', (tester) async {
+      tester.view.physicalSize = const Size(1200, 3000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final tokenService = TokenService();
+      await tokenService.saveTokens(
+        accessToken: 'admin-token',
+        refreshToken: 'admin-refresh',
+        user: const UserProfile(
+          id: 'USR-ADMIN',
+          email: 'admin@finledger.com',
+          fullName: 'System Administrator',
+          role: 'System Administrator',
+          permissions: [
+            'DASHBOARD_VIEW',
+            'BANK_RECONCILE',
+            'REPORT_VIEW',
+            'LEDGER_VIEW',
+            'OPPORTUNITY_VIEW',
+            'LEAD_VIEW',
+            'QUOTATION_VIEW',
+            'QUOTATION_CREATE',
+            'CRM_VIEW_ALL',
+            'INVOICE_VIEW',
+            'INVOICE_CREATE',
+            'RECEIPT_VIEW',
+            'CUSTOMER_VIEW',
+            'BILL_VIEW',
+            'BILL_CREATE',
+            'PAYMENT_VIEW',
+            'VENDOR_VIEW',
+            'ITEM_VIEW',
+            'STOCK_ADJUST',
+            'STOCK_TRANSFER',
+            'EXPENSE_VIEW',
+            'EXPENSE_CREATE',
+            'EXPENSE_APPROVE',
+            'EXPENSE_REIMBURSE',
+            'ACCOUNT_VIEW',
+            'JOURNAL_VIEW',
+            'JOURNAL_CREATE',
+            'COMPANY_VIEW',
+            'SETTINGS_VIEW',
+            'SETTINGS_EDIT',
+            'USER_VIEW',
+            'ROLE_VIEW',
+          ],
+          company: Company(
+            id: 'CMP-101',
+            name: 'BSB Trading LLC',
+            trn: '100234891000003',
+            currency: 'AED',
+            country: 'United Arab Emirates',
+          ),
+        ),
+      );
+      await tester.pumpWidget(buildSidebarTest('/dashboard', tokenService));
+      await tester.pumpAndSettle();
+      const expectedSections = [
+        'OVERVIEW',
+        'BANKING & TREASURY',
+        'FINANCIAL REPORTS',
+        'CRM & PIPELINE',
+        'SALES & ACCOUNTS RECEIVABLE',
+        'PURCHASES & ACCOUNTS PAYABLE',
+        'INVENTORY & STOCK',
+        'EXPENSES & APPROVALS',
+        'GENERAL LEDGER',
+        'ADMINISTRATION',
+      ];
+      for (final sec in expectedSections) {
+        expect(find.text(sec), findsOneWidget, reason: 'Missing section $sec');
+      }
+
+      const expectedItems = [
+        'Executive Dashboard',
+        'Bank Reconciliation',
+        'Profit & Loss',
+        'Balance Sheet',
+        'VAT 201 Return',
+        'Stock Valuation',
+        'Sales Pipeline',
+        'Leads Management',
+        'New Quotation',
+        'Sales Invoices',
+        'New Tax Invoice',
+        'Customer Receipts',
+        'Customer Accounts',
+        'Vendor Bills',
+        'New Vendor Bill',
+        'Vendor Payments',
+        'Vendor Accounts',
+        'Stock Overview',
+        'Stock Adjustment',
+        'Stock Transfer',
+        'Expenses & Approvals',
+        'Approval Queue',
+        'New Expense Claim',
+        'Journal Entries',
+        'New Journal Entry',
+        'General Ledger Enquiry',
+        'Company Profile',
+        'Users & Access',
+        'Roles & Permissions',
+        'Fiscal Years & Periods',
+        'Banks, Tax & Master Setup',
+      ];
+      for (final item in expectedItems) {
+        expect(find.text(item), findsWidgets, reason: 'Missing item $item');
+      }
+      expect(find.text('Chart of Accounts'), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -331,16 +463,31 @@ void main() {
     });
 
     testWidgets('Sidebar translates drawer titles when locale is Hindi', (tester) async {
+      tester.view.physicalSize = const Size(1200, 2200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final tokenService = TokenService();
+      await tokenService.setDemoSession();
+
       await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            locale: const Locale('hi'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            home: Scaffold(
-              body: Sidebar(
-                isCollapsed: false,
-                onToggleCollapse: () {},
+        legacy_provider.ChangeNotifierProvider<TokenService>.value(
+          value: tokenService,
+          child: ProviderScope(
+            overrides: [
+              tokenServiceProvider.overrideWithValue(tokenService),
+            ],
+            child: MaterialApp(
+              locale: const Locale('hi'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: Scaffold(
+                body: Sidebar(
+                  isCollapsed: false,
+                  onToggleCollapse: () {},
+                ),
               ),
             ),
           ),
@@ -349,23 +496,38 @@ void main() {
       await tester.pumpAndSettle();
 
       // Hindi translations rendered
-      expect(find.text('डैशबोर्ड'), findsOneWidget);
-      expect(find.text('ग्राहक'), findsOneWidget);
-      expect(find.text('चालान (इनवॉइस)'), findsOneWidget);
-      expect(find.text('बिल'), findsOneWidget);
+      expect(find.text('कार्यकारी डैशबोर्ड'), findsOneWidget);
+      expect(find.text('ग्राहक खाते'), findsOneWidget);
+      expect(find.text('बिक्री चालान (इनवॉइस)'), findsOneWidget);
+      expect(find.text('विक्रेता बिल'), findsOneWidget);
     });
 
     testWidgets('Sidebar translates drawer titles when locale is Arabic and applies RTL', (tester) async {
+      tester.view.physicalSize = const Size(1200, 2200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final tokenService = TokenService();
+      await tokenService.setDemoSession();
+
       await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            locale: const Locale('ar'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            home: Scaffold(
-              body: Sidebar(
-                isCollapsed: false,
-                onToggleCollapse: () {},
+        legacy_provider.ChangeNotifierProvider<TokenService>.value(
+          value: tokenService,
+          child: ProviderScope(
+            overrides: [
+              tokenServiceProvider.overrideWithValue(tokenService),
+            ],
+            child: MaterialApp(
+              locale: const Locale('ar'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: Scaffold(
+                body: Sidebar(
+                  isCollapsed: false,
+                  onToggleCollapse: () {},
+                ),
               ),
             ),
           ),
@@ -374,9 +536,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Arabic translations rendered
-      expect(find.text('لوحة القيادة'), findsOneWidget);
-      expect(find.text('العملاء'), findsOneWidget);
-      expect(find.text('الفواتير الضريبية'), findsOneWidget);
+      expect(find.text('لوحة التحكم التنفيذية'), findsOneWidget);
+      expect(find.text('حسابات العملاء'), findsOneWidget);
+      expect(find.text('فواتير المبيعات'), findsOneWidget);
       expect(find.text('فواتير الموردين'), findsOneWidget);
     });
 

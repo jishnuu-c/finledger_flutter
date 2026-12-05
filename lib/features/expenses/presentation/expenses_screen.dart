@@ -1,22 +1,149 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/theme/app_colors.dart';
+import 'package:intl/intl.dart';
 import '../../../core/localization/locale_provider.dart';
+import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/rounded_card.dart';
-import '../../../shared/widgets/status_chip.dart';
+import '../data/models/expense_models.dart';
+import '../data/services/expense_service.dart';
+import 'widgets/expense_status_chip.dart';
+import 'widgets/receipt_badge.dart';
 
-class ExpensesScreen extends StatelessWidget {
-  const ExpensesScreen({super.key});
+class ExpensesScreen extends StatefulWidget {
+  final ExpenseService? expenseService;
+
+  const ExpensesScreen({super.key, this.expenseService});
+
+  @override
+  State<ExpensesScreen> createState() => _ExpensesScreenState();
+}
+
+class _ExpensesScreenState extends State<ExpensesScreen> {
+  late final ExpenseService _service;
+  final TextEditingController _searchController = TextEditingController();
+  final NumberFormat _currency = NumberFormat('#,##0.00', 'en_US');
+
+  String _statusFilter = 'ALL';
+  late Future<List<Expense>> _expensesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _service = widget.expenseService ?? ExpenseService();
+    _loadExpenses();
+  }
+
+  void _loadExpenses() {
+    setState(() {
+      _expensesFuture = _service.getExpenses(tab: 'all');
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _batchApprovePending() async {
+    final all = await _expensesFuture;
+    final pendingIds = all.where((e) => e.status == 'SUBMITTED').map((e) => e.id).toList();
+    if (pendingIds.isEmpty) return;
+    await _service.bulkApprove(pendingIds);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.success), backgroundColor: AppColors.paid),
+    );
+    _loadExpenses();
+  }
+
+  void _showClaimActionsSheet(Expense exp) {
+    final l10n = context.l10n;
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      exp.expenseNo,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  ExpenseStatusChip(status: exp.status),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text('${exp.employeeName} · ${exp.categorySummary}', style: const TextStyle(fontSize: 13.5)),
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('${l10n.date}: ${exp.expenseDate}', style: const TextStyle(color: AppColors.textSecondary)),
+                  Text(
+                    '${l10n.currencyAed} ${_currency.format(exp.total)}',
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (exp.status == 'SUBMITTED')
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () async {
+                          Navigator.pop(sheetCtx);
+                          await _service.rejectExpense(exp.id, reason: 'Rejected on mobile review');
+                          if (mounted) _loadExpenses();
+                        },
+                        style: OutlinedButton.styleFrom(foregroundColor: AppColors.overdue),
+                        child: Text(l10n.rejectClaimLabel),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () async {
+                          Navigator.pop(sheetCtx);
+                          await _service.approveExpense(exp.id);
+                          if (mounted) _loadExpenses();
+                        },
+                        style: FilledButton.styleFrom(backgroundColor: AppColors.paid),
+                        child: Text(l10n.approveClaimLabel),
+                      ),
+                    ),
+                  ],
+                )
+              else if (exp.status == 'APPROVED' && exp.paidBy == 'EMPLOYEE')
+                FilledButton(
+                  onPressed: () async {
+                    Navigator.pop(sheetCtx);
+                    await _service.reimburseExpense(exp.id);
+                    if (mounted) _loadExpenses();
+                  },
+                  child: Text(l10n.reimburse),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final claims = [
-      {'id': 'EXP-2026-0119', 'employee': 'Tariq Mansoor', 'title': 'Abu Dhabi Client Meeting & Fuel', 'category': 'Travel & Fuel', 'date': '28-Oct-2026', 'amount': 'AED 1,450.00', 'receipts': '2 receipts', 'status': 'Pending Approval'},
-      {'id': 'EXP-2026-0118', 'employee': 'Sara Khalil', 'title': 'Software Subscription & Cloud API', 'category': 'IT & Subscriptions', 'date': '26-Oct-2026', 'amount': 'AED 3,820.00', 'receipts': '1 receipt', 'status': 'Pending Approval'},
-      {'id': 'EXP-2026-0117', 'employee': 'Ahmed Al Hamri', 'title': 'Audit & Legal Compliance Filing', 'category': 'Legal & Professional', 'date': '24-Oct-2026', 'amount': 'AED 12,000.00', 'receipts': '3 receipts', 'status': 'Approved'},
-      {'id': 'EXP-2026-0116', 'employee': 'Zaid Rashid', 'title': 'Warehouse Packaging Tools', 'category': 'Office & Warehouse Supplies', 'date': '21-Oct-2026', 'amount': 'AED 840.00', 'receipts': '1 receipt', 'status': 'Reimbursed'},
-    ];
-
+    final l10n = context.l10n;
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 768;
 
@@ -25,17 +152,13 @@ class ExpensesScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Breadcrumbs
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                context.l10n.home,
-                style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-              ),
+              Text(l10n.home, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
               const Text('  /  ', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
               Text(
-                context.l10n.expenses,
+                l10n.expenses,
                 style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
@@ -45,14 +168,14 @@ class ExpensesScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-
-          // Header & Actions
-          if (isMobile) ...[
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+          Flex(
+            direction: isMobile ? Axis.vertical : Axis.horizontal,
+            crossAxisAlignment: isMobile ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              if (isMobile) ...[
                 Text(
-                  context.l10n.expensesTitle,
+                  l10n.expensesTitle,
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
@@ -62,58 +185,17 @@ class ExpensesScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  context.l10n.expensesSubtitle,
+                  l10n.expensesSubtitle,
                   style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 12),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 8,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(context.l10n.success),
-                            backgroundColor: AppColors.paid,
-                          ),
-                        );
-                      },
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.border),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                      ),
-                      icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
-                      label: Text(context.l10n.batchApprove, style: const TextStyle(fontSize: 12.5)),
-                    ),
-                    ElevatedButton.icon(
-                      onPressed: () => context.go('/expenses/new'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                        elevation: 0,
-                      ),
-                      icon: const Icon(Icons.add_rounded, size: 16),
-                      label: Text(context.l10n.newExpenseClaim, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ] else ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
+              ] else
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.l10n.expensesTitle,
+                        l10n.expensesTitle,
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
@@ -123,147 +205,199 @@ class ExpensesScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        context.l10n.expensesSubtitle,
+                        l10n.expensesSubtitle,
                         style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 16),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 8,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(context.l10n.success),
-                            backgroundColor: AppColors.paid,
-                          ),
-                        );
-                      },
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.border),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                      ),
-                      icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
-                      label: Text(context.l10n.batchApprove, style: const TextStyle(fontSize: 12.5)),
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _batchApprovePending,
+                    icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
+                    label: Text(l10n.batchApprove, style: const TextStyle(fontSize: 12.5)),
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: () => GoRouter.maybeOf(context)?.push(AppRoutes.expensesNew),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
                     ),
-                    ElevatedButton.icon(
-                      onPressed: () => context.go('/expenses/new'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                        elevation: 0,
-                      ),
-                      icon: const Icon(Icons.add_rounded, size: 16),
-                      label: Text(context.l10n.newExpenseClaim, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
+                    icon: const Icon(Icons.add_rounded, size: 16),
+                    label: Text(l10n.newExpenseClaim, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+            ],
+          ),
           const SizedBox(height: 20),
 
           RoundedCard(
-            title: 'Expense Claims & Approvals',
-            subtitle: '6 claims pending controller approval (Total AED 48,500.00)',
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 800),
-                child: DataTable(
-                  headingRowColor: WidgetStateProperty.all(const Color(0xFFF8FAFC)),
-                  headingRowHeight: 40,
-                  dataRowMinHeight: 48,
-                  dataRowMaxHeight: 48,
-                  horizontalMargin: 16,
-                  columnSpacing: 20,
-                  columns: [
-                    DataColumn(label: Text(context.l10n.colClaimNo, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                    DataColumn(label: Text(context.l10n.colEmployee, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                    DataColumn(label: Text(context.l10n.description, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                    DataColumn(label: Text(context.l10n.colCategory, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                    DataColumn(label: Text(context.l10n.date, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                    DataColumn(label: Text('${context.l10n.amount} (${context.l10n.currencyAed})', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                    DataColumn(label: Text(context.l10n.colReceipt, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                    DataColumn(label: Text(context.l10n.status, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                    DataColumn(label: Text(context.l10n.actions, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                  ],
-                  rows: claims.map((c) {
-                    return DataRow(
-                      cells: [
-                        DataCell(Text(c['id']!, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary, fontSize: 13))),
-                        DataCell(Text(c['employee']!, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
-                        DataCell(Text(c['title']!, style: const TextStyle(fontSize: 12.5))),
-                        DataCell(Text(c['category']!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary))),
-                        DataCell(Text(c['date']!, style: const TextStyle(fontSize: 12, color: AppColors.textMuted))),
-                        DataCell(Text(c['amount']!, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary))),
-                        DataCell(
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.attach_file_rounded, size: 14, color: AppColors.textSecondary),
-                              const SizedBox(width: 4),
-                              Text(c['receipts']!, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-                            ],
+            title: l10n.expensesTitle,
+            subtitle: l10n.expensesSubtitle,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: _searchController,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: l10n.searchExpensesHint,
+                    prefixIcon: const Icon(Icons.search, size: 18),
+                    isDense: true,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _filterChip('ALL', l10n.all),
+                      const SizedBox(width: 8),
+                      _filterChip('SUBMITTED', l10n.statusPending),
+                      const SizedBox(width: 8),
+                      _filterChip('APPROVED', l10n.statusApproved),
+                      const SizedBox(width: 8),
+                      _filterChip('REIMBURSED', l10n.statusReimbursed),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FutureBuilder<List<Expense>>(
+                  future: _expensesFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    final q = _searchController.text.trim().toLowerCase();
+                    final list = (snapshot.data ?? []).where((e) {
+                      if (_statusFilter != 'ALL' && e.status != _statusFilter) return false;
+                      if (q.isNotEmpty) {
+                        return e.expenseNo.toLowerCase().contains(q) ||
+                            e.employeeName.toLowerCase().contains(q) ||
+                            e.categorySummary.toLowerCase().contains(q);
+                      }
+                      return true;
+                    }).toList();
+
+                    if (list.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Center(
+                          child: Text(
+                            l10n.noExpensesFoundTab,
+                            style: const TextStyle(color: AppColors.textSecondary),
                           ),
                         ),
-                        DataCell(StatusChip.fromStatusString(c['status']!)),
-                        DataCell(
-                          c['status'] == 'Pending Approval'
-                              ? Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton(
-                                      onPressed: () {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text('Expense claim ${c['id']} approved.'),
-                                            backgroundColor: AppColors.paid,
+                      );
+                    }
+
+                    return ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: list.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                      itemBuilder: (context, index) {
+                        final exp = list[index];
+                        return Card(
+                          elevation: 0,
+                          margin: EdgeInsets.zero,
+                          color: const Color(0xFFF8FAFC),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            side: const BorderSide(color: AppColors.borderSubtle),
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: () => _showClaimActionsSheet(exp),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          exp.expenseNo,
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppColors.primary,
                                           ),
-                                        );
-                                      },
-                                      icon: const Icon(Icons.check_rounded, color: AppColors.paid, size: 18),
-                                      tooltip: 'Approve',
-                                      visualDensity: VisualDensity.compact,
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                                        ),
+                                      ),
+                                      ReceiptBadge(
+                                        count: exp.attachmentCount,
+                                        isMissing: exp.hasMissingReceipt,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      ExpenseStatusChip(status: exp.status),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    '${exp.employeeName} · ${exp.categorySummary}',
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
                                     ),
-                                    const SizedBox(width: 4),
-                                    IconButton(
-                                      onPressed: () {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text('Expense claim ${c['id']} rejected.'),
-                                            backgroundColor: AppColors.overdue,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          '${exp.expenseDate} · ${exp.paidByDisplay}',
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: AppColors.textSecondary,
                                           ),
-                                        );
-                                      },
-                                      icon: const Icon(Icons.close_rounded, color: AppColors.overdue, size: 18),
-                                      tooltip: 'Reject',
-                                      visualDensity: VisualDensity.compact,
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
-                                    ),
-                                  ],
-                                )
-                              : const Text('—', style: TextStyle(color: AppColors.textMuted)),
-                        ),
-                      ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        '${l10n.currencyAed} ${_currency.format(exp.total)}',
+                                        style: const TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     );
-                  }).toList(),
+                  },
                 ),
-              ),
+              ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _filterChip(String value, String label) {
+    return ChoiceChip(
+      label: Text(label, style: const TextStyle(fontSize: 12)),
+      selected: _statusFilter == value,
+      onSelected: (_) => setState(() => _statusFilter = value),
     );
   }
 }

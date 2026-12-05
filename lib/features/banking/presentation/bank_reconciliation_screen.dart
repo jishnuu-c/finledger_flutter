@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/localization/locale_provider.dart';
+import '../../auth/presentation/providers/auth_provider.dart';
 import '../data/models/banking_models.dart';
 import '../data/services/banking_service.dart';
 import 'widgets/create_bank_entry_modal.dart';
@@ -18,91 +20,206 @@ class BankReconciliationScreen extends StatefulWidget {
   });
 
   @override
-  State<BankReconciliationScreen> createState() => _BankReconciliationScreenState();
+  State<BankReconciliationScreen> createState() =>
+      _BankReconciliationScreenState();
 }
 
 class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
   late BankingService _service;
-  late List<BankAccount> _bankAccounts;
+  bool _serviceInitialized = false;
+
+  List<BankAccount> _bankAccounts = [];
   late int _selectedBankAccountId;
   BankReconciliationSession? _session;
   bool _isLoading = true;
 
+  String? _selectedStmtLineId;
+  String? _selectedBookLineId;
+
   late TextEditingController _dateController;
-  late TextEditingController _statementEndingBalanceController;
-  final NumberFormat _currencyFormat = NumberFormat('#,##0.00', 'en_US');
+  late TextEditingController _statementBalanceController;
+  final NumberFormat _amountFormat = NumberFormat('#,##0.00', 'en_US');
 
   @override
   void initState() {
     super.initState();
-    _service = widget.bankingService ?? BankingService();
-    _bankAccounts = _service.getBankAccounts();
     _selectedBankAccountId = widget.initialBankAccountId;
-    _dateController = TextEditingController(text: '31-Oct-2026');
-    _statementEndingBalanceController = TextEditingController(text: '705,850.00');
-    _loadSession();
+    _dateController = TextEditingController(
+      text: DateFormat('yyyy-MM-dd').format(DateTime.now()),
+    );
+    _statementBalanceController = TextEditingController(text: '0.00');
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_serviceInitialized) {
+      DioClient? dioClient;
+      try {
+        dioClient =
+            ProviderScope.containerOf(context, listen: false).read(dioClientProvider);
+      } catch (_) {}
+      _service = widget.bankingService ?? BankingService(dioClient: dioClient);
+      _serviceInitialized = true;
+      _loadInitialData();
+    }
   }
 
   @override
   void dispose() {
     _dateController.dispose();
-    _statementEndingBalanceController.dispose();
+    _statementBalanceController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadSession() async {
+  Future<void> _loadInitialData() async {
     setState(() => _isLoading = true);
-    final session = await _service.getReconciliationSession(_selectedBankAccountId);
+    final accounts = await _service.fetchBankAccounts(activeOnly: true);
+    if (accounts.isNotEmpty &&
+        !accounts.any((a) => a.id == _selectedBankAccountId)) {
+      _selectedBankAccountId = accounts.first.id;
+    }
+    final session = await _service.loadLatestForAccount(_selectedBankAccountId);
+    if (!mounted) return;
     setState(() {
+      _bankAccounts = accounts;
       _session = session;
-      _dateController.text = session.statementDate;
-      _statementEndingBalanceController.text = _currencyFormat.format(session.statementEndingBalance);
+      if (session.statementDate.isNotEmpty) {
+        _dateController.text = session.statementDate;
+      }
+      _statementBalanceController.text =
+          session.statementEndingBalance.toStringAsFixed(2);
       _isLoading = false;
     });
   }
 
-  void _onStatementEndingBalanceChanged(String value) {
-    if (_session == null) return;
-    final sanitized = value.replaceAll(',', '').trim();
-    final parsed = double.tryParse(sanitized);
-    if (parsed != null) {
+  Future<void> _onAccountChanged(int? accountId) async {
+    if (accountId == null) return;
+    setState(() {
+      _selectedBankAccountId = accountId;
+      _selectedStmtLineId = null;
+      _selectedBookLineId = null;
+      _isLoading = true;
+    });
+    final session = await _service.loadLatestForAccount(accountId);
+    if (!mounted) return;
+    setState(() {
+      _session = session;
+      if (session.statementDate.isNotEmpty) {
+        _dateController.text = session.statementDate;
+      }
+      _statementBalanceController.text =
+          session.statementEndingBalance.toStringAsFixed(2);
+      _isLoading = false;
+    });
+  }
+
+  Future<void> _startOrRefreshReconciliation() async {
+    final bal =
+        double.tryParse(_statementBalanceController.text.replaceAll(',', '').trim()) ??
+            0.0;
+    setState(() => _isLoading = true);
+    final session = await _service.startOrLoadReconciliation(
+      bankAccountId: _selectedBankAccountId,
+      statementDate: _dateController.text.trim(),
+      statementBalance: bal,
+    );
+    if (!mounted) return;
+    setState(() {
+      _session = session;
+      _isLoading = false;
+    });
+  }
+
+  Future<void> _pickCutOffDate() async {
+    final initial = DateTime.tryParse(_dateController.text) ?? DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(2015),
+      lastDate: DateTime(2035),
+    );
+    if (picked != null && mounted) {
       setState(() {
-        _session!.statementEndingBalance = parsed;
+        _dateController.text = DateFormat('yyyy-MM-dd').format(picked);
       });
     }
   }
 
-  void _toggleStatementLine(String lineId, bool isChecked) {
-    if (_session == null) return;
-    setState(() {
-      _service.toggleStatementLine(_session!, lineId, isChecked);
-    });
+  void _openImportCsvModal() {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => ImportStatementModal(
+        onImport: (csv) {
+          if (_session == null) return;
+          final count = _service.importCsvStatement(_session!, csv);
+          setState(() {});
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Imported $count bank statement line(s)'),
+              backgroundColor: const Color(0xFF10B981),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        },
+      ),
+    );
   }
 
-  void _toggleBookTransaction(String txId, bool isChecked) {
+  Future<void> _handleAutoMatch() async {
     if (_session == null) return;
+    setState(() => _isLoading = true);
+    final updated = await _service.autoMatchReconciliation(_session!);
+    if (!mounted) return;
     setState(() {
-      _service.toggleBookTransaction(_session!, txId, isChecked);
-    });
-  }
-
-  void _acceptSuggestion(String stmtLineId) {
-    if (_session == null) return;
-    setState(() {
-      _service.acceptSuggestion(_session!, stmtLineId);
+      _session = updated;
+      _selectedStmtLineId = null;
+      _selectedBookLineId = null;
+      _isLoading = false;
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Matched and cleared bank transaction with book receipt RCT-2026-0220'),
-        backgroundColor: AppColors.paid,
-        duration: Duration(seconds: 2),
+      SnackBar(
+        content: Text(context.l10n.autoMatchTransactionsLabel),
+        backgroundColor: const Color(0xFF10B981),
         behavior: SnackBarBehavior.floating,
       ),
     );
   }
 
-  void _openCreateBankEntryModal(BankStatementLine line) {
-    showDialog(
+  Future<void> _handleManualMatch() async {
+    if (_session == null ||
+        _selectedStmtLineId == null ||
+        _selectedBookLineId == null) {
+      return;
+    }
+    setState(() => _isLoading = true);
+    final updated = await _service.manualMatchLines(
+      _session!,
+      statementLineId: _selectedStmtLineId!,
+      bookLineId: _selectedBookLineId!,
+    );
+    if (!mounted) return;
+    setState(() {
+      _session = updated;
+      _selectedStmtLineId = null;
+      _selectedBookLineId = null;
+      _isLoading = false;
+    });
+  }
+
+  Future<void> _handleUnmatch(String stmtLineId) async {
+    if (_session == null) return;
+    setState(() => _isLoading = true);
+    final updated = await _service.unmatchLine(_session!, stmtLineId);
+    if (!mounted) return;
+    setState(() {
+      _session = updated;
+      _isLoading = false;
+    });
+  }
+
+  void _openBankFeeModal(BankStatementLine line) {
+    showDialog<void>(
       context: context,
       builder: (ctx) => CreateBankEntryModal(
         line: line,
@@ -114,255 +231,340 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
           required String narration,
         }) async {
           if (_session == null) return;
-          await _service.createBankEntry(
-            session: _session!,
-            stmtLineId: line.id,
-            accountCode: accountCode,
-            accountName: accountName,
-            amount: amount,
-            reference: reference,
-            narration: narration,
+          final updated = await _service.createBankChargeEntry(
+            _session!,
+            statementLineId: line.id,
+            description: narration,
           );
-          setState(() {});
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Posted journal entry $reference for $narration'),
-                backgroundColor: AppColors.paid,
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-          }
+          if (!mounted) return;
+          setState(() => _session = updated);
         },
       ),
     );
   }
 
-  void _openImportCsvModal() {
-    showDialog(
-      context: context,
-      builder: (ctx) => ImportStatementModal(
-        onImport: (csv) {
-          if (_session == null) return;
-          final count = _service.importCsvStatement(_session!, csv);
-          setState(() {});
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Imported $count bank statement line(s) successfully'),
-              backgroundColor: AppColors.paid,
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Future<void> _handleSaveProgress() async {
-    if (_session == null) return;
-    await _service.saveProgress(_session!);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.reconciliationProgressSaved),
-          backgroundColor: AppColors.primary,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-  }
-
-  Future<void> _handleFinishReconciliation() async {
+  Future<void> _handleComplete() async {
     if (_session == null) return;
     if (!_session!.canFinishReconciliation) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Cannot finish reconciliation: Statement and cleared book balance have a difference of AED ${_session!.difference.toStringAsFixed(2)}. Difference must be 0.00 AED.',
+            '${context.l10n.unreconciledDifferenceLabel}: ${_session!.difference.toStringAsFixed(2)}',
           ),
-          backgroundColor: AppColors.overdue,
+          backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
         ),
       );
       return;
     }
-
-    final success = await _service.finishReconciliation(_session!);
-    if (success && mounted) {
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          title: Row(
-            children: [
-              const Icon(Icons.check_circle_rounded, color: AppColors.paid, size: 24),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  context.l10n.reconciliationComplete,
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-                ),
-              ),
-            ],
-          ),
-          content: Text(
-            'Bank account "${_session!.bankAccountName}" has been successfully reconciled for period ending ${_session!.statementDate} with zero variance (Difference: AED 0.00).',
-            style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
-          ),
-          actions: [
-            ElevatedButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('OK'),
-            ),
-          ],
-        ),
-      );
-      setState(() {});
-    }
+    setState(() => _isLoading = true);
+    final completed = await _service.completeReconciliationApi(_session!);
+    if (!mounted) return;
+    setState(() {
+      _session = completed;
+      _isLoading = false;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(context.l10n.reconciliationComplete),
+        backgroundColor: const Color(0xFF10B981),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading || _session == null) {
-      return const Center(child: CircularProgressIndicator());
+    if (_isLoading && _session == null) {
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFF2563EB)),
+      );
     }
 
     final session = _session!;
-    final diff = session.difference;
-    final isDifferenceZero = session.canFinishReconciliation;
-    final isMobile = MediaQuery.of(context).size.width < 768;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 768;
+    final isNarrowHeader = screenWidth < 1080;
 
     return SingleChildScrollView(
-      padding: EdgeInsetsDirectional.all(isMobile ? 16 : 24),
+      padding: EdgeInsetsDirectional.all(isMobile ? 12 : 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Breadcrumb & Title
-          _buildHeader(),
+          _buildHeader(session, isNarrowHeader),
           const SizedBox(height: 16),
-
-          // Parameters Top Card
-          _buildParametersCard(),
+          _buildSetupBar(session, isMobile),
           const SizedBox(height: 16),
-
-          // Split View Tables
+          _buildKpiStrip(session),
+          if (_selectedStmtLineId != null || _selectedBookLineId != null) ...[
+            const SizedBox(height: 16),
+            _buildManualMatchBar(session),
+          ],
+          const SizedBox(height: 16),
           LayoutBuilder(
             builder: (context, constraints) {
-              final isDesktop = constraints.maxWidth > 950;
-              if (isDesktop) {
+              if (constraints.maxWidth > 1024) {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: _buildBankStatementCard(session)),
-                    const SizedBox(width: 16),
-                    Expanded(child: _buildBookTransactionsCard(session)),
-                  ],
-                );
-              } else {
-                return Column(
-                  children: [
-                    _buildBankStatementCard(session),
-                    const SizedBox(height: 16),
-                    _buildBookTransactionsCard(session),
+                    Expanded(child: _buildStatementPanel(session, isMobile)),
+                    const SizedBox(width: 20),
+                    Expanded(child: _buildBookPanel(session, isMobile)),
                   ],
                 );
               }
+              return Column(
+                children: [
+                  _buildStatementPanel(session, isMobile),
+                  const SizedBox(height: 16),
+                  _buildBookPanel(session, isMobile),
+                ],
+              );
             },
           ),
-          const SizedBox(height: 16),
-
-          // Bottom Summary Bar
-          _buildSummaryBar(session, diff, isDifferenceZero),
         ],
       ),
     );
   }
 
-  Widget _buildHeader() {
-    return Column(
+  Widget _buildHeader(BankReconciliationSession session, bool isMobile) {
+    final l10n = context.l10n;
+    final canAutoMatch = session.status != 'COMPLETED' && !_isLoading;
+    final canComplete = session.canFinishReconciliation && !_isLoading;
+
+    final titleBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              context.l10n.home,
-              style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted),
-            ),
-            const Padding(
-              padding: EdgeInsetsDirectional.symmetric(horizontal: 6),
-              child: Text('›', style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
-            ),
-            Text(
-              context.l10n.banking,
-              style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
-            ),
-            const Padding(
-              padding: EdgeInsetsDirectional.symmetric(horizontal: 6),
-              child: Text('›', style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
-            ),
-            Text(
-              context.l10n.reconciliation,
-              style: const TextStyle(fontSize: 12.5, color: AppColors.primary, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
         Text(
-          context.l10n.bankReconciliation,
-          style: const TextStyle(
-            fontSize: 22,
+          l10n.bankReconciliation,
+          style: TextStyle(
+            fontSize: isMobile ? 20 : 24,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: const Color(0xFF0F172A),
             letterSpacing: -0.4,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.reconSubtitle,
+          style: const TextStyle(fontSize: 13.5, color: Color(0xFF64748B)),
+        ),
+      ],
+    );
+
+    final buttons = Wrap(
+      spacing: 10,
+      runSpacing: 8,
+      children: [
+        ElevatedButton.icon(
+          onPressed: _openImportCsvModal,
+          icon: const Icon(Icons.upload_file_outlined, size: 16),
+          label: const Text('CSV'),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF0284C7),
+            foregroundColor: Colors.white,
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+          ),
+        ),
+        ElevatedButton.icon(
+          onPressed: canAutoMatch ? _handleAutoMatch : null,
+          icon: const Icon(Icons.bolt_rounded, size: 16),
+          label: Text(l10n.autoMatchTransactionsLabel),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF2563EB),
+            disabledBackgroundColor: const Color(0xFF93C5FD),
+            foregroundColor: Colors.white,
+            disabledForegroundColor: Colors.white,
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+          ),
+        ),
+        ElevatedButton.icon(
+          onPressed: canComplete ? _handleComplete : null,
+          icon: const Icon(Icons.check_rounded, size: 16),
+          label: Text(l10n.finalizeLockReconLabel),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF10B981),
+            disabledBackgroundColor: const Color(0xFF6EE7B7),
+            foregroundColor: Colors.white,
+            disabledForegroundColor: Colors.white,
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
           ),
         ),
       ],
     );
+
+    if (isMobile) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          titleBlock,
+          const SizedBox(height: 12),
+          buttons,
+        ],
+      );
+    }
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(child: titleBlock),
+        const SizedBox(width: 16),
+        buttons,
+      ],
+    );
   }
 
-  Widget _buildParametersCard() {
+  Widget _buildSetupBar(BankReconciliationSession session, bool isMobile) {
+    final l10n = context.l10n;
+    final accountDropdown = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.bankAccountLabel,
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF475569),
+            letterSpacing: 0.4,
+          ),
+        ),
+        const SizedBox(height: 6),
+        DropdownButtonFormField<int>(
+          initialValue: _bankAccounts.any((a) => a.id == _selectedBankAccountId)
+              ? _selectedBankAccountId
+              : _bankAccounts.firstOrNull?.id,
+          isExpanded: true,
+          decoration: _inputDecoration(),
+          items: _bankAccounts
+              .map(
+                (acc) => DropdownMenuItem<int>(
+                  value: acc.id,
+                  child: Text(acc.displayName, overflow: TextOverflow.ellipsis),
+                ),
+              )
+              .toList(),
+          onChanged: _onAccountChanged,
+        ),
+      ],
+    );
+
+    final dateField = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.statementCutOffDateLabel,
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF475569),
+            letterSpacing: 0.4,
+          ),
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          controller: _dateController,
+          readOnly: true,
+          onTap: _pickCutOffDate,
+          decoration: _inputDecoration().copyWith(
+            suffixIcon: const Icon(Icons.calendar_today_outlined, size: 16),
+          ),
+        ),
+      ],
+    );
+
+    final balanceField = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.endingStatementBalanceLabel,
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF475569),
+            letterSpacing: 0.4,
+          ),
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          controller: _statementBalanceController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onChanged: (val) {
+            final parsed = double.tryParse(val.replaceAll(',', '').trim());
+            if (parsed != null && _session != null) {
+              setState(() => _session!.statementEndingBalance = parsed);
+            }
+          },
+          decoration: _inputDecoration().copyWith(hintText: '0.00'),
+        ),
+      ],
+    );
+
+    final actionBtn = SizedBox(
+      height: 42,
+      child: ElevatedButton(
+        onPressed: _isLoading ? null : _startOrRefreshReconciliation,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF2563EB),
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        ),
+        child: Text(
+          session.reconciliationId != null
+              ? l10n.refreshReconciliationLabel
+              : l10n.startReconciliationLabel,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+
     return Container(
-      padding: const EdgeInsetsDirectional.all(18),
+      padding: const EdgeInsetsDirectional.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.025),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 3,
+            offset: const Offset(0, 1),
           ),
         ],
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isCompact = constraints.maxWidth < 840;
-          if (isCompact) {
+          if (constraints.maxWidth < 760) {
             return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildBankAccountSelector(),
+                accountDropdown,
+                const SizedBox(height: 12),
+                dateField,
+                const SizedBox(height: 12),
+                balanceField,
                 const SizedBox(height: 14),
-                _buildStatementDateField(),
-                const SizedBox(height: 14),
-                _buildStatementEndingBalanceField(),
-                const SizedBox(height: 16),
-                _buildImportCsvButton(),
+                actionBtn,
               ],
             );
           }
           return Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Expanded(flex: 3, child: _buildBankAccountSelector()),
-              const SizedBox(width: 14),
-              Expanded(flex: 2, child: _buildStatementDateField()),
-              const SizedBox(width: 14),
-              Expanded(flex: 2, child: _buildStatementEndingBalanceField()),
+              Expanded(flex: 3, child: accountDropdown),
               const SizedBox(width: 16),
-              _buildImportCsvButton(),
+              Expanded(flex: 2, child: dateField),
+              const SizedBox(width: 16),
+              Expanded(flex: 2, child: balanceField),
+              const SizedBox(width: 16),
+              Expanded(flex: 2, child: actionBtn),
             ],
           );
         },
@@ -370,683 +572,882 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
     );
   }
 
-  Widget _buildBankAccountSelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          context.l10n.bankAccount,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: 6),
-        DropdownButtonFormField<int>(
-          initialValue: _selectedBankAccountId,
-          isExpanded: true,
-          decoration: const InputDecoration(
-            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          ),
-          items: _bankAccounts.map((a) {
-            return DropdownMenuItem<int>(
-              value: a.id,
-              child: Text(
-                a.displayName,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-                overflow: TextOverflow.ellipsis,
-              ),
-            );
-          }).toList(),
-          onChanged: (val) {
-            if (val != null) {
-              setState(() {
-                _selectedBankAccountId = val;
-              });
-              _loadSession();
-            }
-          },
-        ),
-      ],
-    );
-  }
+  Widget _buildKpiStrip(BankReconciliationSession session) {
+    final l10n = context.l10n;
+    final isBalanced = session.difference.abs() < 0.001;
+    final isCompleted = session.status == 'COMPLETED';
 
-  Widget _buildStatementDateField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          context.l10n.statementDate,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: 6),
-        TextFormField(
-          controller: _dateController,
-          decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            suffixIcon: const Icon(Icons.calendar_today_rounded, size: 16, color: AppColors.textMuted),
-          ),
-          style: const TextStyle(fontSize: 13),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatementEndingBalanceField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          context.l10n.statementEndingBalance,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: 6),
-        TextFormField(
-          controller: _statementEndingBalanceController,
-          decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            prefixIcon: const Padding(
-              padding: EdgeInsetsDirectional.only(start: 12, end: 6),
-              child: Text(
-                'AED',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-            prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-          ),
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          onChanged: _onStatementEndingBalanceChanged,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildImportCsvButton() {
-    return OutlinedButton.icon(
-      onPressed: _openImportCsvModal,
-      icon: const Icon(Icons.upload_file_rounded, size: 16),
-      label: Text(
-        context.l10n.importStatementCsv,
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+    final cards = [
+      _ReconKpiCard(
+        label: l10n.statementBalanceLabel,
+        value: _amountFormat.format(session.statementEndingBalance),
+        sub: l10n.perImportedStatementLabel,
       ),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.textPrimary,
-        side: const BorderSide(color: AppColors.border),
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: 14, vertical: 11),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      _ReconKpiCard(
+        label: l10n.clearedBookBalanceLabel,
+        value: _amountFormat.format(session.clearedBookBalance),
+        sub: l10n.clearedLedgerBalanceLabel,
       ),
+      _ReconKpiCard(
+        label: l10n.reconciliationDifferenceLabel,
+        value: _amountFormat.format(session.difference),
+        sub: isBalanced
+            ? '✓ ${l10n.strictlyBalancedLabel}'
+            : l10n.unreconciledDifferenceLabel,
+        borderColor: isBalanced
+            ? const Color(0xFF10B981)
+            : const Color(0xFFF59E0B),
+        bgColor: isBalanced
+            ? const Color(0xFFF0FDF4)
+            : const Color(0xFFFFFBEB),
+        badgeBg: isBalanced
+            ? const Color(0xFF10B981)
+            : const Color(0xFFEF4444),
+      ),
+      _ReconKpiCard(
+        label: l10n.reconciliationStatusLabel,
+        value: session.status,
+        valueColor: isCompleted
+            ? const Color(0xFF10B981)
+            : const Color(0xFF2563EB),
+        sub:
+            '${session.matchedCount} Matched | ${session.unmatchedStatementCount} Stmt Unmatched | ${session.unmatchedBookCount} Book Open',
+      ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth;
+        final cols = w >= 980 ? 4 : (w >= 540 ? 2 : 1);
+        const spacing = 14.0;
+        final cardWidth = (w - (cols - 1) * spacing) / cols;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: cards
+              .map((card) => SizedBox(width: cardWidth, child: card))
+              .toList(),
+        );
+      },
     );
   }
 
-  Widget _buildBankStatementCard(BankReconciliationSession session) {
+  Widget _buildManualMatchBar(BankReconciliationSession session) {
+    final l10n = context.l10n;
+    final stmt = _selectedStmtLineId == null
+        ? null
+        : session.statementLines
+            .where((l) => l.id == _selectedStmtLineId)
+            .firstOrNull;
+    final book = _selectedBookLineId == null
+        ? null
+        : session.bookTransactions
+            .where((b) => b.id == _selectedBookLineId)
+            .firstOrNull;
+
     return Container(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: const Color(0xFFEFF6FF),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFBFDBFE)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        runSpacing: 8,
         children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 12),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Bank Statement Lines',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: AppColors.primarySurface,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '${session.statementLines.length} lines',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-              ],
+          Text(
+            [
+              if (stmt != null)
+                'Statement #${stmt.id} (${_amountFormat.format(stmt.amount)})',
+              if (stmt != null && book != null) '↔',
+              if (book != null)
+                'Book ${book.reference} (${_amountFormat.format(book.amount)})',
+            ].join(' '),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF1E40AF),
             ),
           ),
-          const Divider(height: 1, color: AppColors.border),
-
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final effectiveWidth = constraints.maxWidth > 460 ? constraints.maxWidth : 460.0;
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: effectiveWidth,
-                  child: Column(
-                    children: [
-                      // Header Row
-                      Container(
-                        color: const Color(0xFFF8FAFC),
-                        padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 9),
-                        child: const Row(
-                          children: [
-                            SizedBox(width: 28), // Checkbox spacing
-                            SizedBox(
-                              width: 55,
-                              child: Text(
-                                'Date',
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textMuted),
-                              ),
-                            ),
-                            Expanded(
-                              child: Text(
-                                'Description',
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textMuted),
-                              ),
-                            ),
-                            SizedBox(
-                              width: 95,
-                              child: Text(
-                                'Amount',
-                                textAlign: TextAlign.right,
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textMuted),
-                              ),
-                            ),
-                            SizedBox(width: 14),
-                            SizedBox(
-                              width: 115,
-                              child: Text(
-                                'Match',
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textMuted),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Divider(height: 1, color: AppColors.border),
-
-                      // Statement Lines
-                      ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: session.statementLines.length,
-                        separatorBuilder: (context, index) => const Divider(height: 1, color: AppColors.border),
-                        itemBuilder: (context, index) {
-                          final line = session.statementLines[index];
-                          return _buildStatementLineRow(line);
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatementLineRow(BankStatementLine line) {
-    final isCredit = line.amount >= 0;
-    final formattedAmount = '${isCredit ? '+' : ''}${_currencyFormat.format(line.amount)}';
-
-    return Container(
-      padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 8),
-      color: line.isChecked ? const Color(0xFFF0FDF4) : Colors.white,
-      child: Row(
-        children: [
-          SizedBox(
-            width: 28,
-            height: 28,
-            child: Checkbox(
-              value: line.isChecked,
-              onChanged: (val) {
-                _toggleStatementLine(line.id, val ?? false);
-              },
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-              activeColor: AppColors.primary,
-            ),
-          ),
-          SizedBox(
-            width: 55,
-            child: Text(
-              line.date,
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              line.description,
-              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          SizedBox(
-            width: 95,
-            child: Text(
-              formattedAmount,
-              textAlign: TextAlign.right,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: isCredit ? AppColors.paid : AppColors.overdue,
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          SizedBox(
-            width: 115,
-            child: _buildStatementMatchWidget(line),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatementMatchWidget(BankStatementLine line) {
-    // 1. If requiresCreateEntry (Figure 15: Create entry)
-    if (line.requiresCreateEntry) {
-      return InkWell(
-        onTap: () => _openCreateBankEntryModal(line),
-        borderRadius: BorderRadius.circular(4),
-        child: Container(
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFEF3C7),
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: const Color(0xFFFDE68A)),
-          ),
-          child: const Text(
-            'Create entry',
-            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFFB45309)),
-            textAlign: TextAlign.center,
-          ),
-        ),
-      );
-    }
-
-    // 2. If suggested match (Figure 15: Suggest RCT-0220)
-    if (line.isSuggested && line.matchRef != null) {
-      return InkWell(
-        onTap: () => _acceptSuggestion(line.id),
-        borderRadius: BorderRadius.circular(4),
-        child: Container(
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: const Color(0xFFEFF6FF),
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: const Color(0xFFBFDBFE)),
-          ),
-          child: Text(
-            'Suggest ${line.matchRef}',
-            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF1D4ED8)),
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      );
-    }
-
-    // 3. If matched (Figure 15: RCT-0219, PAY-0144)
-    if (line.matchRef != null) {
-      return Container(
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: const Color(0xFFDCFCE7),
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: const Color(0xFF86EFAC)),
-        ),
-        child: Text(
-          line.matchRef!,
-          style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF166534)),
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
-        ),
-      );
-    }
-
-    return const Text(
-      '—',
-      style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-      textAlign: TextAlign.center,
-    );
-  }
-
-  Widget _buildBookTransactionsCard(BankReconciliationSession session) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 12),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Book Transactions (unreconciled)',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: AppColors.primarySurface,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '${session.bookTransactions.length} items',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1, color: AppColors.border),
-
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final effectiveWidth = constraints.maxWidth > 420 ? constraints.maxWidth : 420.0;
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: effectiveWidth,
-                  child: Column(
-                    children: [
-                      // Header Row
-                      Container(
-                        color: const Color(0xFFF8FAFC),
-                        padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 9),
-                        child: const Row(
-                          children: [
-                            SizedBox(width: 28), // Checkbox spacing
-                            SizedBox(
-                              width: 65,
-                              child: Text(
-                                'Date',
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textMuted),
-                              ),
-                            ),
-                            Expanded(
-                              child: Text(
-                                'Reference',
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textMuted),
-                              ),
-                            ),
-                            SizedBox(
-                              width: 95,
-                              child: Text(
-                                'Amount',
-                                textAlign: TextAlign.right,
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textMuted),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Divider(height: 1, color: AppColors.border),
-
-                      // Transactions List
-                      ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: session.bookTransactions.length,
-                        separatorBuilder: (context, index) => const Divider(height: 1, color: AppColors.border),
-                        itemBuilder: (context, index) {
-                          final tx = session.bookTransactions[index];
-                          return _buildBookTransactionRow(tx);
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBookTransactionRow(BookTransaction tx) {
-    final formattedAmount = _currencyFormat.format(tx.amount);
-
-    return Container(
-      padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 8),
-      color: tx.isChecked ? const Color(0xFFF0FDF4) : Colors.white,
-      child: Row(
-        children: [
-          SizedBox(
-            width: 28,
-            height: 28,
-            child: Checkbox(
-              value: tx.isChecked,
-              onChanged: (val) {
-                _toggleBookTransaction(tx.id, val ?? false);
-              },
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-              activeColor: AppColors.primary,
-            ),
-          ),
-          SizedBox(
-            width: 65,
-            child: Text(
-              tx.date,
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              tx.reference,
-              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          SizedBox(
-            width: 95,
-            child: Text(
-              formattedAmount,
-              textAlign: TextAlign.right,
-              style: const TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSummaryBar(BankReconciliationSession session, double diff, bool isDifferenceZero) {
-    return Container(
-      padding: const EdgeInsetsDirectional.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.025),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final isCompact = constraints.maxWidth < 1180;
-          if (isCompact) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildMetricsRow(session, diff, isDifferenceZero),
-                const SizedBox(height: 16),
-                const Divider(height: 1, color: AppColors.border),
-                const SizedBox(height: 16),
-                _buildActionsRow(isDifferenceZero),
-              ],
-            );
-          }
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Flexible(child: _buildMetricsRow(session, diff, isDifferenceZero)),
-              const SizedBox(width: 16),
-              _buildActionsRow(isDifferenceZero),
+              if (stmt != null && book != null)
+                ElevatedButton(
+                  onPressed: _handleManualMatch,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2563EB),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                  ),
+                  child: Text(l10n.confirmMatchLabel),
+                ),
+              if (stmt != null && book != null) const SizedBox(width: 8),
+              OutlinedButton(
+                onPressed: () {
+                  setState(() {
+                    _selectedStmtLineId = null;
+                    _selectedBookLineId = null;
+                  });
+                },
+                child: Text(l10n.cancel),
+              ),
             ],
-          );
-        },
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildMetricsRow(BankReconciliationSession session, double diff, bool isDifferenceZero) {
-    return Wrap(
-      spacing: 24,
-      runSpacing: 12,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        _buildMetricItem(
-          label: 'Statement balance',
-          value: _currencyFormat.format(session.statementEndingBalance),
-          valueColor: AppColors.textPrimary,
-        ),
-        _buildMetricItem(
-          label: 'Cleared book balance',
-          value: _currencyFormat.format(session.clearedBookBalance),
-          valueColor: AppColors.textPrimary,
-        ),
-        _buildMetricItem(
-          label: 'Difference',
-          value: _currencyFormat.format(diff),
-          valueColor: isDifferenceZero ? AppColors.paid : AppColors.overdue,
-          badge: isDifferenceZero
-              ? Container(
-                  margin: const EdgeInsetsDirectional.only(top: 4),
-                  padding: const EdgeInsetsDirectional.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFDCFCE7),
-                    borderRadius: BorderRadius.circular(4),
+  Widget _buildStatementPanel(BankReconciliationSession session, bool isMobile) {
+    final l10n = context.l10n;
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 3,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildPanelHeader(
+            l10n.statementTransactionsLabel,
+            '${session.statementLines.length} ${l10n.recordsCountLabel}',
+          ),
+          if (session.statementLines.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(28),
+              child: Center(
+                child: Text(
+                  l10n.noData,
+                  style: const TextStyle(color: Color(0xFF94A3B8)),
+                ),
+              ),
+            )
+          else if (isMobile)
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(12),
+              itemCount: session.statementLines.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (_, idx) {
+                final line = session.statementLines[idx];
+                final isMatched =
+                    line.isChecked || line.matchStatus == 'MATCHED';
+                return Card(
+                  elevation: 0,
+                  margin: EdgeInsets.zero,
+                  color: _selectedStmtLineId == line.id
+                      ? const Color(0xFFDBEAFE)
+                      : (isMatched
+                          ? const Color(0xFFF8FAFC)
+                          : Colors.white),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: const BorderSide(color: Color(0xFFE2E8F0)),
                   ),
-                  child: const Text(
-                    '✓ Balanced (0.00)',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF166534),
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            _buildRadioCircle(
+                              selected: _selectedStmtLineId == line.id,
+                              enabled: !isMatched,
+                              onTap: () => setState(
+                                () => _selectedStmtLineId = line.id,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    line.description,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${line.date}${line.reference.isNotEmpty ? ' · ${line.reference}' : ''}',
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      color: Color(0xFF94A3B8),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              _amountFormat.format(line.amount),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: line.amount >= 0
+                                    ? const Color(0xFF10B981)
+                                    : const Color(0xFFEF4444),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _buildStatusPill(
+                              line.matchStatus,
+                              isMatched
+                                  ? const Color(0xFFDCFCE7)
+                                  : (line.matchStatus == 'SUGGESTED'
+                                      ? const Color(0xFFFEF3C7)
+                                      : const Color(0xFFFEE2E2)),
+                              isMatched
+                                  ? const Color(0xFF15803D)
+                                  : (line.matchStatus == 'SUGGESTED'
+                                      ? const Color(0xFFB45309)
+                                      : const Color(0xFFB91C1C)),
+                            ),
+                            if (isMatched && session.status == 'IN_PROGRESS')
+                              OutlinedButton(
+                                onPressed: () => _handleUnmatch(line.id),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFFEF4444),
+                                  side: const BorderSide(
+                                    color: Color(0xFFEF4444),
+                                  ),
+                                  minimumSize: Size.zero,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                ),
+                                child: Text(
+                                  l10n.clearMatchLabel,
+                                  style: const TextStyle(fontSize: 11),
+                                ),
+                              )
+                            else if (!isMatched &&
+                                line.amount < 0 &&
+                                session.status == 'IN_PROGRESS')
+                              OutlinedButton(
+                                onPressed: () => _openBankFeeModal(line),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFFB45309),
+                                  side: const BorderSide(
+                                    color: Color(0xFFF59E0B),
+                                  ),
+                                  minimumSize: Size.zero,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                ),
+                                child: Text(
+                                  '+ ${l10n.bankFeeLabel}',
+                                  style: const TextStyle(fontSize: 11),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                )
-              : null,
-        ),
-      ],
+                );
+              },
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 520),
+                child: DataTable(
+                  headingRowHeight: 38,
+                  dataRowMinHeight: 46,
+                  dataRowMaxHeight: 54,
+                  horizontalMargin: 12,
+                  columnSpacing: 16,
+                  headingRowColor:
+                      WidgetStateProperty.all(const Color(0xFFF8FAFC)),
+                  columns: [
+                    const DataColumn(label: SizedBox(width: 24)),
+                    DataColumn(label: Text(l10n.date)),
+                    DataColumn(
+                      label: Text('${l10n.description} & ${l10n.reference}'),
+                    ),
+                    DataColumn(numeric: true, label: Text(l10n.amount)),
+                    DataColumn(label: Text(l10n.status)),
+                    DataColumn(label: Text(l10n.actions)),
+                  ],
+                  rows: session.statementLines.map((line) {
+                    final isMatched =
+                        line.isChecked || line.matchStatus == 'MATCHED';
+                    return DataRow(
+                      color: _selectedStmtLineId == line.id
+                          ? WidgetStateProperty.all(const Color(0xFFDBEAFE))
+                          : null,
+                      cells: [
+                        DataCell(
+                          _buildRadioCircle(
+                            selected: _selectedStmtLineId == line.id,
+                            enabled: !isMatched,
+                            onTap: () => setState(
+                              () => _selectedStmtLineId = line.id,
+                            ),
+                          ),
+                        ),
+                        DataCell(Text(line.date, style: const TextStyle(fontSize: 12))),
+                        DataCell(
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                line.description,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              if (line.reference.isNotEmpty)
+                                Text(
+                                  line.reference,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xFF94A3B8),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            _amountFormat.format(line.amount),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12.5,
+                              color: line.amount >= 0
+                                  ? const Color(0xFF10B981)
+                                  : const Color(0xFFEF4444),
+                            ),
+                          ),
+                        ),
+                        DataCell(
+                          _buildStatusPill(
+                            line.matchStatus,
+                            isMatched
+                                ? const Color(0xFFDCFCE7)
+                                : (line.matchStatus == 'SUGGESTED'
+                                    ? const Color(0xFFFEF3C7)
+                                    : const Color(0xFFFEE2E2)),
+                            isMatched
+                                ? const Color(0xFF15803D)
+                                : (line.matchStatus == 'SUGGESTED'
+                                    ? const Color(0xFFB45309)
+                                    : const Color(0xFFB91C1C)),
+                          ),
+                        ),
+                        DataCell(
+                          isMatched && session.status == 'IN_PROGRESS'
+                              ? OutlinedButton(
+                                  onPressed: () => _handleUnmatch(line.id),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: const Color(0xFFEF4444),
+                                    side: const BorderSide(
+                                      color: Color(0xFFEF4444),
+                                    ),
+                                    minimumSize: Size.zero,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    l10n.clearMatchLabel,
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
+                                )
+                              : (!isMatched &&
+                                      line.amount < 0 &&
+                                      session.status == 'IN_PROGRESS'
+                                  ? OutlinedButton(
+                                      onPressed: () => _openBankFeeModal(line),
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: const Color(0xFFB45309),
+                                        side: const BorderSide(
+                                          color: Color(0xFFF59E0B),
+                                        ),
+                                        minimumSize: Size.zero,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        '+ ${l10n.bankFeeLabel}',
+                                        style: const TextStyle(fontSize: 11),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink()),
+                        ),
+                      ],
+                    );
+                  }).toList(),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
-  Widget _buildMetricItem({
-    required String label,
-    required String value,
-    required Color valueColor,
-    Widget? badge,
+  Widget _buildBookPanel(BankReconciliationSession session, bool isMobile) {
+    final l10n = context.l10n;
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 3,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildPanelHeader(
+            l10n.bookTransactionsLabel,
+            '${session.bookTransactions.length} ${l10n.recordsCountLabel}',
+          ),
+          if (session.bookTransactions.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(28),
+              child: Center(
+                child: Text(
+                  l10n.noData,
+                  style: const TextStyle(color: Color(0xFF94A3B8)),
+                ),
+              ),
+            )
+          else if (isMobile)
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(12),
+              itemCount: session.bookTransactions.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (_, idx) {
+                final book = session.bookTransactions[idx];
+                final reconciled = book.isChecked || book.isCleared;
+                return Card(
+                  elevation: 0,
+                  margin: EdgeInsets.zero,
+                  color: _selectedBookLineId == book.id
+                      ? const Color(0xFFDBEAFE)
+                      : (reconciled ? const Color(0xFFF8FAFC) : Colors.white),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: const BorderSide(color: Color(0xFFE2E8F0)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            _buildRadioCircle(
+                              selected: _selectedBookLineId == book.id,
+                              enabled: !reconciled,
+                              onTap: () => setState(
+                                () => _selectedBookLineId = book.id,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    book.reference,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  if (book.description.isNotEmpty)
+                                    Text(
+                                      book.description,
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        color: Color(0xFF94A3B8),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            _buildStatusPill(
+                              reconciled ? 'RECONCILED' : 'OPEN',
+                              reconciled
+                                  ? const Color(0xFFDCFCE7)
+                                  : const Color(0xFFFEE2E2),
+                              reconciled
+                                  ? const Color(0xFF15803D)
+                                  : const Color(0xFFB91C1C),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              book.date,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: Color(0xFF64748B),
+                              ),
+                            ),
+                            Text(
+                              book.debit > 0
+                                  ? '${l10n.debit}: ${_amountFormat.format(book.debit)}'
+                                  : '${l10n.credit}: ${_amountFormat.format(book.credit)}',
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 520),
+                child: DataTable(
+                  headingRowHeight: 38,
+                  dataRowMinHeight: 46,
+                  dataRowMaxHeight: 54,
+                  horizontalMargin: 12,
+                  columnSpacing: 16,
+                  headingRowColor:
+                      WidgetStateProperty.all(const Color(0xFFF8FAFC)),
+                  columns: [
+                    const DataColumn(label: SizedBox(width: 24)),
+                    DataColumn(label: Text(l10n.date)),
+                    DataColumn(label: Text(l10n.voucherEntryNoRefLabel)),
+                    DataColumn(numeric: true, label: Text(l10n.debit)),
+                    DataColumn(numeric: true, label: Text(l10n.credit)),
+                    DataColumn(label: Text(l10n.status)),
+                  ],
+                  rows: session.bookTransactions.map((book) {
+                    final reconciled = book.isChecked || book.isCleared;
+                    return DataRow(
+                      color: _selectedBookLineId == book.id
+                          ? WidgetStateProperty.all(const Color(0xFFDBEAFE))
+                          : null,
+                      cells: [
+                        DataCell(
+                          _buildRadioCircle(
+                            selected: _selectedBookLineId == book.id,
+                            enabled: !reconciled,
+                            onTap: () => setState(
+                              () => _selectedBookLineId = book.id,
+                            ),
+                          ),
+                        ),
+                        DataCell(Text(book.date, style: const TextStyle(fontSize: 12))),
+                        DataCell(
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                book.reference,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (book.description.isNotEmpty)
+                                Text(
+                                  book.description,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xFF94A3B8),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            book.debit > 0
+                                ? _amountFormat.format(book.debit)
+                                : '-',
+                            style: const TextStyle(fontSize: 12.5),
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            book.credit > 0
+                                ? _amountFormat.format(book.credit)
+                                : '-',
+                            style: const TextStyle(fontSize: 12.5),
+                          ),
+                        ),
+                        DataCell(
+                          _buildStatusPill(
+                            reconciled ? 'RECONCILED' : 'OPEN',
+                            reconciled
+                                ? const Color(0xFFDCFCE7)
+                                : const Color(0xFFFEE2E2),
+                            reconciled
+                                ? const Color(0xFF15803D)
+                                : const Color(0xFFB91C1C),
+                          ),
+                        ),
+                      ],
+                    );
+                  }).toList(),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRadioCircle({
+    required bool selected,
+    required bool enabled,
+    required VoidCallback onTap,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: valueColor,
-            letterSpacing: -0.3,
+    return InkWell(
+      onTap: enabled ? onTap : null,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Container(
+          width: 16,
+          height: 16,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: !enabled
+                  ? const Color(0xFFCBD5E1)
+                  : (selected
+                      ? const Color(0xFF2563EB)
+                      : const Color(0xFF64748B)),
+              width: selected ? 5 : 1.5,
+            ),
           ),
         ),
-        ?badge,
-      ],
+      ),
     );
   }
 
-  Widget _buildActionsRow(bool isDifferenceZero) {
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        OutlinedButton.icon(
-          onPressed: _handleSaveProgress,
-          icon: const Icon(Icons.bookmark_border_rounded, size: 16),
-          label: Text(
-            context.l10n.saveProgress,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-          ),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.textPrimary,
-            side: const BorderSide(color: AppColors.border),
-            padding: const EdgeInsetsDirectional.symmetric(horizontal: 16, vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          ),
-        ),
-        Tooltip(
-          message: isDifferenceZero
-              ? 'Complete reconciliation'
-              : 'Statement balance and cleared book balance must match (Difference must be 0.00 AED)',
-          child: ElevatedButton.icon(
-            // Finish Reconciliation is ONLY enabled when Difference == 0.00
-            onPressed: isDifferenceZero ? _handleFinishReconciliation : null,
-            icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
-            label: Text(
-              context.l10n.finishReconciliation,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              disabledBackgroundColor: const Color(0x9993C5FD),
-              disabledForegroundColor: Colors.white,
-              padding: const EdgeInsetsDirectional.symmetric(horizontal: 18, vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+  Widget _buildPanelHeader(String title, String badgeText) {
+    return Container(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 16, vertical: 12),
+      decoration: const BoxDecoration(
+        color: Color(0xFFF8FAFC),
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1E293B),
+              ),
             ),
           ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE2E8F0),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              badgeText,
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF475569),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusPill(String text, Color bg, Color fg) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
+          color: fg,
         ),
-      ],
+      ),
+    );
+  }
+
+  InputDecoration _inputDecoration() {
+    return InputDecoration(
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(6),
+        borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(6),
+        borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+      ),
+    );
+  }
+}
+
+class _ReconKpiCard extends StatelessWidget {
+  final String label;
+  final String value;
+  final String sub;
+  final Color borderColor;
+  final Color bgColor;
+  final Color valueColor;
+  final Color? badgeBg;
+
+  const _ReconKpiCard({
+    required this.label,
+    required this.value,
+    required this.sub,
+    this.borderColor = const Color(0xFFE2E8F0),
+    this.bgColor = Colors.white,
+    this.valueColor = const Color(0xFF0F172A),
+    this.badgeBg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsetsDirectional.all(16),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: borderColor),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 3,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF64748B),
+            ),
+          ),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: valueColor,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          if (badgeBg != null)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: badgeBg,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                sub,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+            )
+          else
+            Text(
+              sub,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: Color(0xFF64748B),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

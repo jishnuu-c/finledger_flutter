@@ -1,89 +1,440 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/api/dio_client.dart';
 import '../../../../core/api/endpoints.dart';
+import '../../../accounting/data/models/account_model.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../models/settings_models.dart';
 
+final settingsServiceProvider = Provider<SettingsService>((ref) {
+  return SettingsService(dioClient: ref.read(dioClientProvider));
+});
+
 class SettingsService {
-  final DioClient? dioClient;
-  final Dio? _dio;
-  CompanyProfile _cachedProfile = CompanyProfile.defaultBsb();
+  final DioClient dioClient;
 
-  SettingsService({this.dioClient, Dio? dio}) : _dio = dio ?? dioClient?.dio;
+  SettingsService({required this.dioClient});
 
+  // =========================================================================
+  // COMPANY PROFILE & LOGO
+  // =========================================================================
+
+  /// GET /api/v1/companies/current
   Future<CompanyProfile> getCompanyProfile() async {
-    try {
-      final response = await _dio?.get(Endpoints.companyProfile);
-      if (response != null && response.data != null && response.data is Map<String, dynamic>) {
-        // parse if available
-      }
-    } catch (_) {}
-    return _cachedProfile;
+    final resp = await dioClient.dio.get(Endpoints.companyCurrent);
+    return CompanyProfile.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
   }
 
-  Future<bool> updateCompanyProfile(CompanyProfile profile) async {
-    _cachedProfile = profile;
-    try {
-      await _dio?.put(
-        Endpoints.companyProfile,
-        data: profile.toJson(),
+  /// PUT /api/v1/companies/current
+  Future<CompanyProfile> updateCompanyProfile(
+    CompanyUpdateRequest request, {
+    List<int>? logoBytes,
+    String? logoFilename,
+  }) async {
+    if (logoBytes != null && logoBytes.isNotEmpty) {
+      final formData = FormData.fromMap({
+        'data': MultipartFile.fromString(
+          jsonEncode(request.toJson()),
+          contentType: DioMediaType('application', 'json'),
+        ),
+        'logoFile': MultipartFile.fromBytes(
+          logoBytes,
+          filename: logoFilename ?? 'company_logo.png',
+        ),
+      });
+      final resp = await dioClient.dio.put(
+        Endpoints.companyCurrent,
+        data: formData,
       );
-    } catch (_) {}
-    return true;
+      return CompanyProfile.fromJson(
+        Map<String, dynamic>.from(resp.data as Map),
+      );
+    }
+
+    final resp = await dioClient.dio.put(
+      Endpoints.companyCurrent,
+      data: request.toJson(),
+    );
+    return CompanyProfile.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
   }
 
-  List<FiscalYear> getFiscalYears() {
-    return const [
-      FiscalYear(year: 2026, startDate: '01-Jan-2026', endDate: '31-Dec-2026', isOpen: true, isCurrent: true),
-      FiscalYear(year: 2025, startDate: '01-Jan-2025', endDate: '31-Dec-2025', isOpen: false, isCurrent: false),
-      FiscalYear(year: 2024, startDate: '01-Jan-2024', endDate: '31-Dec-2024', isOpen: false, isCurrent: false),
-    ];
+  /// GET /api/v1/companies/current/logo
+  Future<Uint8List?> getCompanyLogo() async {
+    try {
+      final resp = await dioClient.dio.get<List<int>>(
+        Endpoints.companyCurrentLogo,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final bytes = resp.data;
+      if (bytes == null || bytes.isEmpty) return null;
+      return Uint8List.fromList(bytes);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return null;
+      rethrow;
+    }
   }
 
-  List<TaxRateConfig> getTaxRates() {
-    return const [
-      TaxRateConfig(name: 'Standard Rate (5%)', code: 'VAT-STD-5', ratePercent: 5.0, type: 'Standard', description: 'UAE standard rate applicable to all commercial supplies'),
-      TaxRateConfig(name: 'Zero Rated (0%)', code: 'VAT-ZERO-0', ratePercent: 0.0, type: 'Zero-Rated', description: 'Exports of goods/services, international transport, qualifying medical & education'),
-      TaxRateConfig(name: 'Exempt Supplies', code: 'VAT-EXEMPT', ratePercent: 0.0, type: 'Exempt', description: 'Financial services without explicit fee, residential buildings, bare land'),
-      TaxRateConfig(name: 'Out of Scope', code: 'VAT-OOS', ratePercent: 0.0, type: 'Out of Scope', description: 'Supplies outside UAE territory or outside the scope of VAT law'),
-    ];
+  // =========================================================================
+  // USERS
+  // =========================================================================
+
+  /// GET /api/v1/users
+  Future<SettingsPage<SettingsUser>> getUsers({
+    int page = 0,
+    int size = 50,
+  }) async {
+    final resp = await dioClient.dio.get(
+      Endpoints.users,
+      queryParameters: {'page': page, 'size': size},
+    );
+    return SettingsPage.fromDynamic(
+      resp.data,
+      SettingsUser.fromJson,
+      defaultPageSize: size,
+    );
   }
 
-  List<CurrencyItem> getCurrencies() {
-    return const [
-      CurrencyItem(code: 'AED', name: 'UAE Dirham', symbol: 'AED', exchangeRate: 1.0000, isBase: true),
-      CurrencyItem(code: 'USD', name: 'US Dollar', symbol: '\$', exchangeRate: 3.6725, isBase: false),
-      CurrencyItem(code: 'EUR', name: 'Euro', symbol: '€', exchangeRate: 4.0210, isBase: false),
-      CurrencyItem(code: 'GBP', name: 'British Pound', symbol: '£', exchangeRate: 4.6540, isBase: false),
-      CurrencyItem(code: 'SAR', name: 'Saudi Riyal', symbol: 'SAR', exchangeRate: 0.9790, isBase: false),
-    ];
+  /// POST /api/v1/users
+  Future<SettingsUser> createUser(CreateUserRequest request) async {
+    final resp = await dioClient.dio.post(
+      Endpoints.users,
+      data: request.toJson(),
+    );
+    return SettingsUser.fromJson(Map<String, dynamic>.from(resp.data as Map));
   }
 
-  List<NumberSeriesItem> getNumberSeries() {
-    return const [
-      NumberSeriesItem(module: 'Sales Invoices', prefix: 'INV-2026-', nextNumber: 896, padding: 4),
-      NumberSeriesItem(module: 'Customer Receipts', prefix: 'RCT-2026-', nextNumber: 221, padding: 4),
-      NumberSeriesItem(module: 'Vendor Bills', prefix: 'BIL-2026-', nextNumber: 345, padding: 4),
-      NumberSeriesItem(module: 'Vendor Payments', prefix: 'PAY-2026-', nextNumber: 145, padding: 4),
-      NumberSeriesItem(module: 'Journal Entries', prefix: 'JE-2026-', nextNumber: 189, padding: 4),
-      NumberSeriesItem(module: 'Expense Claims', prefix: 'EXP-2026-', nextNumber: 235, padding: 4),
-    ];
+  /// PUT /api/v1/users/{id}
+  Future<SettingsUser> updateUser(int id, UpdateUserRequest request) async {
+    final resp = await dioClient.dio.put(
+      '${Endpoints.users}/$id',
+      data: request.toJson(),
+    );
+    return SettingsUser.fromJson(Map<String, dynamic>.from(resp.data as Map));
   }
 
-  List<UserRoleItem> getUsersAndRoles() {
-    return const [
-      UserRoleItem(name: 'Ahmed Jaber Al Hamri', email: 'ahmed.alhamri@bsbtrading.ae', role: 'Super Admin', status: 'Active'),
-      UserRoleItem(name: 'Sara Mathew', email: 'sara.mathew@bsbtrading.ae', role: 'Senior Accountant', status: 'Active'),
-      UserRoleItem(name: 'Raj Patel', email: 'raj.p@bsbtrading.ae', role: 'Sales Manager', status: 'Active'),
-      UserRoleItem(name: 'Ahmed Khan', email: 'ahmed.k@bsbtrading.ae', role: 'Operations Officer', status: 'Active'),
-    ];
+  // =========================================================================
+  // ROLES & PERMISSIONS
+  // =========================================================================
+
+  /// GET /api/v1/roles
+  Future<List<RoleItem>> getRoles() async {
+    final resp = await dioClient.dio.get(Endpoints.roles);
+    return SettingsPage.fromDynamic(resp.data, RoleItem.fromJson).content;
   }
 
-  List<AuditLogItem> getAuditLogs() {
-    return const [
-      AuditLogItem(timestamp: '30-Oct-2026 15:42', user: 'Ahmed Jaber', action: 'Reconciliation Cleared', entity: 'Bank Account 1110', details: 'Cleared statement lines up to 30-Oct', ipAddress: '194.170.82.10'),
-      AuditLogItem(timestamp: '30-Oct-2026 14:15', user: 'Sara Mathew', action: 'Created Claim', entity: 'EXP-2026-0234', details: 'Submitted claim for Abu Dhabi visits (AED 831.00)', ipAddress: '194.170.82.12'),
-      AuditLogItem(timestamp: '30-Oct-2026 11:04', user: 'System Auto-Post', action: 'Exchange Rate Refresh', entity: 'Currencies', details: 'Updated USD exchange rate 3.6725', ipAddress: '127.0.0.1'),
-      AuditLogItem(timestamp: '29-Oct-2026 16:30', user: 'Ahmed Jaber', action: 'Role Modified', entity: 'User: Raj Patel', details: 'Added quotation approval permission', ipAddress: '194.170.82.10'),
-    ];
+  /// POST /api/v1/roles
+  Future<RoleItem> createRole(RoleRequest request) async {
+    final resp = await dioClient.dio.post(
+      Endpoints.roles,
+      data: request.toJson(),
+    );
+    return RoleItem.fromJson(Map<String, dynamic>.from(resp.data as Map));
+  }
+
+  /// PUT /api/v1/roles/{id}
+  Future<RoleItem> updateRole(int id, RoleRequest request) async {
+    final resp = await dioClient.dio.put(
+      '${Endpoints.roles}/$id',
+      data: request.toJson(),
+    );
+    return RoleItem.fromJson(Map<String, dynamic>.from(resp.data as Map));
+  }
+
+  /// GET /api/v1/roles/permissions
+  Future<List<PermissionItem>> getAllPermissions() async {
+    final resp = await dioClient.dio.get(Endpoints.rolePermissions);
+    return SettingsPage.fromDynamic(resp.data, PermissionItem.fromJson).content;
+  }
+
+  // =========================================================================
+  // FISCAL YEARS & PERIODS
+  // =========================================================================
+
+  /// GET /api/v1/fiscal-years
+  Future<List<FiscalYearItem>> getFiscalYears() async {
+    final resp = await dioClient.dio.get(Endpoints.fiscalYears);
+    return SettingsPage.fromDynamic(resp.data, FiscalYearItem.fromJson).content;
+  }
+
+  /// POST /api/v1/fiscal-years
+  Future<FiscalYearItem> createFiscalYear(
+    CreateFiscalYearRequest request,
+  ) async {
+    final resp = await dioClient.dio.post(
+      Endpoints.fiscalYears,
+      data: request.toJson(),
+    );
+    return FiscalYearItem.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  /// POST /api/v1/fiscal-periods/{id}/close
+  Future<FiscalPeriodItem> closeFiscalPeriod(int periodId) async {
+    final resp = await dioClient.dio.post(
+      '${Endpoints.fiscalPeriods}/$periodId/close',
+      data: const <String, dynamic>{},
+    );
+    return FiscalPeriodItem.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  /// POST /api/v1/fiscal-periods/{id}/lock
+  Future<FiscalPeriodItem> lockFiscalPeriod(int periodId) async {
+    final resp = await dioClient.dio.post(
+      '${Endpoints.fiscalPeriods}/$periodId/lock',
+      data: const <String, dynamic>{},
+    );
+    return FiscalPeriodItem.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  // =========================================================================
+  // MASTER SETUP: BANKS, TAXES, CURRENCIES, CATEGORIES, WAREHOUSES, STAGES, SERIES, AUDIT
+  // =========================================================================
+
+  /// GET /api/v1/accounts
+  Future<List<Account>> getAccounts({int size = 200}) async {
+    final resp = await dioClient.dio.get(
+      Endpoints.accounts,
+      queryParameters: {'page': 0, 'size': size},
+    );
+    return SettingsPage.fromDynamic(resp.data, Account.fromJson).content;
+  }
+
+  /// GET /api/v1/bank-accounts?activeOnly=false
+  Future<List<SettingsBankAccount>> getBankAccounts() async {
+    final resp = await dioClient.dio.get(
+      Endpoints.bankAccounts,
+      queryParameters: {'activeOnly': false},
+    );
+    return SettingsPage.fromDynamic(
+      resp.data,
+      SettingsBankAccount.fromJson,
+    ).content;
+  }
+
+  /// POST /api/v1/bank-accounts
+  Future<SettingsBankAccount> createBankAccount({
+    required String name,
+    String? bankName,
+    String? iban,
+    required String currencyCode,
+    required String accountKind,
+    required int glAccountId,
+  }) async {
+    final resp = await dioClient.dio.post(
+      Endpoints.bankAccounts,
+      data: {
+        'name': name.trim(),
+        if (bankName != null && bankName.trim().isNotEmpty)
+          'bankName': bankName.trim(),
+        if (iban != null && iban.trim().isNotEmpty) 'iban': iban.trim(),
+        'currencyCode': currencyCode.trim().toUpperCase(),
+        'accountKind': accountKind,
+        'glAccountId': glAccountId,
+      },
+    );
+    return SettingsBankAccount.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  /// GET /api/v1/tax-rates
+  Future<List<TaxRateConfig>> getTaxRates() async {
+    final resp = await dioClient.dio.get(Endpoints.taxRates);
+    return SettingsPage.fromDynamic(resp.data, TaxRateConfig.fromJson).content;
+  }
+
+  /// POST /api/v1/tax-rates
+  Future<TaxRateConfig> createTaxRate(TaxRateRequest request) async {
+    final resp = await dioClient.dio.post(
+      Endpoints.taxRates,
+      data: request.toJson(),
+    );
+    return TaxRateConfig.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  /// GET /api/v1/currencies
+  Future<List<CurrencyItem>> getCurrencies() async {
+    final resp = await dioClient.dio.get(Endpoints.currencies);
+    return SettingsPage.fromDynamic(resp.data, CurrencyItem.fromJson).content;
+  }
+
+  /// GET /api/v1/currencies/exchange-rates
+  Future<List<ExchangeRateItem>> getExchangeRates() async {
+    final resp = await dioClient.dio.get(Endpoints.exchangeRates);
+    return SettingsPage.fromDynamic(
+      resp.data,
+      ExchangeRateItem.fromJson,
+    ).content;
+  }
+
+  /// POST /api/v1/currencies/exchange-rates
+  Future<ExchangeRateItem> setExchangeRate(ExchangeRateRequest request) async {
+    final resp = await dioClient.dio.post(
+      Endpoints.exchangeRates,
+      data: request.toJson(),
+    );
+    return ExchangeRateItem.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  /// GET /api/v1/expense-categories/all
+  Future<List<SettingsExpenseCategory>> getExpenseCategories() async {
+    final resp = await dioClient.dio.get(Endpoints.expenseCategoriesAll);
+    return SettingsPage.fromDynamic(
+      resp.data,
+      SettingsExpenseCategory.fromJson,
+    ).content;
+  }
+
+  /// POST /api/v1/expense-categories
+  Future<SettingsExpenseCategory> createExpenseCategory({
+    required String name,
+    required int accountId,
+    double? limitPerClaim,
+    bool receiptRequired = true,
+  }) async {
+    final resp = await dioClient.dio.post(
+      Endpoints.expenseCategories,
+      data: {
+        'name': name.trim(),
+        'accountId': accountId,
+        'limitPerClaim': ?limitPerClaim,
+        'receiptRequired': receiptRequired,
+      },
+    );
+    return SettingsExpenseCategory.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  /// GET /api/v1/warehouses
+  Future<List<SettingsWarehouse>> getWarehouses() async {
+    final resp = await dioClient.dio.get(Endpoints.warehouses);
+    return SettingsPage.fromDynamic(
+      resp.data,
+      SettingsWarehouse.fromJson,
+    ).content;
+  }
+
+  /// POST /api/v1/warehouses
+  Future<SettingsWarehouse> createWarehouse({
+    required String code,
+    required String name,
+    String? address,
+    bool isDefault = false,
+  }) async {
+    final resp = await dioClient.dio.post(
+      Endpoints.warehouses,
+      data: {
+        'code': code.trim(),
+        'name': name.trim(),
+        if (address != null && address.trim().isNotEmpty)
+          'address': address.trim(),
+        'isDefault': isDefault,
+      },
+    );
+    return SettingsWarehouse.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  /// GET /api/v1/crm/stages
+  Future<List<SettingsCrmStage>> getCrmStages() async {
+    final resp = await dioClient.dio.get(Endpoints.crmStages);
+    final list = SettingsPage.fromDynamic(
+      resp.data,
+      SettingsCrmStage.fromJson,
+    ).content;
+    list.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    return list;
+  }
+
+  /// POST /api/v1/crm/stages
+  Future<SettingsCrmStage> createCrmStage({
+    required String name,
+    required int sortOrder,
+    required int probabilityPct,
+    required String stageType,
+  }) async {
+    final resp = await dioClient.dio.post(
+      Endpoints.crmStages,
+      data: {
+        'name': name.trim(),
+        'sortOrder': sortOrder,
+        'probabilityPct': probabilityPct,
+        'stageType': stageType,
+      },
+    );
+    return SettingsCrmStage.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  /// GET /api/v1/number-series
+  Future<List<NumberSeriesItem>> getNumberSeries() async {
+    final resp = await dioClient.dio.get(Endpoints.numberSeries);
+    return SettingsPage.fromDynamic(
+      resp.data,
+      NumberSeriesItem.fromJson,
+    ).content;
+  }
+
+  /// PUT /api/v1/number-series/{id}
+  Future<NumberSeriesItem> updateNumberSeries(
+    int id, {
+    required String prefix,
+    required int nextNumber,
+    required int padding,
+  }) async {
+    final resp = await dioClient.dio.put(
+      '${Endpoints.numberSeries}/$id',
+      data: {
+        'prefix': prefix.trim(),
+        'nextNumber': nextNumber,
+        'padding': padding,
+      },
+    );
+    return NumberSeriesItem.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  /// GET /api/v1/audit-logs
+  Future<SettingsPage<AuditLogItem>> getAuditLogs({
+    String? entity,
+    String? from,
+    String? to,
+    int page = 0,
+    int size = 25,
+  }) async {
+    final resp = await dioClient.dio.get(
+      Endpoints.auditLogs,
+      queryParameters: {
+        'page': page,
+        'size': size,
+        if (entity != null && entity.trim().isNotEmpty) 'entity': entity.trim(),
+        if (from != null && from.trim().isNotEmpty) 'from': from.trim(),
+        if (to != null && to.trim().isNotEmpty) 'to': to.trim(),
+      },
+    );
+    return SettingsPage.fromDynamic(
+      resp.data,
+      AuditLogItem.fromJson,
+      defaultPageSize: size,
+    );
   }
 }

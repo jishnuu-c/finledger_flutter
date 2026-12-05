@@ -1,11 +1,14 @@
 class AppRoutes {
   static const String login = '/login';
+  static const String unauthorized = '/unauthorized';
   static const String dashboard = '/dashboard';
   static const String crm = '/crm';
   static const String crmPipeline = '/crm/pipeline';
   static const String crmOpportunityDetail = '/crm/opportunities/:id';
   static const String crmLeads = '/crm/leads';
   static const String crmQuotations = '/crm/quotations';
+  static const String crmQuotationsNew = '/crm/quotations/new';
+  static const String crmQuotationDetail = '/crm/quotations/:id';
   static const String sales = '/sales';
   static const String salesCustomers = '/sales/customers';
   static const String salesInvoices = '/sales/invoices';
@@ -13,10 +16,13 @@ class AppRoutes {
   static const String salesReceiptsNew = '/sales/receipts/new';
   static const String purchases = '/purchases';
   static const String purchasesBills = '/purchases/bills';
+  static const String purchasesBillsNew = '/purchases/bills/new';
   static const String purchasesVendors = '/purchases/vendors';
   static const String purchasesPaymentsNew = '/purchases/payments/new';
   static const String inventory = '/inventory';
   static const String inventoryItems = '/inventory/items';
+  static const String inventoryItemsNew = '/inventory/items/new';
+  static const String inventoryItemDetail = '/inventory/items/:id';
   static const String inventoryAdjustmentsNew = '/inventory/adjustments/new';
   static const String inventoryTransfersNew = '/inventory/transfers/new';
   static const String expenses = '/expenses';
@@ -26,11 +32,19 @@ class AppRoutes {
   static const String accountingAccounts = '/accounting/accounts';
   static const String accountingJournals = '/accounting/journals';
   static const String accountingJournalsNew = '/accounting/journals/new';
+  static const String accountingJournalsEdit = '/accounting/journals/:id/edit';
+  static const String accountingLedger = '/accounting/ledger';
   static const String banking = '/banking';
   static const String bankingAccounts = '/banking/accounts';
   static const String bankingReconciliation = '/banking/reconciliation';
   static const String reports = '/reports';
   static const String reportsType = '/reports/:type';
   static const String settings = '/settings';
+  static const String settingsCompany = '/settings/company';
+  static const String settingsUsers = '/settings/users';
+  static const String settingsRoles = '/settings/roles';
+  static const String settingsFiscalYears = '/settings/fiscal-years';
+  static const String settingsAccounts = '/settings/accounts';
+  static const String settingsSetup = '/settings/setup';
   static const String settingsTab = '/settings/:tab';
 }

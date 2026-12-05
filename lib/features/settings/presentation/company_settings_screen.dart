@@ -1,9 +1,19 @@
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../shared/widgets/language_switcher.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/localization/locale_provider.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/has_permission.dart';
+import '../../../shared/widgets/language_switcher.dart';
 import '../data/models/settings_models.dart';
+import '../data/services/settings_api_error.dart';
 import '../data/services/settings_service.dart';
+import '../data/services/settings_service_resolver.dart';
+import 'fiscal_years_screen.dart';
+import 'master_setup_screen.dart';
+import 'role_management_screen.dart';
+import 'user_management_screen.dart';
 
 class CompanySettingsScreen extends StatefulWidget {
   final SettingsService? settingsService;
@@ -20,1794 +30,987 @@ class CompanySettingsScreen extends StatefulWidget {
 }
 
 class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
-  late SettingsService _service;
-  late String _activeTab;
-  CompanyProfile? _profile;
-  CompanyProfile? get currentProfile => _profile;
-  bool _isLoading = true;
+  // Exact Angular palette tokens
+  static const Color _titleColor = Color(0xFF0F172A);
+  static const Color _subtitleColor = Color(0xFF64748B);
+  static const Color _labelColor = Color(0xFF334155);
+  static const Color _primaryBlue = Color(0xFF2563EB);
+  static const Color _borderColor = Color(0xFFE2E8F0);
+  static const Color _inputBorder = Color(0xFFCBD5E1);
+  static const Color _logoSectionBg = Color(0xFFF8FAFC);
+  static const Color _btnSecondaryBg = Color(0xFFF1F5F9);
+  static const Color _dangerRed = Color(0xFFDC2626);
+  static const Color _dangerBorder = Color(0xFFFCA5A5);
 
-  // Controllers for Profile Form
-  late TextEditingController _nameController;
-  late TextEditingController _tradeLicenseController;
-  late TextEditingController _trnController;
-  late TextEditingController _corporateTaxTrnController;
-  late TextEditingController _addressController;
-  late TextEditingController _emailController;
-  late TextEditingController _phoneController;
-  late TextEditingController _websiteController;
-  String _selectedEmirate = 'Dubai';
-  String _selectedCurrency = 'AED - United Arab Emirates Dirham';
-  String? _logoUrl;
+  late SettingsService _service;
+  bool _serviceInitialized = false;
+  late String _activeTab;
+
+  CompanyProfile? _profile;
+  Uint8List? _logoBytes;
+  Uint8List? _selectedLogoBytes;
+  String? _selectedLogoFilename;
+  bool _removeLogo = false;
+  bool _isLoading = true;
+  bool _isSaving = false;
+  String? _errorMessage;
 
   final _formKey = GlobalKey<FormState>();
+  final _legalNameCtrl = TextEditingController();
+  final _trnCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  final _addressCtrl = TextEditingController();
 
-  List<Map<String, dynamic>> _getTabs(BuildContext context) => [
-    {'id': 'profile', 'label': context.l10n.companyProfile, 'icon': Icons.business_outlined},
-    {'id': 'language', 'label': context.l10n.languageAndRegion, 'icon': Icons.translate_rounded},
-    {'id': 'fiscal_years', 'label': context.l10n.fiscalYears, 'icon': Icons.calendar_month_outlined},
-    {'id': 'tax_rates', 'label': context.l10n.taxRates, 'icon': Icons.percent_outlined},
-    {'id': 'currencies', 'label': context.l10n.currencies, 'icon': Icons.monetization_on_outlined},
-    {'id': 'number_series', 'label': context.l10n.numberSeries, 'icon': Icons.pin_outlined},
-    {'id': 'users_roles', 'label': context.l10n.usersAndRoles, 'icon': Icons.people_alt_outlined},
-    {'id': 'audit_log', 'label': context.l10n.auditLog, 'icon': Icons.history_outlined},
-  ];
+  String _countryCode = 'AE';
+  String _baseCurrency = 'AED';
+  int _fiscalYearStartMonth = 1;
+  bool _allowNegativeStock = false;
+
+  static const _countries = ['AE', 'SA', 'US', 'GB'];
+  static const _currencies = ['AED', 'SAR', 'USD', 'EUR', 'GBP'];
 
   @override
   void initState() {
     super.initState();
-    _service = widget.settingsService ?? SettingsService();
-    _activeTab = widget.initialTab;
-    _loadProfile();
+    _activeTab = _normalizeTab(widget.initialTab);
+    _legalNameCtrl.addListener(_onFormFieldChanged);
   }
 
-  Future<void> _loadProfile() async {
-    setState(() => _isLoading = true);
-    final p = await _service.getCompanyProfile();
-    setState(() {
-      _profile = p;
-      _nameController = TextEditingController(text: p.companyName);
-      _tradeLicenseController = TextEditingController(text: p.tradeLicenseNo);
-      _trnController = TextEditingController(text: p.trn);
-      _corporateTaxTrnController = TextEditingController(text: p.corporateTaxTrn);
-      _addressController = TextEditingController(text: p.address);
-      _emailController = TextEditingController(text: p.email);
-      _phoneController = TextEditingController(text: p.phone);
-      _websiteController = TextEditingController(text: p.website);
-      _selectedEmirate = p.emirate;
-      _selectedCurrency = p.currency;
-      _logoUrl = p.logoUrl;
-      _isLoading = false;
-    });
+  void _onFormFieldChanged() {
+    if (mounted) setState(() {});
+  }
+
+  String _normalizeTab(String tab) {
+    if (tab == 'company') return 'profile';
+    return tab;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_serviceInitialized) {
+      _service = resolveSettingsService(
+        context,
+        override: widget.settingsService,
+      );
+      _serviceInitialized = true;
+      _loadCompany();
+    }
   }
 
   @override
   void dispose() {
-    if (!_isLoading) {
-      _nameController.dispose();
-      _tradeLicenseController.dispose();
-      _trnController.dispose();
-      _corporateTaxTrnController.dispose();
-      _addressController.dispose();
-      _emailController.dispose();
-      _phoneController.dispose();
-      _websiteController.dispose();
-    }
+    _legalNameCtrl.removeListener(_onFormFieldChanged);
+    _legalNameCtrl.dispose();
+    _trnCtrl.dispose();
+    _emailCtrl.dispose();
+    _phoneCtrl.dispose();
+    _addressCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _saveProfile() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      final updated = CompanyProfile(
-        companyName: _nameController.text.trim(),
-        tradeLicenseNo: _tradeLicenseController.text.trim(),
-        trn: _trnController.text.trim(),
-        corporateTaxTrn: _corporateTaxTrnController.text.trim(),
-        address: _addressController.text.trim(),
-        emirate: _selectedEmirate,
-        country: 'United Arab Emirates',
-        email: _emailController.text.trim(),
-        phone: _phoneController.text.trim(),
-        website: _websiteController.text.trim(),
-        currency: _selectedCurrency,
-        logoUrl: _logoUrl,
-      );
-
-      await _service.updateCompanyProfile(updated);
-      setState(() => _profile = updated);
-
+  Future<void> _loadCompany() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    try {
+      final profile = await _service.getCompanyProfile();
+      Uint8List? logo;
+      if ((profile.logoPath ?? '').isNotEmpty) {
+        logo = await _service.getCompanyLogo().catchError((_) => null);
+      }
       if (mounted) {
+        _profile = profile;
+        _logoBytes = logo;
+        _selectedLogoBytes = null;
+        _selectedLogoFilename = null;
+        _removeLogo = false;
+        _legalNameCtrl.text = profile.legalName;
+        _trnCtrl.text = profile.trn ?? '';
+        _emailCtrl.text = profile.email ?? '';
+        _phoneCtrl.text = profile.phone ?? '';
+        _addressCtrl.text = profile.address ?? '';
+        _countryCode = _countries.contains(profile.countryCode)
+            ? profile.countryCode
+            : 'AE';
+        _baseCurrency = _currencies.contains(profile.baseCurrency)
+            ? profile.baseCurrency
+            : 'AED';
+        _fiscalYearStartMonth = profile.fiscalYearStartMonth.clamp(1, 12);
+        _allowNegativeStock = profile.allowNegativeStock;
+        setState(() => _isLoading = false);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = extractSettingsErrorMessage(
+            e,
+            context.l10n.failedToLoadSettings,
+          );
+        });
+      }
+    }
+  }
+
+  Future<void> _pickLogo() async {
+    final l10n = context.l10n;
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['png', 'jpg', 'jpeg'],
+    );
+    if (files.isEmpty || !mounted) return;
+    final file = files.first;
+    final ext = (file.extension ?? '').toLowerCase();
+    if (ext != 'png' && ext != 'jpg' && ext != 'jpeg') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.logoInvalidTypeMsg),
+          backgroundColor: _dangerRed,
+        ),
+      );
+      return;
+    }
+    final bytes = await file.xFile.readAsBytes();
+    if (!mounted) return;
+    if (bytes.length > 2 * 1024 * 1024) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.logoTooLargeMsg),
+          backgroundColor: _dangerRed,
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _selectedLogoBytes = bytes;
+      _selectedLogoFilename = file.name;
+      _logoBytes = bytes;
+      _removeLogo = false;
+    });
+  }
+
+  void _onRemoveLogo() {
+    setState(() {
+      _selectedLogoBytes = null;
+      _selectedLogoFilename = null;
+      _logoBytes = null;
+      _removeLogo = true;
+    });
+  }
+
+  Future<void> _saveCompany() async {
+    final l10n = context.l10n;
+    if (!(_formKey.currentState?.validate() ?? false) || _isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      final updated = await _service.updateCompanyProfile(
+        CompanyUpdateRequest(
+          legalName: _legalNameCtrl.text.trim(),
+          trn: _trnCtrl.text.trim(),
+          countryCode: _countryCode,
+          baseCurrency: _baseCurrency,
+          fiscalYearStartMonth: _fiscalYearStartMonth,
+          email: _emailCtrl.text.trim(),
+          phone: _phoneCtrl.text.trim(),
+          address: _addressCtrl.text.trim(),
+          allowNegativeStock: _allowNegativeStock,
+          isActive: _profile?.isActive ?? true,
+          removeLogo: _removeLogo,
+        ),
+        logoBytes: _selectedLogoBytes,
+        logoFilename: _selectedLogoFilename,
+      );
+      if (mounted) {
+        setState(() {
+          _profile = updated;
+          _isSaving = false;
+          if (_removeLogo) {
+            _logoBytes = null;
+          }
+          _selectedLogoBytes = null;
+          _selectedLogoFilename = null;
+          _removeLogo = false;
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(context.l10n.companyProfileUpdated),
+            content: Text(l10n.companyProfileSavedMsg),
             backgroundColor: const Color(0xFF16A34A),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isSaving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              extractSettingsErrorMessage(e, l10n.failedToLoadSettings),
+            ),
+            backgroundColor: _dangerRed,
           ),
         );
       }
     }
   }
 
-  void _handleUploadLogo() {
-    setState(() {
-      _logoUrl = 'https://finledger.com/logos/bsb_custom_${DateTime.now().millisecondsSinceEpoch}.png';
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(context.l10n.companyLogoUploaded),
-        backgroundColor: const Color(0xFF16A34A),
-        duration: const Duration(seconds: 2),
+  String _countryName(BuildContext context, String code) {
+    final l = context.l10n;
+    switch (code) {
+      case 'AE':
+        return l.countryAE;
+      case 'SA':
+        return l.countrySA;
+      case 'US':
+        return l.countryUS;
+      case 'GB':
+        return l.countryGB;
+      default:
+        return code;
+    }
+  }
+
+  String _currencyName(BuildContext context, String code) {
+    final l = context.l10n;
+    switch (code) {
+      case 'AED':
+        return l.currencyAED;
+      case 'SAR':
+        return l.currencySAR;
+      case 'USD':
+        return l.currencyUSD;
+      case 'EUR':
+        return l.currencyEUR;
+      case 'GBP':
+        return l.currencyGBP;
+      default:
+        return code;
+    }
+  }
+
+  String _monthName(BuildContext context, int month) {
+    final l = context.l10n;
+    switch (month) {
+      case 1:
+        return l.month1;
+      case 2:
+        return l.month2;
+      case 3:
+        return l.month3;
+      case 4:
+        return l.month4;
+      case 5:
+        return l.month5;
+      case 6:
+        return l.month6;
+      case 7:
+        return l.month7;
+      case 8:
+        return l.month8;
+      case 9:
+        return l.month9;
+      case 10:
+        return l.month10;
+      case 11:
+        return l.month11;
+      case 12:
+        return l.month12;
+      default:
+        return '$month';
+    }
+  }
+
+  List<({String id, String label, IconData icon})> _tabs(BuildContext ctx) {
+    final l10n = ctx.l10n;
+    return [
+      (id: 'profile', label: l10n.companyProfile, icon: Icons.business_outlined),
+      (id: 'language', label: l10n.languageAndRegion, icon: Icons.translate),
+      (
+        id: 'fiscal_years',
+        label: l10n.fiscalYears,
+        icon: Icons.calendar_month_outlined,
+      ),
+      (id: 'tax_rates', label: l10n.taxRates, icon: Icons.percent_outlined),
+      (
+        id: 'currencies',
+        label: l10n.currencies,
+        icon: Icons.monetization_on_outlined,
+      ),
+      (id: 'number_series', label: l10n.numberSeries, icon: Icons.pin_outlined),
+      (
+        id: 'users_roles',
+        label: l10n.usersAndRoles,
+        icon: Icons.people_outline,
+      ),
+      (id: 'roles', label: l10n.rolesTitle, icon: Icons.verified_user_outlined),
+      (id: 'audit_log', label: l10n.auditLog, icon: Icons.history_outlined),
+    ];
+  }
+
+  Widget _buildProfileForm(BuildContext context, {bool includeHeader = true}) {
+    final l10n = context.l10n;
+    final isMobile = MediaQuery.of(context).size.width < 640;
+
+    if (_isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: _primaryBlue),
+      );
+    }
+    if (_errorMessage != null && _profile == null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.cloud_off_outlined,
+                size: 40,
+                color: AppColors.textMuted,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                _errorMessage!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: _subtitleColor),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _loadCompany,
+                icon: const Icon(Icons.refresh),
+                label: Text(l10n.retryLabel),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final canSubmit = !_isSaving && _legalNameCtrl.text.trim().isNotEmpty;
+
+    final logoSection = Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: _logoSectionBg,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: _borderColor),
+      ),
+      child: Wrap(
+        spacing: 20,
+        runSpacing: 14,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Container(
+            width: 100,
+            height: 100,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: _inputBorder),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: _logoBytes != null
+                ? Image.memory(_logoBytes!, fit: BoxFit.contain)
+                : Center(
+                    child: Text(
+                      l10n.noLogoLabel,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF94A3B8),
+                      ),
+                    ),
+                  ),
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 200),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.companyLogo,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF1E293B),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.logoHintMsg,
+                  style: const TextStyle(
+                    fontSize: 12.8,
+                    color: _subtitleColor,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton(
+                      onPressed: _pickLogo,
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: _btnSecondaryBg,
+                        foregroundColor: _labelColor,
+                        side: const BorderSide(color: _inputBorder),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        minimumSize: const Size(0, 34),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        textStyle: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      child: Text(
+                        _logoBytes != null
+                            ? l10n.changeLogoBtn
+                            : l10n.uploadLogoBtn,
+                      ),
+                    ),
+                    if (_logoBytes != null)
+                      OutlinedButton(
+                        onPressed: _onRemoveLogo,
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: _dangerRed,
+                          side: const BorderSide(color: _dangerBorder),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          minimumSize: const Size(0, 34),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        child: Text(l10n.removeLogoBtn),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final legalNameField = _FormField(
+      label: '${l10n.companyLegalName} *',
+      child: TextFormField(
+        controller: _legalNameCtrl,
+        style: const TextStyle(fontSize: 14.5, color: _titleColor),
+        decoration: _angularDecoration(),
+        validator: (v) =>
+            (v == null || v.trim().isEmpty) ? l10n.validationRequired : null,
+      ),
+    );
+
+    final trnField = _FormField(
+      label: l10n.trnVatLabel,
+      child: TextFormField(
+        controller: _trnCtrl,
+        style: const TextStyle(fontSize: 14.5, color: _titleColor),
+        decoration: _angularDecoration(hintText: '100xxxxxxxxxxxx'),
+      ),
+    );
+
+    final countryField = _FormField(
+      label: '${l10n.countryCodeLabel} *',
+      child: DropdownButtonFormField<String>(
+        key: ValueKey('company_country_$_countryCode'),
+        initialValue: _countryCode,
+        isExpanded: true,
+        style: const TextStyle(fontSize: 14.5, color: _titleColor),
+        decoration: _angularDecoration(),
+        items: _countries
+            .map(
+              (c) => DropdownMenuItem(
+                value: c,
+                child: Text(
+                  _countryName(context, c),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            )
+            .toList(),
+        onChanged: (v) {
+          if (v != null) setState(() => _countryCode = v);
+        },
+      ),
+    );
+
+    final currencyField = _FormField(
+      label: '${l10n.baseAccountingCurrencyLabel} *',
+      child: DropdownButtonFormField<String>(
+        key: ValueKey('company_curr_$_baseCurrency'),
+        initialValue: _baseCurrency,
+        isExpanded: true,
+        style: const TextStyle(fontSize: 14.5, color: _titleColor),
+        decoration: _angularDecoration(),
+        items: _currencies
+            .map(
+              (c) => DropdownMenuItem(
+                value: c,
+                child: Text(
+                  _currencyName(context, c),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            )
+            .toList(),
+        onChanged: (v) {
+          if (v != null) setState(() => _baseCurrency = v);
+        },
+      ),
+    );
+
+    final fiscalMonthField = _FormField(
+      label: '${l10n.fiscalYearStartMonthLabel} *',
+      child: DropdownButtonFormField<int>(
+        key: ValueKey('company_month_$_fiscalYearStartMonth'),
+        initialValue: _fiscalYearStartMonth,
+        isExpanded: true,
+        style: const TextStyle(fontSize: 14.5, color: _titleColor),
+        decoration: _angularDecoration(),
+        items: List.generate(12, (i) => i + 1)
+            .map(
+              (m) => DropdownMenuItem(
+                value: m,
+                child: Text(
+                  _monthName(context, m),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            )
+            .toList(),
+        onChanged: (v) {
+          if (v != null) setState(() => _fiscalYearStartMonth = v);
+        },
+      ),
+    );
+
+    final emailField = _FormField(
+      label: l10n.corporateEmailLabel,
+      child: TextFormField(
+        controller: _emailCtrl,
+        keyboardType: TextInputType.emailAddress,
+        style: const TextStyle(fontSize: 14.5, color: _titleColor),
+        decoration: _angularDecoration(),
+      ),
+    );
+
+    final phoneField = _FormField(
+      label: l10n.phoneNumberLabel,
+      child: TextFormField(
+        controller: _phoneCtrl,
+        keyboardType: TextInputType.phone,
+        style: const TextStyle(fontSize: 14.5, color: _titleColor),
+        decoration: _angularDecoration(),
+      ),
+    );
+
+    final addressField = _FormField(
+      label: l10n.registeredOfficeAddressLabel,
+      child: TextFormField(
+        controller: _addressCtrl,
+        maxLines: 2,
+        style: const TextStyle(fontSize: 14.5, color: _titleColor),
+        decoration: _angularDecoration(),
+      ),
+    );
+
+    final negativeStockCheckbox = InkWell(
+      onTap: () => setState(() => _allowNegativeStock = !_allowNegativeStock),
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 22,
+              height: 22,
+              child: Checkbox(
+                value: _allowNegativeStock,
+                activeColor: _primaryBlue,
+                onChanged: (v) =>
+                    setState(() => _allowNegativeStock = v ?? false),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.allowNegativeStockDesc,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w500,
+                  color: _labelColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final saveButton = HasPermission.any(
+      permissions: const ['COMPANY_EDIT', 'SETTINGS_EDIT'],
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: SizedBox(
+          width: isMobile ? double.infinity : null,
+          child: ElevatedButton(
+            onPressed: canSubmit ? _saveCompany : null,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _primaryBlue,
+              disabledBackgroundColor: _primaryBlue.withValues(alpha: 0.6),
+              foregroundColor: Colors.white,
+              disabledForegroundColor: Colors.white,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              textStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            child: Text(
+              _isSaving
+                  ? l10n.savingCompanyProfileBtn
+                  : l10n.saveCompanyProfileBtn,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Align(
+      alignment: AlignmentDirectional.topStart,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 940),
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: EdgeInsets.all(isMobile ? 16 : 24),
+            children: [
+              if (includeHeader) ...[
+                Text(
+                  l10n.companyIdentityTitle,
+                  style: TextStyle(
+                    fontSize: isMobile ? 21 : 23.5,
+                    fontWeight: FontWeight.w700,
+                    color: _titleColor,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.companyIdentitySubtitle,
+                  style: const TextStyle(fontSize: 14, color: _subtitleColor),
+                ),
+                const SizedBox(height: 22),
+              ],
+              Container(
+                padding: EdgeInsets.all(isMobile ? 16 : 28),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: _borderColor),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    logoSection,
+                    const SizedBox(height: 20),
+                    if (isMobile) ...[
+                      legalNameField,
+                      const SizedBox(height: 14),
+                      trnField,
+                      const SizedBox(height: 14),
+                      countryField,
+                      const SizedBox(height: 14),
+                      currencyField,
+                      const SizedBox(height: 14),
+                      fiscalMonthField,
+                      const SizedBox(height: 14),
+                      emailField,
+                      const SizedBox(height: 14),
+                      phoneField,
+                    ] else ...[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: legalNameField),
+                          const SizedBox(width: 20),
+                          Expanded(child: trnField),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: countryField),
+                          const SizedBox(width: 20),
+                          Expanded(child: currencyField),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: fiscalMonthField),
+                          const SizedBox(width: 20),
+                          Expanded(child: emailField),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: phoneField),
+                          const SizedBox(width: 20),
+                          const Expanded(child: SizedBox.shrink()),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 18),
+                    addressField,
+                    const SizedBox(height: 16),
+                    negativeStockCheckbox,
+                    const SizedBox(height: 20),
+                    saveButton,
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  void _handleRemoveLogo() {
-    setState(() {
-      _logoUrl = null;
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(context.l10n.companyLogoRemoved),
-        backgroundColor: const Color(0xFF64748B),
-        duration: const Duration(seconds: 2),
+  InputDecoration _angularDecoration({String? hintText}) {
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF94A3B8)),
+      isDense: true,
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: _inputBorder),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: _inputBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: _primaryBlue),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: _dangerRed),
       ),
     );
+  }
+
+  Widget _buildActiveTabBody(BuildContext context) {
+    switch (_activeTab) {
+      case 'language':
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: LanguageSwitcher.settingsCard(),
+        );
+      case 'fiscal_years':
+        return FiscalYearsScreen(
+          settingsService: widget.settingsService,
+          embedded: true,
+        );
+      case 'tax_rates':
+        return MasterSetupScreen(
+          settingsService: widget.settingsService,
+          initialTabIndex: 1,
+          embedded: true,
+        );
+      case 'currencies':
+        return MasterSetupScreen(
+          settingsService: widget.settingsService,
+          initialTabIndex: 2,
+          embedded: true,
+        );
+      case 'number_series':
+        return MasterSetupScreen(
+          settingsService: widget.settingsService,
+          initialTabIndex: 6,
+          embedded: true,
+        );
+      case 'audit_log':
+        return MasterSetupScreen(
+          settingsService: widget.settingsService,
+          initialTabIndex: 7,
+          embedded: true,
+        );
+      case 'users_roles':
+        return UserManagementScreen(
+          settingsService: widget.settingsService,
+          embedded: true,
+        );
+      case 'roles':
+        return RoleManagementScreen(
+          settingsService: widget.settingsService,
+          embedded: true,
+        );
+      case 'profile':
+      default:
+        return _buildProfileForm(
+          context,
+          includeHeader: widget.initialTab == 'profile',
+        );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+    final l10n = context.l10n;
+    final isStandaloneProfile =
+        widget.initialTab == 'profile' && _activeTab == 'profile';
+
+    if (isStandaloneProfile) {
+      return Scaffold(
+        backgroundColor: AppColors.contentBackground,
+        body: SafeArea(
+          child: _buildProfileForm(context, includeHeader: true),
+        ),
+      );
     }
 
-    final tabs = _getTabs(context);
-    final activeTabObj = tabs.firstWhere(
-      (t) => t['id'] == _activeTab,
-      orElse: () => tabs.first,
-    );
+    final tabs = _tabs(context);
+    final canPop = GoRouter.maybeOf(context)?.canPop() ??
+        Navigator.of(context).canPop();
 
-    final isMobile = MediaQuery.of(context).size.width < 768;
-
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 16 : 28,
-        vertical: isMobile ? 16 : 24,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header & Breadcrumb
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 16,
-            runSpacing: 12,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      InkWell(
-                        onTap: () {},
-                        child: Text(context.l10n.settings, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
-                      ),
-                      const SizedBox(width: 4),
-                      const Text('/', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                      const SizedBox(width: 4),
-                      Text(
-                        activeTabObj['label'] as String,
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF2563EB), fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    context.l10n.companyAndSystemSettings,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                ],
-              ),
-              if (_activeTab == 'profile')
-                ElevatedButton.icon(
-                  onPressed: _saveProfile,
-                  icon: const Icon(Icons.save_outlined, size: 16, color: Colors.white),
-                  label: Text(context.l10n.saveChanges, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2563EB),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                    minimumSize: const Size(0, 40),
-                    elevation: 0,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 22),
-
-          // Split View: Vertical Sub-Navigation Tabs + Content Area
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isDesktop = constraints.maxWidth > 850;
-              if (isDesktop) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 230,
-                      child: _buildVerticalSubNav(context),
-                    ),
-                    const SizedBox(width: 20),
-                    Expanded(
-                      child: _buildActiveTabContent(),
-                    ),
-                  ],
-                );
-              } else {
-                return Column(
-                  children: [
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: tabs.map((tab) {
-                          final isSelected = tab['id'] == _activeTab;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: InkWell(
-                              onTap: () => setState(() => _activeTab = tab['id'] as String),
-                              borderRadius: BorderRadius.circular(6),
-                              child: Container(
-                                height: 36,
-                                padding: const EdgeInsets.symmetric(horizontal: 12),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? const Color(0xFF2563EB) : Colors.white,
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
-                                    color: isSelected ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      tab['icon'] as IconData,
-                                      size: 15,
-                                      color: isSelected ? Colors.white : const Color(0xFF64748B),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      tab['label'] as String,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                        color: isSelected ? Colors.white : const Color(0xFF334155),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildActiveTabContent(),
-                  ],
-                );
-              }
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildVerticalSubNav(BuildContext context) {
-    final tabs = _getTabs(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        children: tabs.map((tab) {
-          final isSelected = tab['id'] == _activeTab;
-          return Container(
-            margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            child: InkWell(
-              onTap: () => setState(() => _activeTab = tab['id'] as String),
-              borderRadius: BorderRadius.circular(6),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFFEFF6FF) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(6),
-                  border: isSelected
-                      ? const Border(left: BorderSide(color: Color(0xFF2563EB), width: 3))
-                      : null,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      tab['icon'] as IconData,
-                      size: 18,
-                      color: isSelected ? const Color(0xFF2563EB) : const Color(0xFF64748B),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        tab['label'] as String,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                          color: isSelected ? const Color(0xFF1E40AF) : AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-
-  Widget _buildActiveTabContent() {
-    switch (_activeTab) {
-      case 'profile':
-        return _buildCompanyProfileTab();
-      case 'language':
-        return LanguageSwitcher.settingsCard();
-      case 'fiscal_years':
-        return _buildFiscalYearsTab();
-      case 'tax_rates':
-        return _buildTaxRatesTab();
-      case 'currencies':
-        return _buildCurrenciesTab();
-      case 'number_series':
-        return _buildNumberSeriesTab();
-      case 'users_roles':
-        return _buildUsersAndRolesTab();
-      case 'audit_log':
-        return _buildAuditLogTab();
-      default:
-        return _buildCompanyProfileTab();
-    }
-  }
-
-  Widget _buildCompanyProfileTab() {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-
-    return Container(
-      padding: EdgeInsets.all(isMobile ? 16 : 24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Form(
-        key: _formKey,
+    return Scaffold(
+      backgroundColor: AppColors.contentBackground,
+      body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              context.l10n.companyProfileTitle,
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              context.l10n.companyProfileSubtitle,
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 20),
-            const Divider(height: 1),
-            const SizedBox(height: 20),
-
-            // Logo Upload Area
-            _buildLogoUploadArea(),
-            const SizedBox(height: 24),
-            const Divider(height: 1),
-            const SizedBox(height: 24),
-
-            // Responsive Two-Column Form
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final isStacked = constraints.maxWidth < 650;
-                final leftColumn = Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildFieldLabel(context.l10n.companyLegalName),
-                    TextFormField(
-                      controller: _nameController,
-                      style: const TextStyle(fontSize: 13),
-                      decoration: _buildInputDecoration(prefixIcon: Icons.business_outlined),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? context.l10n.validationRequired : null,
-                    ),
-                    const SizedBox(height: 16),
-
-                    _buildFieldLabel(context.l10n.taxRegistrationNumberTrn),
-                    LayoutBuilder(
-                      builder: (context, fieldConstraints) {
-                        final isTight = fieldConstraints.maxWidth < 420;
-                        final badge = Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDCFCE7),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.verified, size: 14, color: Color(0xFF166534)),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  context.l10n.ftaActive,
-                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF166534)),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-
-                        final field = TextFormField(
-                          controller: _trnController,
-                          style: const TextStyle(fontSize: 13),
-                          decoration: _buildInputDecoration(prefixIcon: Icons.confirmation_number_outlined),
-                          validator: (v) {
-                            if (v == null || v.trim().isEmpty) return context.l10n.validationRequired;
-                            if (v.trim().length != 15) return context.l10n.validationTrn15Digits;
-                            return null;
-                          },
-                        );
-
-                        if (isTight) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              field,
-                              const SizedBox(height: 6),
-                              badge,
-                            ],
-                          );
-                        }
-
-                        return Row(
-                          children: [
-                            Expanded(child: field),
-                            const SizedBox(width: 8),
-                            badge,
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 16),
-
-                    _buildFieldLabel(context.l10n.tradeLicenseCommercialReg),
-                    TextFormField(
-                      controller: _tradeLicenseController,
-                      style: const TextStyle(fontSize: 13),
-                      decoration: _buildInputDecoration(prefixIcon: Icons.description_outlined),
-                    ),
-                    const SizedBox(height: 16),
-
-                    _buildFieldLabel(context.l10n.corporateTaxTrn),
-                    TextFormField(
-                      controller: _corporateTaxTrnController,
-                      style: const TextStyle(fontSize: 13),
-                      decoration: _buildInputDecoration(prefixIcon: Icons.account_balance_outlined),
-                    ),
-                    const SizedBox(height: 16),
-
-                    _buildFieldLabel(context.l10n.registeredAddress),
-                    TextFormField(
-                      controller: _addressController,
-                      style: const TextStyle(fontSize: 13),
-                      maxLines: 2,
-                      decoration: _buildInputDecoration(prefixIcon: Icons.place_outlined),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? context.l10n.validationRequired : null,
-                    ),
-                  ],
-                );
-
-                final rightColumn = Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildFieldLabel(context.l10n.emirateLabel),
-                    DropdownButtonFormField<String>(
-                      initialValue: _selectedEmirate,
-                      isExpanded: true,
-                      decoration: _buildInputDecoration(prefixIcon: Icons.location_city_outlined),
-                      items: [
-                        DropdownMenuItem(value: 'Dubai', child: Text(context.l10n.emirateDubai)),
-                        DropdownMenuItem(value: 'Abu Dhabi', child: Text(context.l10n.emirateAbuDhabi)),
-                        DropdownMenuItem(value: 'Sharjah', child: Text(context.l10n.emirateSharjah)),
-                        DropdownMenuItem(value: 'Ajman', child: Text(context.l10n.emirateAjman)),
-                        DropdownMenuItem(value: 'Ras Al Khaimah', child: Text(context.l10n.emirateRasAlKhaimah)),
-                        DropdownMenuItem(value: 'Fujairah', child: Text(context.l10n.emirateFujairah)),
-                        DropdownMenuItem(value: 'Umm Al Quwain', child: Text(context.l10n.emirateUmmAlQuwain)),
-                      ],
-                      onChanged: (val) {
-                        if (val != null) setState(() => _selectedEmirate = val);
-                      },
-                    ),
-                    const SizedBox(height: 16),
-
-                    _buildFieldLabel(context.l10n.primaryEmailLabel),
-                    TextFormField(
-                      controller: _emailController,
-                      style: const TextStyle(fontSize: 13),
-                      decoration: _buildInputDecoration(prefixIcon: Icons.email_outlined),
-                      validator: (v) => (v == null || !v.contains('@')) ? context.l10n.validEmailRequired : null,
-                    ),
-                    const SizedBox(height: 16),
-
-                    _buildFieldLabel(context.l10n.phoneNumberLabel),
-                    TextFormField(
-                      controller: _phoneController,
-                      style: const TextStyle(fontSize: 13),
-                      decoration: _buildInputDecoration(prefixIcon: Icons.phone_outlined),
-                    ),
-                    const SizedBox(height: 16),
-
-                    _buildFieldLabel(context.l10n.websiteLabel),
-                    TextFormField(
-                      controller: _websiteController,
-                      style: const TextStyle(fontSize: 13),
-                      decoration: _buildInputDecoration(prefixIcon: Icons.language_outlined),
-                    ),
-                    const SizedBox(height: 16),
-
-                    _buildFieldLabel(context.l10n.functionalBaseCurrency),
-                    DropdownButtonFormField<String>(
-                      initialValue: _selectedCurrency,
-                      isExpanded: true,
-                      decoration: _buildInputDecoration(prefixIcon: Icons.payments_outlined),
-                      items: [
-                        DropdownMenuItem(
-                          value: 'AED - United Arab Emirates Dirham',
-                          child: Text(context.l10n.currencyAedFull),
-                        ),
-                        DropdownMenuItem(
-                          value: 'USD - US Dollar',
-                          child: Text(context.l10n.currencyUsdFull),
-                        ),
-                      ],
-                      onChanged: (val) {
-                        if (val != null) setState(() => _selectedCurrency = val);
-                      },
-                    ),
-                  ],
-                );
-
-                if (isStacked) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      leftColumn,
-                      const SizedBox(height: 16),
-                      rightColumn,
-                    ],
-                  );
-                }
-
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: leftColumn),
-                    const SizedBox(width: 24),
-                    Expanded(child: rightColumn),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 28),
-
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 12,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                OutlinedButton(
-                  onPressed: _loadProfile,
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.border),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                    minimumSize: const Size(0, 38),
-                  ),
-                  child: Text(context.l10n.reset, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-                ),
-                ElevatedButton(
-                  onPressed: _saveProfile,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2563EB),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    minimumSize: const Size(0, 38),
-                    elevation: 0,
-                  ),
-                  child: Text(context.l10n.saveChanges, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white)),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLogoUploadArea() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isNarrow = constraints.maxWidth < 450;
-        final logoBox = Container(
-          width: 80,
-          height: 80,
-          decoration: BoxDecoration(
-            color: const Color(0xFF0F1B33),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Center(
-            child: _logoUrl != null
-                ? Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text(
-                        'BSB',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18),
-                      ),
-                      Container(
-                        margin: const EdgeInsets.only(top: 2),
-                        width: 30,
-                        height: 3,
-                        color: const Color(0xFF38BDF8),
-                      ),
-                    ],
-                  )
-                : const Icon(Icons.business, color: Colors.white, size: 32),
-          ),
-        );
-
-        final logoInfo = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.l10n.companyLogo,
-              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              context.l10n.companyLogoHint,
-              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: _handleUploadLogo,
-                  icon: const Icon(Icons.cloud_upload_outlined, size: 14),
-                  label: Text(context.l10n.uploadNewLogo, style: const TextStyle(fontSize: 12)),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    minimumSize: Size.zero,
-                  ),
-                ),
-                if (_logoUrl != null)
-                  TextButton(
-                    onPressed: _handleRemoveLogo,
-                    style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFFDC2626),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      minimumSize: Size.zero,
-                    ),
-                    child: Text(context.l10n.removeLogo, style: const TextStyle(fontSize: 12)),
-                  ),
-              ],
-            ),
-          ],
-        );
-
-        if (isNarrow) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              logoBox,
-              const SizedBox(height: 12),
-              logoInfo,
-            ],
-          );
-        }
-
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            logoBox,
-            const SizedBox(width: 20),
-            Expanded(child: logoInfo),
-          ],
-        );
-      },
-    );
-  }
-
-  InputDecoration _buildInputDecoration({String? hintText, IconData? prefixIcon}) {
-    return InputDecoration(
-      hintText: hintText,
-      hintStyle: const TextStyle(fontSize: 12.5, color: AppColors.textMuted),
-      prefixIcon: prefixIcon != null ? Icon(prefixIcon, size: 16, color: AppColors.textMuted) : null,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: AppColors.border),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: AppColors.border),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: Color(0xFF2563EB), width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
-        borderSide: const BorderSide(color: Color(0xFFDC2626)),
-      ),
-    );
-  }
-
-  Widget _buildFieldLabel(String label) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Text(
-        label,
-        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
-      ),
-    );
-  }
-
-  Widget _buildFiscalYearsTab() {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-    final years = _service.getFiscalYears();
-    return Container(
-      padding: EdgeInsets.all(isMobile ? 16 : 24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(context.l10n.fiscalYearsAndLocking, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
-          Text(context.l10n.fiscalYearsSubtitle, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-          const SizedBox(height: 20),
-          const Divider(height: 1),
-          const SizedBox(height: 16),
-
-          // Lock Books Banner
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFEF3C7),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFFDE68A)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.lock_outline, color: Color(0xFFB45309), size: 20),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.booksLockedPriorTo,
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
-                      ),
-                      Text(
-                        context.l10n.booksLockedDesc,
-                        style: const TextStyle(fontSize: 11.5, color: Color(0xFF92400E)),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // Responsive Table or Mobile Cards
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth < 500) {
-                return Column(
-                  children: [
-                    for (final y in years)
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        margin: const EdgeInsets.only(bottom: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('FY ${y.year}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-                                  const SizedBox(height: 4),
-                                  Text('${y.startDate} to ${y.endDate}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: y.isOpen ? const Color(0xFFDCFCE7) : const Color(0xFFF1F5F9),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                y.isOpen ? context.l10n.statusOpen : context.l10n.statusClosed,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: y.isOpen ? const Color(0xFF166534) : const Color(0xFF475569),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                );
-              }
-              final effectiveWidth = constraints.maxWidth > 500 ? constraints.maxWidth : 500.0;
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: effectiveWidth,
-                  child: Table(
-                    border: TableBorder.all(color: AppColors.border),
-                    columnWidths: const {
-                      0: FlexColumnWidth(1.2),
-                      1: FlexColumnWidth(1.5),
-                      2: FlexColumnWidth(1.5),
-                      3: FlexColumnWidth(1.2),
-                    },
-                    children: [
-                      TableRow(
-                        decoration: const BoxDecoration(color: Color(0xFFF8FAFC)),
-                        children: [
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.fiscalYear, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.startDate, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.endDate, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.status, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                        ],
-                      ),
-                      for (final y in years)
-                        TableRow(
-                          children: [
-                            Padding(padding: const EdgeInsets.all(10), child: Text('FY ${y.year}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
-                            Padding(padding: const EdgeInsets.all(10), child: Text(y.startDate, style: const TextStyle(fontSize: 12.5))),
-                            Padding(padding: const EdgeInsets.all(10), child: Text(y.endDate, style: const TextStyle(fontSize: 12.5))),
-                            Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                    decoration: BoxDecoration(
-                                      color: y.isOpen ? const Color(0xFFDCFCE7) : const Color(0xFFF1F5F9),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      y.isOpen ? context.l10n.openCurrentStatus : context.l10n.statusClosed,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                        color: y.isOpen ? const Color(0xFF166534) : const Color(0xFF475569),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTaxRatesTab() {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-    final rates = _service.getTaxRates();
-    return Container(
-      padding: EdgeInsets.all(isMobile ? 16 : 24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(context.l10n.uaeVatRatesRegs, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
-          Text(context.l10n.uaeVatSubtitle, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-          const SizedBox(height: 20),
-          const Divider(height: 1),
-          const SizedBox(height: 16),
-
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isNarrow = constraints.maxWidth < 500;
-              return Column(
-                children: [
-                  for (final rate in rates)
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      margin: const EdgeInsets.only(bottom: 12),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Center(
-                              child: Text(
-                                '${rate.ratePercent.toStringAsFixed(0)}%',
-                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF1D4ED8)),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        rate.name,
-                                        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold),
-                                      ),
-                                    ),
-                                    if (isNarrow)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFF1F5F9),
-                                          borderRadius: BorderRadius.circular(4),
-                                        ),
-                                        child: Text(
-                                          rate.code,
-                                          style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Color(0xFF475569)),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                                const SizedBox(height: 4),
-                                Text(rate.description, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-                              ],
-                            ),
-                          ),
-                          if (!isNarrow) ...[
-                            const SizedBox(width: 12),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF1F5F9),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(rate.code, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF475569))),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCurrenciesTab() {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-    final currencies = _service.getCurrencies();
-    return Container(
-      padding: EdgeInsets.all(isMobile ? 16 : 24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isNarrow = constraints.maxWidth < 600;
-              if (isNarrow) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(context.l10n.currenciesAndRates, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 4),
-                    Text(
-                      context.l10n.currenciesSubtitle,
-                      style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(context.l10n.ratesSynced),
-                            backgroundColor: const Color(0xFF16A34A),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.sync, size: 14),
-                      label: Text(context.l10n.updateRates),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2563EB),
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size(0, 38),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                        elevation: 0,
-                      ),
-                    ),
-                  ],
-                );
-              }
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(context.l10n.currenciesAndRates, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 4),
-                        Text(context.l10n.currenciesSubtitle, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(context.l10n.ratesSynced),
-                          backgroundColor: const Color(0xFF16A34A),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.sync, size: 14),
-                    label: Text(context.l10n.updateRates),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2563EB),
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(0, 38),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                      elevation: 0,
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: 20),
-          const Divider(height: 1),
-          const SizedBox(height: 16),
-
-          // Responsive Currency Cards for mobile, Table for desktop
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth < 550) {
-                return Column(
-                  children: [
-                    for (final c in currencies)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        margin: const EdgeInsets.only(bottom: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: c.isBase ? const Color(0xFFDBEAFE) : const Color(0xFFF1F5F9),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  c.symbol,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: c.isBase ? const Color(0xFF1E40AF) : const Color(0xFF334155),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(c.code, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    c.name,
-                                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  c.exchangeRate.toStringAsFixed(4),
-                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                                ),
-                                const SizedBox(height: 3),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: c.isBase ? const Color(0xFFDBEAFE) : const Color(0xFFDCFCE7),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    c.isBase ? context.l10n.baseCurrency : context.l10n.statusActive,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      color: c.isBase ? const Color(0xFF1E40AF) : const Color(0xFF166534),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                );
-              }
-              final effectiveWidth = constraints.maxWidth;
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: effectiveWidth,
-                  child: Table(
-                    border: TableBorder.all(color: AppColors.border),
-                    columnWidths: const {
-                      0: FlexColumnWidth(1),
-                      1: FlexColumnWidth(2),
-                      2: FlexColumnWidth(1.5),
-                      3: FlexColumnWidth(1.2),
-                    },
-                    children: [
-                      TableRow(
-                        decoration: const BoxDecoration(color: Color(0xFFF8FAFC)),
-                        children: [
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.colCurrency, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.colCurrencyName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.rateToAed, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.status, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                        ],
-                      ),
-                      for (final c in currencies)
-                        TableRow(
-                          children: [
-                            Padding(padding: const EdgeInsets.all(10), child: Text(c.code, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13))),
-                            Padding(padding: const EdgeInsets.all(10), child: Text(c.name, style: const TextStyle(fontSize: 12.5))),
-                            Padding(padding: const EdgeInsets.all(10), child: Text(c.exchangeRate.toStringAsFixed(4), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
-                            Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                    decoration: BoxDecoration(
-                                      color: c.isBase ? const Color(0xFFDBEAFE) : const Color(0xFFDCFCE7),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      c.isBase ? context.l10n.baseCurrency : context.l10n.activeRate,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                        color: c.isBase ? const Color(0xFF1E40AF) : const Color(0xFF166534),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNumberSeriesTab() {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-    final series = _service.getNumberSeries();
-    return Container(
-      padding: EdgeInsets.all(isMobile ? 16 : 24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(context.l10n.docNumberSeries, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
-          Text(context.l10n.docNumberSeriesSubtitle, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-          const SizedBox(height: 20),
-          const Divider(height: 1),
-          const SizedBox(height: 16),
-
-          // Responsive Cards for mobile, Table for desktop
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth < 550) {
-                return Column(
-                  children: [
-                    for (final s in series)
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        margin: const EdgeInsets.only(bottom: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(s.module, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                                  const SizedBox(height: 4),
-                                  Text('Prefix: ${s.prefix} • Next: ${s.nextNumber}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF1F5F9),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(s.sample, style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.bold, fontSize: 11.5)),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                );
-              }
-              final effectiveWidth = constraints.maxWidth;
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: effectiveWidth,
-                  child: Table(
-                    border: TableBorder.all(color: AppColors.border),
-                    columnWidths: const {
-                      0: FlexColumnWidth(1.6),
-                      1: FlexColumnWidth(1.4),
-                      2: FlexColumnWidth(1.2),
-                      3: FlexColumnWidth(1.8),
-                    },
-                    children: [
-                      TableRow(
-                        decoration: const BoxDecoration(color: Color(0xFFF8FAFC)),
-                        children: [
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.docType, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.prefix, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.nextSequential, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.sampleDocNumber, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                        ],
-                      ),
-                      for (final s in series)
-                        TableRow(
-                          children: [
-                            Padding(padding: const EdgeInsets.all(10), child: Text(s.module, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5))),
-                            Padding(padding: const EdgeInsets.all(10), child: Text(s.prefix, style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5))),
-                            Padding(padding: const EdgeInsets.all(10), child: Text(s.nextNumber.toString(), style: const TextStyle(fontSize: 12.5))),
-                            Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF1F5F9),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(s.sample, style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.bold, fontSize: 11.5)),
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showInviteUserDialog() {
-    final emailController = TextEditingController();
-    final nameController = TextEditingController();
-    String selectedRole = 'Accountant';
-
-    showDialog(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setModalState) => Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          backgroundColor: Colors.white,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
+            Container(
+              color: Colors.white,
+              padding: const EdgeInsets.fromLTRB(12, 12, 16, 10),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
-                          borderRadius: BorderRadius.circular(8),
+                      if (canPop)
+                        IconButton(
+                          icon: const Icon(Icons.arrow_back),
+                          onPressed: () {
+                            final r = GoRouter.maybeOf(context);
+                            if (r != null && r.canPop()) {
+                              r.pop();
+                            } else {
+                              Navigator.of(context).maybePop();
+                            }
+                          },
                         ),
-                        child: const Icon(Icons.person_add_outlined, size: 20, color: Color(0xFF2563EB)),
-                      ),
-                      const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
-                          context.l10n.inviteTeamMember,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close, size: 18, color: AppColors.textSecondary),
-                        onPressed: () => Navigator.pop(ctx),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  _buildFieldLabel(context.l10n.fullName),
-                  TextField(
-                    controller: nameController,
-                    style: const TextStyle(fontSize: 13),
-                    decoration: _buildInputDecoration(hintText: 'John Doe', prefixIcon: Icons.badge_outlined),
-                  ),
-                  const SizedBox(height: 14),
-                  _buildFieldLabel(context.l10n.emailAddress),
-                  TextField(
-                    controller: emailController,
-                    style: const TextStyle(fontSize: 13),
-                    decoration: _buildInputDecoration(hintText: 'user@company.com', prefixIcon: Icons.email_outlined),
-                  ),
-                  const SizedBox(height: 14),
-                  _buildFieldLabel(context.l10n.roleDirective),
-                  DropdownButtonFormField<String>(
-                    initialValue: selectedRole,
-                    isExpanded: true,
-                    style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
-                    decoration: _buildInputDecoration(prefixIcon: Icons.shield_outlined),
-                    items: const [
-                      DropdownMenuItem(value: 'Accountant', child: Text('Accountant')),
-                      DropdownMenuItem(value: 'Sales Representative', child: Text('Sales Representative')),
-                      DropdownMenuItem(value: 'Warehouse Manager', child: Text('Warehouse Manager')),
-                      DropdownMenuItem(value: 'Controller', child: Text('Controller')),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) setModalState(() => selectedRole = val);
-                    },
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      OutlinedButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(80, 38),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                          side: const BorderSide(color: AppColors.border),
-                        ),
-                        child: Text(context.l10n.cancel, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-                      ),
-                      const SizedBox(width: 10),
-                      ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('${context.l10n.invitationSent} ${emailController.text} ${context.l10n.asRole} $selectedRole.'),
-                              backgroundColor: AppColors.paid,
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF2563EB),
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(100, 38),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                          elevation: 0,
-                        ),
-                        child: Text(context.l10n.sendInvite, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildUsersAndRolesTab() {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-    final users = _service.getUsersAndRoles();
-    return Container(
-      padding: EdgeInsets.all(isMobile ? 16 : 24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isNarrow = constraints.maxWidth < 600;
-              if (isNarrow) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(context.l10n.usersAndPermissions, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 4),
-                    Text(
-                      context.l10n.usersAndPermissionsSubtitle,
-                      style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton.icon(
-                      onPressed: _showInviteUserDialog,
-                      icon: const Icon(Icons.person_add_outlined, size: 14),
-                      label: Text(context.l10n.inviteUserBtn),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2563EB),
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size(0, 38),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                        elevation: 0,
-                      ),
-                    ),
-                  ],
-                );
-              }
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(context.l10n.usersAndPermissions, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 4),
-                        Text(context.l10n.usersAndPermissionsSubtitle, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  ElevatedButton.icon(
-                    onPressed: _showInviteUserDialog,
-                    icon: const Icon(Icons.person_add_outlined, size: 14),
-                    label: Text(context.l10n.inviteUserBtn),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2563EB),
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(0, 38),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                      elevation: 0,
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: 20),
-          const Divider(height: 1),
-          const SizedBox(height: 16),
-
-          // Responsive User Cards
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isNarrow = constraints.maxWidth < 520;
-              return Column(
-                children: [
-                  for (final u in users)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      margin: const EdgeInsets.only(bottom: 10),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: isNarrow
-                          ? Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                CircleAvatar(
-                                  radius: 18,
-                                  backgroundColor: const Color(0xFFEFF6FF),
-                                  child: Text(
-                                    u.name.isNotEmpty ? u.name[0] : 'U',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF2563EB), fontSize: 14),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              u.name,
-                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
-                                            ),
-                                          ),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFFDCFCE7),
-                                              borderRadius: BorderRadius.circular(4),
-                                            ),
-                                            child: Text(context.l10n.statusActive, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF166534))),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(u.email, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-                                      const SizedBox(height: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFF1F5F9),
-                                          borderRadius: BorderRadius.circular(4),
-                                        ),
-                                        child: Text(
-                                          u.role,
-                                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            )
-                          : Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 18,
-                                  backgroundColor: const Color(0xFFEFF6FF),
-                                  child: Text(
-                                    u.name.isNotEmpty ? u.name[0] : 'U',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF2563EB), fontSize: 14),
-                                  ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(u.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-                                      Text(u.email, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-                                    ],
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF1F5F9),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(u.role, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
-                                ),
-                                const SizedBox(width: 12),
-                                Text(context.l10n.statusActive, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF166534))),
-                              ],
-                            ),
-                    ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAuditLogTab() {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-    final logs = _service.getAuditLogs();
-    return Container(
-      padding: EdgeInsets.all(isMobile ? 16 : 24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(context.l10n.securityAuditTrail, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
-          Text(context.l10n.securityAuditSubtitle, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-          const SizedBox(height: 20),
-          const Divider(height: 1),
-          const SizedBox(height: 16),
-
-          // Responsive Cards for mobile, Table for desktop
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth < 650) {
-                return Column(
-                  children: [
-                    for (final log in logs)
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        margin: const EdgeInsets.only(bottom: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.border),
-                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(log.action, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF2563EB))),
-                                Text(log.timestamp, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                              ],
+                            Text(
+                              l10n.companyCurrentTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
-                            const SizedBox(height: 4),
-                            Text(log.details, style: const TextStyle(fontSize: 12)),
-                            const SizedBox(height: 6),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text('By: ${log.user}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
-                                Text(log.ipAddress, style: const TextStyle(fontSize: 10.5, fontFamily: 'monospace', color: AppColors.textSecondary)),
-                              ],
+                            const SizedBox(height: 2),
+                            Text(
+                              l10n.companyCurrentSubtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ],
                         ),
                       ),
-                  ],
-                );
-              }
-              final effectiveWidth = constraints.maxWidth > 650 ? constraints.maxWidth : 650.0;
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: effectiveWidth,
-                  child: Table(
-                    border: TableBorder.all(color: AppColors.border),
-                    children: [
-                      TableRow(
-                        decoration: const BoxDecoration(color: Color(0xFFF8FAFC)),
-                        children: [
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.colTimestamp, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.colUser, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.colAction, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.colDetails, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                          Padding(padding: const EdgeInsets.all(10), child: Text(context.l10n.colIpAddress, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                        ],
-                      ),
-                      for (final log in logs)
-                        TableRow(
-                          children: [
-                            Padding(padding: const EdgeInsets.all(10), child: Text(log.timestamp, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary))),
-                            Padding(padding: const EdgeInsets.all(10), child: Text(log.user, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12))),
-                            Padding(padding: const EdgeInsets.all(10), child: Text(log.action, style: const TextStyle(fontSize: 12, color: Color(0xFF2563EB), fontWeight: FontWeight.w600))),
-                            Padding(padding: const EdgeInsets.all(10), child: Text(log.details, style: const TextStyle(fontSize: 12))),
-                            Padding(padding: const EdgeInsets.all(10), child: Text(log.ipAddress, style: const TextStyle(fontSize: 11.5, fontFamily: 'monospace'))),
-                          ],
-                        ),
                     ],
                   ),
-                ),
-              );
-            },
-          ),
-        ],
+                  const SizedBox(height: 10),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: tabs
+                          .map(
+                            (t) => Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 6),
+                              child: ChoiceChip(
+                                avatar: Icon(t.icon, size: 16),
+                                label: Text(t.label),
+                                selected: _activeTab == t.id,
+                                onSelected: (_) =>
+                                    setState(() => _activeTab = t.id),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(child: _buildActiveTabBody(context)),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+class _FormField extends StatelessWidget {
+  final String label;
+  final Widget child;
+
+  const _FormField({required this.label, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF334155),
+          ),
+        ),
+        const SizedBox(height: 6),
+        child,
+      ],
     );
   }
 }

@@ -1,15 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/localization/locale_provider.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../shared/widgets/rounded_card.dart';
+import '../data/models/banking_models.dart';
+import '../data/services/banking_service.dart';
 import 'widgets/import_statement_modal.dart';
 
-class BankingScreen extends StatelessWidget {
-  const BankingScreen({super.key});
+class BankingScreen extends StatefulWidget {
+  final BankingService? bankingService;
+
+  const BankingScreen({super.key, this.bankingService});
+
+  @override
+  State<BankingScreen> createState() => _BankingScreenState();
+}
+
+class _BankingScreenState extends State<BankingScreen> {
+  late final BankingService _service;
+  final TextEditingController _searchController = TextEditingController();
+  final NumberFormat _currency = NumberFormat('#,##0.00', 'en_US');
+
+  String _matchFilter = 'ALL'; // 'ALL', 'MATCHED', 'PENDING'
+  late List<BankAccount> _accounts;
+  late Future<BankReconciliationSession> _sessionFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _service = widget.bankingService ?? BankingService();
+    _accounts = _service.getBankAccounts();
+    _sessionFuture = _service.getReconciliationSession(_accounts.first.id);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   void _openImportModal(BuildContext context) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => ImportStatementModal(
         onImport: (csvData) {
@@ -20,13 +53,79 @@ class BankingScreen extends StatelessWidget {
               behavior: SnackBarBehavior.floating,
             ),
           );
+          setState(() {
+            _sessionFuture = _service.getReconciliationSession(_accounts.first.id);
+          });
         },
+      ),
+    );
+  }
+
+  void _showStatementActionSheet(BankStatementLine line) {
+    final l10n = context.l10n;
+    final isNegative = line.amount < 0;
+    final amountStr =
+        '${isNegative ? '-' : ''}AED ${_currency.format(line.amount.abs())}';
+    final matchInfo = line.isChecked
+        ? (line.matchRef != null ? 'Matched to ${line.matchRef}' : l10n.reconciled)
+        : (line.requiresCreateEntry
+            ? l10n.createBankEntry
+            : (line.matchRef != null ? 'Suggested: ${line.matchRef}' : l10n.statusPending));
+
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      line.description,
+                      style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  Text(
+                    amountStr,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: isNegative ? AppColors.overdue : AppColors.paid,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${l10n.date}: ${line.date} · $matchInfo',
+                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.pop(sheetCtx);
+                  GoRouter.maybeOf(context)?.push(AppRoutes.bankingReconciliation);
+                },
+                icon: const Icon(Icons.sync_alt_rounded, size: 16),
+                label: Text(l10n.bankReconciliation),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 900;
 
@@ -54,32 +153,16 @@ class BankingScreen extends StatelessWidget {
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 16,
                 childAspectRatio: count == 3 ? 2.3 : (count == 2 ? 2.1 : 2.4),
-                children: [
-                  _buildBankAccountCard(
-                    title: 'Emirates NBD - Main Operating',
-                    iban: 'IBAN: AE12 0330 0000 0012 3456 789',
-                    balance: 'AED 540,250.00',
-                    status: 'Statement matched 100%',
+                children: _accounts.map((acc) {
+                  return _buildBankAccountCard(
+                    title: acc.name,
+                    iban: acc.iban.isNotEmpty ? 'IBAN: ${acc.iban}' : acc.code,
+                    balance: '${acc.currency} ${_currency.format(acc.currentBalance)}',
+                    status: acc.code == '1110' ? 'Statement loaded' : l10n.statusActive,
                     statusColor: AppColors.paid,
-                    accountType: 'Current Account',
-                  ),
-                  _buildBankAccountCard(
-                    title: 'Mashreq Bank - Payroll Account',
-                    iban: 'IBAN: AE44 0310 0000 0098 7654 321',
-                    balance: 'AED 240,000.00',
-                    status: 'All salaries cleared',
-                    statusColor: AppColors.paid,
-                    accountType: 'Payroll Account',
-                  ),
-                  _buildBankAccountCard(
-                    title: 'First Abu Dhabi Bank (FAB) - USD',
-                    iban: 'IBAN: AE89 0280 0000 0055 4433 221',
-                    balance: 'USD 45,200.00 (~AED 166,000)',
-                    status: '2 pending matches',
-                    statusColor: AppColors.partial,
-                    accountType: 'Forex Account',
-                  ),
-                ],
+                    accountType: 'GL ${acc.code}',
+                  );
+                }).toList(),
               );
             },
           ),
@@ -87,53 +170,130 @@ class BankingScreen extends StatelessWidget {
 
           // Bank Statement Matcher (Reconciliation Assistant)
           RoundedCard(
-            title: 'Bank Statement Matcher',
-            subtitle: 'Comparing imported bank transactions against FinLedger General Ledger receipts and payments',
+            title: l10n.reconciliation,
+            subtitle: l10n.bankingSubtitle,
             trailing: OutlinedButton.icon(
-              onPressed: () => context.go('/banking/reconciliation'),
+              onPressed: () => GoRouter.maybeOf(context)?.push(AppRoutes.bankingReconciliation),
               icon: const Icon(Icons.open_in_new_rounded, size: 14),
-              label: Text(context.l10n.reconciliation),
+              label: Text(l10n.reconciliation),
               style: OutlinedButton.styleFrom(
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 6),
               ),
             ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildMatchingRow(
-                  context: context,
-                  date: '30-Oct-2026',
-                  desc: 'Customer Transfer: Al Futtaim Engineering',
-                  amount: 'AED 42,000.00',
-                  matchInfo: 'Matched to INV-2026-0895',
-                  isMatched: true,
+                TextField(
+                  controller: _searchController,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: l10n.search,
+                    prefixIcon: const Icon(Icons.search, size: 18),
+                    isDense: true,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
                 ),
-                const Divider(height: 18, color: AppColors.border),
-                _buildMatchingRow(
-                  context: context,
-                  date: '29-Oct-2026',
-                  desc: 'Cheque Clearance: Gulf Petrochem Distribution',
-                  amount: '-AED 39,060.00',
-                  matchInfo: 'Matched to BIL-2026-0344 (Partial 50%)',
-                  isMatched: true,
+                const SizedBox(height: 10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      ChoiceChip(
+                        label: Text(l10n.all, style: const TextStyle(fontSize: 12)),
+                        selected: _matchFilter == 'ALL',
+                        onSelected: (_) => setState(() => _matchFilter = 'ALL'),
+                      ),
+                      const SizedBox(width: 8),
+                      ChoiceChip(
+                        label: Text(l10n.reconciled, style: const TextStyle(fontSize: 12)),
+                        selected: _matchFilter == 'MATCHED',
+                        onSelected: (_) => setState(() => _matchFilter = 'MATCHED'),
+                      ),
+                      const SizedBox(width: 8),
+                      ChoiceChip(
+                        label: Text(l10n.statusPending, style: const TextStyle(fontSize: 12)),
+                        selected: _matchFilter == 'PENDING',
+                        onSelected: (_) => setState(() => _matchFilter = 'PENDING'),
+                      ),
+                    ],
+                  ),
                 ),
-                const Divider(height: 18, color: AppColors.border),
-                _buildMatchingRow(
-                  context: context,
-                  date: '28-Oct-2026',
-                  desc: 'FAB Merchant POS Terminal Settlement',
-                  amount: 'AED 14,820.00',
-                  matchInfo: 'Auto-matched via Daily POS Summary',
-                  isMatched: true,
-                ),
-                const Divider(height: 18, color: AppColors.border),
-                _buildMatchingRow(
-                  context: context,
-                  date: '27-Oct-2026',
-                  desc: 'Bank Service Maintenance Charge & VAT',
-                  amount: '-AED 157.50',
-                  matchInfo: 'Suggest GL Account: 6150 (Bank Charges)',
-                  isMatched: false,
+                const SizedBox(height: 12),
+                FutureBuilder<BankReconciliationSession>(
+                  future: _sessionFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    final lines = snapshot.data?.statementLines ?? const [];
+                    final q = _searchController.text.trim().toLowerCase();
+                    final filtered = lines.where((l) {
+                      if (_matchFilter == 'MATCHED' && !l.isChecked) return false;
+                      if (_matchFilter == 'PENDING' && l.isChecked) return false;
+                      if (q.isNotEmpty) {
+                        return l.description.toLowerCase().contains(q) ||
+                            (l.matchRef?.toLowerCase().contains(q) ?? false);
+                      }
+                      return true;
+                    }).toList();
+
+                    if (filtered.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Center(
+                          child: Text(
+                            l10n.searchNoResultsFor(q.isEmpty ? l10n.reconciliation : q),
+                            style: const TextStyle(color: AppColors.textSecondary),
+                          ),
+                        ),
+                      );
+                    }
+
+                    return ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                      itemBuilder: (context, index) {
+                        final line = filtered[index];
+                        final amountStr =
+                            '${line.amount < 0 ? '-' : ''}AED ${_currency.format(line.amount.abs())}';
+                        final matchInfo = line.isChecked
+                            ? (line.matchRef != null ? 'Matched to ${line.matchRef}' : l10n.reconciled)
+                            : (line.requiresCreateEntry
+                                ? l10n.createBankEntry
+                                : (line.matchRef != null ? 'Suggested: ${line.matchRef}' : l10n.statusPending));
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () => _showStatementActionSheet(line),
+                          child: Card(
+                            elevation: 0,
+                            margin: EdgeInsets.zero,
+                            color: const Color(0xFFF8FAFC),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              side: const BorderSide(color: AppColors.borderSubtle),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: _buildMatchingRow(
+                                context: context,
+                                date: line.date,
+                                desc: line.description,
+                                amount: amountStr,
+                                matchInfo: matchInfo,
+                                isMatched: line.isChecked,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
                 ),
               ],
             ),

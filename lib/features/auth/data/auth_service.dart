@@ -290,12 +290,54 @@ class AuthService {
     }
   }
 
+  /// Call POST /api/v1/auth/change-password
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      await dioClient.dio.post(
+        Endpoints.changePassword,
+        data: {
+          'currentPassword': currentPassword,
+          'newPassword': newPassword,
+        },
+        options: Options(
+          contentType: Headers.jsonContentType,
+          headers: const {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+          },
+          extra: const {'silent': true},
+        ),
+      );
+    } on DioException catch (dioErr) {
+      if (dioErr.error is ApiError) {
+        throw Exception((dioErr.error as ApiError).message);
+      }
+      final resData = dioErr.response?.data;
+      if (resData is Map<String, dynamic>) {
+        final msg = resData['message']?.toString();
+        if (msg != null && msg.isNotEmpty) {
+          throw Exception(msg);
+        }
+      }
+      throw Exception(
+        dioErr.message ?? 'Unable to update password. Please check your current password.',
+      );
+    }
+  }
+
   /// Call POST /api/v1/auth/logout
   Future<void> logout() async {
     try {
+      final refresh = tokenService.refreshToken;
       await dioClient.dio.post(
         Endpoints.logout,
-        options: Options(extra: {'silent': true}),
+        data: refresh != null && refresh.isNotEmpty
+            ? {'refreshToken': refresh}
+            : null,
+        options: Options(extra: const {'silent': true}),
       );
     } catch (_) {}
     await tokenService.clearTokens();

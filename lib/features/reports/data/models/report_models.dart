@@ -12,7 +12,29 @@ class ReportTypeConfig {
   });
 }
 
+class ReportFilterOption {
+  final int id;
+  final String label;
+
+  const ReportFilterOption({required this.id, required this.label});
+}
+
+class ReportColumnDef {
+  final String label;
+  final int flex;
+  final bool isNumeric;
+  final bool isBold;
+
+  const ReportColumnDef({
+    required this.label,
+    this.flex = 2,
+    this.isNumeric = false,
+    this.isBold = false,
+  });
+}
+
 class ReportRow {
+  final int? accountId;
   final String? accountCode;
   final String accountName;
   final double currentAmount;
@@ -20,10 +42,15 @@ class ReportRow {
   final double? changePercentage;
   final bool isSectionHeader;
   final bool isTotal;
-  final bool isHighlight; // E.g. Net Profit light blue row in Figure 16
+  final bool isMajor;
+  final bool isHighlight;
+  final bool hideCurrentAmount;
+  final bool showDashForComparative;
   final int indentLevel;
+  final List<String>? cells;
 
   const ReportRow({
+    this.accountId,
     this.accountCode,
     required this.accountName,
     required this.currentAmount,
@@ -31,11 +58,15 @@ class ReportRow {
     this.changePercentage,
     this.isSectionHeader = false,
     this.isTotal = false,
+    this.isMajor = false,
     this.isHighlight = false,
+    this.hideCurrentAmount = false,
+    this.showDashForComparative = false,
     this.indentLevel = 0,
+    this.cells,
   });
 
-  bool get isDrillable => accountCode != null && accountCode!.isNotEmpty;
+  bool get isDrillable => accountId != null;
 }
 
 class ReportSection {
@@ -53,8 +84,14 @@ class FinancialReportData {
   final String companyName;
   final String reportTitle;
   final String periodDescription;
+  final String? boxColumnHeader;
+  final String accountColumnHeader;
   final String currentColumnHeader;
   final String comparativeColumnHeader;
+  final bool showComparative;
+  final bool? isBalanced;
+  final String? statusBannerText;
+  final List<ReportColumnDef>? customColumns;
   final List<ReportSection> sections;
 
   const FinancialReportData({
@@ -62,8 +99,14 @@ class FinancialReportData {
     this.companyName = 'BSB Trading LLC',
     required this.reportTitle,
     required this.periodDescription,
-    this.currentColumnHeader = '2026',
-    this.comparativeColumnHeader = '2025',
+    this.boxColumnHeader,
+    this.accountColumnHeader = 'Account',
+    this.currentColumnHeader = 'Current Period',
+    this.comparativeColumnHeader = 'Comparative Period',
+    this.showComparative = false,
+    this.isBalanced,
+    this.statusBannerText,
+    this.customColumns,
     required this.sections,
   });
 }

@@ -928,7 +928,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get purchasesSubtitle =>
-      'विक्रेता बिल, डेबिट नोट और भुगतान प्रबंधित करें';
+      'विक्रेता देय राशि, इनपुट कर और निपटान समय सीमा को ट्रैक करें';
 
   @override
   String get openPayables => 'बकाया देय राशि';
@@ -1218,7 +1218,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get statusUnpaid => 'अदत्त';
 
   @override
-  String get paidThisMonth => 'भुगतान किया गया (इस माह)';
+  String get paidThisMonth => 'इस माह भुगतान किया गया';
 
   @override
   String get activeSkus => 'सक्रिय एसकेयू';
@@ -1664,7 +1664,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reasonLabel => 'कारण';
 
   @override
-  String get reasonStockCount => 'स्टॉक गणना';
+  String get reasonStockCount => 'स्टॉक गणना अंतर';
 
   @override
   String get reasonDamagedGoods => 'क्षतिग्रस्त सामान';
@@ -2085,7 +2085,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get colCurrencyName => 'नाम';
 
   @override
-  String get reasonExpired => 'समाप्त';
+  String get reasonExpired => 'समाप्त (एक्सपायर्ड)';
 
   @override
   String get reasonOpeningBalance => 'प्रारंभिक शेष';
@@ -2209,4 +2209,2594 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stockStatus => 'स्टॉक स्थिति';
+
+  @override
+  String get globalSearchPlaceholder => 'चालान, ग्राहक, आइटम, लीड्स खोजें...';
+
+  @override
+  String get globalSearchTitle => 'ग्लोबल खोज';
+
+  @override
+  String get searchMinCharsHint =>
+      'ERP मॉड्यूल में खोजने के लिए कम से कम 2 अक्षर लिखें';
+
+  @override
+  String searchNoResultsFor(String query) {
+    return '\"$query\" के लिए कोई मिलान रिकॉर्ड नहीं मिला';
+  }
+
+  @override
+  String get clearSearchTooltip => 'खोज साफ़ करें';
+
+  @override
+  String get customerInvoice => 'ग्राहक चालान';
+
+  @override
+  String get leadLabel => 'लीड';
+
+  @override
+  String get skuPrefix => 'SKU';
+
+  @override
+  String get onHandLabel => 'उपलब्ध';
+
+  @override
+  String get languageLabel => 'भाषा';
+
+  @override
+  String get allModules => 'सभी मॉड्यूल';
+
+  @override
+  String get finLedgerVersion => 'FinLedger ERP v2.0';
+
+  @override
+  String get changePassword => 'पासवर्ड बदलें';
+
+  @override
+  String get currentPassword => 'वर्तमान पासवर्ड';
+
+  @override
+  String get newPassword => 'नया पासवर्ड';
+
+  @override
+  String get confirmPassword => 'नए पासवर्ड की पुष्टि करें';
+
+  @override
+  String get currentPasswordRequired => 'वर्तमान पासवर्ड आवश्यक है';
+
+  @override
+  String get newPasswordMinChars =>
+      'नया पासवर्ड कम से कम 8 अक्षरों का होना चाहिए';
+
+  @override
+  String get passwordsDoNotMatch => 'नए पासवर्ड मेल नहीं खाते';
+
+  @override
+  String get passwordUpdatedSuccess => 'पासवर्ड सफलतापूर्वक अपडेट हो गया';
+
+  @override
+  String get accessRestricted => 'पहुँच प्रतिबंधित';
+
+  @override
+  String get accessRestrictedDesc =>
+      'आपकी वर्तमान उपयोगकर्ता भूमिका में इस पृष्ठ को खोलने के लिए आवश्यक अनुमतियाँ नहीं हैं। यदि आपको पहुँच चाहिए तो कृपया अपने FinLedger व्यवस्थापक से संपर्क करें।';
+
+  @override
+  String get returnToDashboard => 'डैशबोर्ड पर वापस जाएं';
+
+  @override
+  String get switchAccount => 'खाता बदलें';
+
+  @override
+  String get passwordResetNotice =>
+      'पंजीकृत व्यवस्थापक को पासवर्ड रीसेट निर्देश भेजे गए हैं।';
+
+  @override
+  String get enterpriseErpBadge => 'एंटरप्राइज ERP और वित्तीय लेजर';
+
+  @override
+  String get accountingMadeSimple => 'लेखांकन हुआ सरल।';
+
+  @override
+  String get loginHeroDesc =>
+      'डबल-एंट्री बहीखाता, वैट-रेडी चालान, बैंक मिलान और रीयल-टाइम वित्तीय रिपोर्ट एक ही स्थान पर।';
+
+  @override
+  String get vendorsTitle => 'विक्रेता और आपूर्तिकर्ता';
+
+  @override
+  String get vendorsSubtitle =>
+      'विक्रेता प्रोफ़ाइल, कर पंजीकरण, बैंक IBAN और AP खाते प्रबंधित करें';
+
+  @override
+  String get newVendor => 'नया विक्रेता';
+
+  @override
+  String get editVendor => 'विक्रेता संपादित करें';
+
+  @override
+  String get vendorCode => 'विक्रेता कोड';
+
+  @override
+  String get vendorNameLabel => 'विक्रेता का कानूनी / व्यापार नाम';
+
+  @override
+  String get trnLabel => 'TRN';
+
+  @override
+  String get bankIbanLabel => 'बैंक IBAN';
+
+  @override
+  String get apAccountLabel => 'AP खाता (GL)';
+
+  @override
+  String get paymentTermsDays => 'भुगतान की शर्तें (दिन)';
+
+  @override
+  String get daysSuffix => 'दिन';
+
+  @override
+  String get nonRegistered => 'अपंजीकृत';
+
+  @override
+  String get searchVendorsHint =>
+      'कोड, विक्रेता नाम, TRN या IBAN द्वारा खोजें...';
+
+  @override
+  String get noVendorsFound => 'कोई विक्रेता नहीं मिला';
+
+  @override
+  String get vendorSavedSuccess => 'विक्रेता सफलतापूर्वक सहेजा गया';
+
+  @override
+  String get viewOpenBills => 'खुले बिल';
+
+  @override
+  String get noOpenBillsForVendor =>
+      'इस विक्रेता के लिए कोई खुला बिल नहीं है। सभी बिल निपट चुके हैं!';
+
+  @override
+  String get activeVendorSwitch =>
+      'विक्रेता सक्रिय है और खरीद के लिए उपलब्ध है';
+
+  @override
+  String get draftBills => 'ड्राफ्ट बिल';
+
+  @override
+  String get unpaidPayables => 'अवैतनिक देय';
+
+  @override
+  String get overdueBills => 'अतिदेय बिल';
+
+  @override
+  String get newBillTitle => 'नया विक्रेता बिल';
+
+  @override
+  String get vendorInvNoLabel => 'विक्रेता चालान सं.';
+
+  @override
+  String get debitNoteLabel => 'डेबिट नोट';
+
+  @override
+  String get postAndApproveBill => 'बिल पोस्ट और स्वीकृत करें';
+
+  @override
+  String get voidBillLabel => 'बिल रद्द करें';
+
+  @override
+  String get voidReasonHint => 'रद्द करने का कारण लिखें...';
+
+  @override
+  String get billApprovedMsg => 'बिल स्वीकृत और सामान्य बही में पोस्ट किया गया';
+
+  @override
+  String get billVoidedMsg =>
+      'बिल रद्द कर दिया गया और रिवर्सिंग प्रविष्टि बनाई गई';
+
+  @override
+  String get selectVendorLabel => 'विक्रेता चुनें';
+
+  @override
+  String get selectExpenseAccount => 'व्यय खाता चुनें';
+
+  @override
+  String get expenseAccountsFilter => 'व्यय खाते';
+
+  @override
+  String get allLeafAccountsFilter => 'सभी पोस्टिंग खाते';
+
+  @override
+  String get selectCatalogItem => 'कैटलॉग आइटम चुनें (वैकल्पिक)';
+
+  @override
+  String get outOfScopeTax => 'कर से बाहर (0%)';
+
+  @override
+  String get payableSummary => 'देय सारांश';
+
+  @override
+  String get openBillsAllocation => 'खुले बिल आवंटन';
+
+  @override
+  String get autoAllocateOldest => 'स्वतः आवंटित करें';
+
+  @override
+  String get clearAllocations => 'साफ़ करें';
+
+  @override
+  String get applyFull => 'पूर्ण लागू करें';
+
+  @override
+  String get allocatedLabel => 'आवंटित';
+
+  @override
+  String get unappliedAmountLabel => 'अप्रयुक्त अग्रिम';
+
+  @override
+  String get totalDisbursedLabel => 'कुल संवितरित';
+
+  @override
+  String get appliedToBillsLabel => 'बिलों पर लागू';
+
+  @override
+  String get overAllocatedMsg => 'कुल आवंटित राशि भुगतान राशि से अधिक है';
+
+  @override
+  String get journalPreviewTitle => 'ऑटो जर्नल पूर्वावलोकन';
+
+  @override
+  String get paymentPostedSuccess =>
+      'विक्रेता भुगतान सफलतापूर्वक पोस्ट किया गया';
+
+  @override
+  String get paymentVoidedMsg => 'भुगतान वाउचर रद्द कर दिया गया';
+
+  @override
+  String get noBillsFound => 'कोई विक्रेता बिल नहीं मिला';
+
+  @override
+  String get noPaymentsFound => 'कोई विक्रेता भुगतान नहीं मिला';
+
+  @override
+  String get retryLabel => 'पुनः प्रयास करें';
+
+  @override
+  String get customersTitle => 'ग्राहक और प्राप्य खाते';
+
+  @override
+  String get customersSubtitle =>
+      'ग्राहक प्रोफ़ाइल, कर पंजीकरण, क्रेडिट सीमा और AR खाते प्रबंधित करें';
+
+  @override
+  String get newCustomer => 'नया ग्राहक';
+
+  @override
+  String get editCustomer => 'ग्राहक संपादित करें';
+
+  @override
+  String get customerCode => 'ग्राहक कोड';
+
+  @override
+  String get customerNameLabel => 'ग्राहक का कानूनी / व्यापार नाम';
+
+  @override
+  String get billingAddressLabel => 'बिलिंग पता';
+
+  @override
+  String get countryLabel => 'देश';
+
+  @override
+  String get creditLimitLabel => 'क्रेडिट सीमा';
+
+  @override
+  String get arAccountLabel => 'AR GL खाता';
+
+  @override
+  String get searchCustomersHint => 'कोड, ग्राहक नाम या TRN से खोजें...';
+
+  @override
+  String get noCustomersFound => 'कोई ग्राहक नहीं मिला';
+
+  @override
+  String get customerSavedSuccess => 'ग्राहक सफलतापूर्वक सहेजा गया';
+
+  @override
+  String get activeCustomerSwitch =>
+      'ग्राहक सक्रिय है और बिलिंग के लिए उपलब्ध है';
+
+  @override
+  String get viewOpenInvoices => 'खुले चालान';
+
+  @override
+  String get noOpenInvoicesForCustomer =>
+      'इस ग्राहक के लिए कोई बकाया चालान नहीं है। सभी चालान चुकता हैं!';
+
+  @override
+  String get creditNoteLabel => 'क्रेडिट नोट';
+
+  @override
+  String get incomeAccountsFilter => 'राजस्व खाते';
+
+  @override
+  String get selectRevenueAccount => 'राजस्व खाता चुनें';
+
+  @override
+  String get billableExpensesTitle => 'बिल योग्य व्यय';
+
+  @override
+  String get addAllLabel => 'सभी जोड़ें';
+
+  @override
+  String get invoiceSentMsg =>
+      'चालान जनरल लेज़र में पोस्ट किया गया और भेजा गया चिह्नित किया गया';
+
+  @override
+  String get invoiceVoidedMsg =>
+      'चालान रद्द कर दिया गया और रिवर्सिंग प्रविष्टि बनाई गई';
+
+  @override
+  String get voidInvoiceLabel => 'चालान रद्द करें';
+
+  @override
+  String get draftInvoices => 'ड्राफ्ट चालान';
+
+  @override
+  String get unpaidReceivables => 'अवैतनिक प्राप्य';
+
+  @override
+  String get overdueInvoices => 'अतिदेय चालान';
+
+  @override
+  String get collectedThisMonth => 'इस माह एकत्रित';
+
+  @override
+  String get receiptVoidedMsg => 'ग्राहक रसीद रद्द कर दी गई';
+
+  @override
+  String get noReceiptsFound => 'कोई ग्राहक रसीद नहीं मिली';
+
+  @override
+  String get totalReceivedLabel => 'कुल प्राप्त';
+
+  @override
+  String get appliedToInvoicesLabel => 'चालानों पर लागू';
+
+  @override
+  String get overAppliedMsg => 'कुल आवंटित राशि प्राप्त राशि से अधिक है';
+
+  @override
+  String get insufficientStockWarn => 'गोदाम में अपर्याप्त स्टॉक';
+
+  @override
+  String get ledgerTitle => 'जनरल लेज़र';
+
+  @override
+  String get ledgerSubtitle => 'चालू शेष के साथ खाता-दर-खाता लेन-देन विवरण';
+
+  @override
+  String get selectGlAccountLabel => 'GL खाता चुनें';
+
+  @override
+  String get openingBalanceLabel => 'प्रारंभिक शेष';
+
+  @override
+  String get openingBalanceBfLabel => 'अग्रनीत प्रारंभिक शेष';
+
+  @override
+  String get periodDebitsLabel => 'अवधि डेबिट';
+
+  @override
+  String get periodCreditsLabel => 'अवधि क्रेडिट';
+
+  @override
+  String get closingBalanceLabel => 'अंतिम शेष';
+
+  @override
+  String get runningBalanceLabel => 'चालू शेष';
+
+  @override
+  String get periodTotalsClosingLabel => 'अवधि योग और अंतिम शेष';
+
+  @override
+  String get noTransactionsPeriod =>
+      'चयनित तिथि सीमा में इस खाते के लिए कोई पोस्ट किए गए लेन-देन नहीं मिले।';
+
+  @override
+  String get editJournalEntry => 'जर्नल प्रविष्टि संपादित करें';
+
+  @override
+  String get invalidLineAmountsMsg =>
+      'प्रत्येक पंक्ति में या तो धनात्मक डेबिट या क्रेडिट होना चाहिए (दोनों नहीं, और दोनों शून्य नहीं)।';
+
+  @override
+  String get negativeAmountsMsg =>
+      'डेबिट और क्रेडिट राशियाँ ऋणात्मक नहीं हो सकतीं।';
+
+  @override
+  String get journalPostedSuccess =>
+      'जर्नल प्रविष्टि जनरल लेज़र में पोस्ट की गई';
+
+  @override
+  String get journalDraftSaved => 'जर्नल प्रविष्टि ड्राफ्ट के रूप में सहेजी गई';
+
+  @override
+  String get journalReversedMsg =>
+      'रिवर्सल जर्नल प्रविष्टि बनाई गई और मूल प्रविष्टि रद्द कर दी गई';
+
+  @override
+  String get reverseEntryLabel => 'प्रविष्टि उलटें';
+
+  @override
+  String get reversalReasonHint => 'उलटने का कारण (वैकल्पिक)...';
+
+  @override
+  String get sourceTypeLabel => 'स्रोत प्रकार';
+
+  @override
+  String get allSourcesLabel => 'सभी स्रोत';
+
+  @override
+  String get noJournalsFound => 'कोई जर्नल प्रविष्टि नहीं मिली';
+
+  @override
+  String get noCostCenterLabel => 'कोई लागत केंद्र नहीं';
+
+  @override
+  String get exchangeRateLabel => 'विनिमय दर';
+
+  @override
+  String get totalDebitLabel => 'कुल डेबिट';
+
+  @override
+  String get totalCreditLabel => 'कुल क्रेडिट';
+
+  @override
+  String get leadDirectorySubtitle =>
+      'संभावित ग्राहकों को कैप्चर करें, योग्य बनाएं और सक्रिय ग्राहकों में बदलें';
+
+  @override
+  String get newLead => 'नई लीड';
+
+  @override
+  String get editLead => 'लीड संपादित करें';
+
+  @override
+  String get contactNameLabel => 'संपर्क व्यक्ति का नाम';
+
+  @override
+  String get leadCompanyName => 'कंपनी का नाम';
+
+  @override
+  String get leadSourceLabel => 'लीड स्रोत';
+
+  @override
+  String get industryLabel => 'उद्योग';
+
+  @override
+  String get cityLabel => 'शहर';
+
+  @override
+  String get qualifyLeadLabel => 'डील के लिए योग्य बनाएं';
+
+  @override
+  String get viewDealLabel => 'अवसर खोलें';
+
+  @override
+  String get leadStatusNew => 'नया';
+
+  @override
+  String get leadStatusContacted => 'संपर्क किया गया';
+
+  @override
+  String get leadStatusQualified => 'योग्य';
+
+  @override
+  String get leadStatusDisqualified => 'अयोग्य';
+
+  @override
+  String get leadStatusConverted => 'परिवर्तित';
+
+  @override
+  String get leadSourceWebsite => 'वेबसाइट';
+
+  @override
+  String get leadSourceReferral => 'रेफ़रल';
+
+  @override
+  String get leadSourceExhibition => 'प्रदर्शनी';
+
+  @override
+  String get leadSourceSocial => 'सोशल मीडिया';
+
+  @override
+  String get leadSourceColdCall => 'कोल्ड कॉल';
+
+  @override
+  String get leadSourceImport => 'CSV आयात';
+
+  @override
+  String get leadSourceOther => 'अन्य';
+
+  @override
+  String get searchLeadsHint => 'संपर्क, कंपनी, ईमेल द्वारा लीड खोजें...';
+
+  @override
+  String get noLeadsFound => 'कोई लीड नहीं मिली';
+
+  @override
+  String get leadSavedSuccess => 'लीड सफलतापूर्वक सहेजी गई';
+
+  @override
+  String get leadQualifiedSuccess => 'लीड योग्य घोषित और अवसर बनाया गया';
+
+  @override
+  String get leadConvertedSuccess => 'लीड को ग्राहक में बदल दिया गया';
+
+  @override
+  String get updateLeadStatusLabel => 'स्थिति अपडेट करें';
+
+  @override
+  String get importLeadsCsvLabel => 'CSV आयात करें';
+
+  @override
+  String get importCsvHint =>
+      'company, contactName, email, phone कॉलम वाली .csv फ़ाइल चुनें';
+
+  @override
+  String get quotationFormTitle => 'बिक्री कोटेशन';
+
+  @override
+  String get editQuotationTitle => 'कोटेशन संपादित करें';
+
+  @override
+  String get newQuotationLabel => 'नया कोटेशन';
+
+  @override
+  String get quoteDateLabel => 'कोटेशन तिथि';
+
+  @override
+  String get validUntilLabel => 'मान्य तिथि तक';
+
+  @override
+  String get recentQuotationsLabel => 'हालिया कोटेशन';
+
+  @override
+  String get noQuotationsFound => 'कोई कोटेशन नहीं मिला';
+
+  @override
+  String get quotationSavedSuccess => 'कोटेशन सफलतापूर्वक सहेजा गया';
+
+  @override
+  String get quotationSentSuccess => 'कोटेशन भेजा गया चिह्नित किया गया';
+
+  @override
+  String get quotationAcceptedSuccess => 'कोटेशन स्वीकार किया गया';
+
+  @override
+  String get quotationConvertedSuccess => 'कोटेशन बिक्री चालान में परिवर्तित';
+
+  @override
+  String get sendQuotationLabel => 'कोटेशन भेजें';
+
+  @override
+  String get acceptQuotationLabel => 'स्वीकार करें';
+
+  @override
+  String get convertToInvoiceLabel => 'चालान में बदलें';
+
+  @override
+  String get downloadPdfLabel => 'PDF डाउनलोड करें';
+
+  @override
+  String get addQuotationLineLabel => 'पंक्ति आइटम जोड़ें';
+
+  @override
+  String get selectItemOptionalLabel => 'कैटलॉग आइटम (वैकल्पिक)';
+
+  @override
+  String get taxRateLabel => 'कर दर';
+
+  @override
+  String get taxTotalLabel => 'कुल कर';
+
+  @override
+  String get grandTotalLabel => 'कुल योग';
+
+  @override
+  String get moveStageLabel => 'चरण बदलें';
+
+  @override
+  String get confirmWonTitle => 'डील को जीता हुआ चिह्नित करें';
+
+  @override
+  String get confirmWonMessage =>
+      'क्या आप इस अवसर को जीता हुआ (Won) चिह्नित करना चाहते हैं?';
+
+  @override
+  String get dealMovedSuccess => 'अवसर नए चरण में ले जाया गया';
+
+  @override
+  String get pipelineEmptyStage => 'इस चरण में कोई अवसर नहीं है';
+
+  @override
+  String get noActivitiesYet => 'अभी तक कोई गतिविधि दर्ज नहीं की गई है';
+
+  @override
+  String get completeTaskLabel => 'पूर्ण चिह्नित करें';
+
+  @override
+  String get subjectLabel => 'विषय';
+
+  @override
+  String get dueDateOptionalLabel => 'नियत तिथि (वैकल्पिक)';
+
+  @override
+  String get logCallLabel => 'कॉल लॉग';
+
+  @override
+  String get logMeetingLabel => 'मीटिंग';
+
+  @override
+  String get logEmailLabel => 'ईमेल';
+
+  @override
+  String get logWhatsappLabel => 'व्हाट्सएप';
+
+  @override
+  String get logNoteLabel => 'नोट जोड़ें';
+
+  @override
+  String get logTaskLabel => 'नया कार्य';
+
+  @override
+  String get failedToLoadCrm =>
+      'CRM डेटा लोड करने में असमर्थ। कनेक्शन जांचें और पुनः प्रयास करें।';
+
+  @override
+  String get openTasksLabel => 'खुले कार्य';
+
+  @override
+  String get noneLabel => 'कोई नहीं';
+
+  @override
+  String get companyCurrentTitle => 'कंपनी प्रोफ़ाइल और कानूनी विवरण';
+
+  @override
+  String get companyCurrentSubtitle =>
+      'कानूनी इकाई, कर पंजीकरण, आधार मुद्रा और स्टॉक नियम प्रबंधित करें';
+
+  @override
+  String get fiscalYearStartMonthLabel => 'वित्त वर्ष प्रारंभ माह';
+
+  @override
+  String get allowNegativeStockLabel =>
+      'बिक्री और ट्रांसफ़र पर नकारात्मक स्टॉक की अनुमति दें';
+
+  @override
+  String get companySavedSuccess => 'कंपनी प्रोफ़ाइल सफलतापूर्वक सहेजी गई';
+
+  @override
+  String get fiscalPeriodLabel => 'अवधि';
+
+  @override
+  String get newFiscalYearLabel => 'नया वित्त वर्ष';
+
+  @override
+  String get autoGeneratePeriodsLabel =>
+      'स्वचालित रूप से 12 मासिक अवधियाँ बनाएँ';
+
+  @override
+  String get closePeriodLabel => 'अवधि बंद करें';
+
+  @override
+  String get lockPeriodLabel => 'अवधि लॉक करें';
+
+  @override
+  String get closePeriodConfirmMsg =>
+      'क्या यह वित्त अवधि बंद करें? इस तिथि सीमा में आगे की प्रविष्टियाँ अनुमत नहीं होंगी।';
+
+  @override
+  String get fiscalYearCreatedSuccess => 'वित्त वर्ष सफलतापूर्वक बनाया गया';
+
+  @override
+  String get periodClosedSuccess => 'वित्त अवधि बंद कर दी गई';
+
+  @override
+  String get masterSetupTitle => 'मास्टर डेटा और सिस्टम सेटअप';
+
+  @override
+  String get masterSetupSubtitle =>
+      'बैंक खाते, कर दरें, मुद्राएँ, श्रेणियाँ, गोदाम, CRM चरण, नंबर श्रृंखला और ऑडिट लॉग कॉन्फ़िगर करें';
+
+  @override
+  String get tabBanksLabel => 'बैंक';
+
+  @override
+  String get tabTaxesLabel => 'कर दरें';
+
+  @override
+  String get tabCurrenciesLabel => 'मुद्राएँ और FX';
+
+  @override
+  String get tabCategoriesLabel => 'व्यय श्रेणियाँ';
+
+  @override
+  String get tabWarehousesLabel => 'गोदाम';
+
+  @override
+  String get tabStagesLabel => 'CRM चरण';
+
+  @override
+  String get tabSeriesLabel => 'नंबर श्रृंखला';
+
+  @override
+  String get tabAuditLabel => 'ऑडिट लॉग';
+
+  @override
+  String get addBankAccountLabel => 'बैंक खाता जोड़ें';
+
+  @override
+  String get linkedGlAccountLabel => 'लिंक किया गया GL खाता';
+
+  @override
+  String get accountKindLabel => 'खाते का प्रकार';
+
+  @override
+  String get addTaxRateLabel => 'कर दर जोड़ें';
+
+  @override
+  String get taxTypeLabel => 'कर प्रकार';
+
+  @override
+  String get taxRatePctLabel => 'दर (%)';
+
+  @override
+  String get recordExchangeRateLabel => 'विनिमय दर दर्ज करें';
+
+  @override
+  String get fromCurrencyLabel => 'स्रोत मुद्रा';
+
+  @override
+  String get toCurrencyLabel => 'लक्ष्य मुद्रा';
+
+  @override
+  String get effectiveDateLabel => 'प्रभावी तिथि';
+
+  @override
+  String get noCustomRatesMsg => 'अभी तक कोई कस्टम विनिमय दर दर्ज नहीं है।';
+
+  @override
+  String get addExpenseCategoryLabel => 'व्यय श्रेणी जोड़ें';
+
+  @override
+  String get expenseGlAccountLabel => 'व्यय GL खाता';
+
+  @override
+  String get perClaimLimitLabel => 'प्रति दावा सीमा (वैकल्पिक)';
+
+  @override
+  String get requireReceiptLabel => 'रसीद अपलोड आवश्यक है';
+
+  @override
+  String get policyNoLimitLabel => 'कोई सीमा नहीं';
+
+  @override
+  String get addWarehouseLabel => 'गोदाम जोड़ें';
+
+  @override
+  String get warehouseCodeLabel => 'गोदाम कोड';
+
+  @override
+  String get warehouseNameLabel => 'गोदाम का नाम';
+
+  @override
+  String get defaultWarehouseLabel => 'डिफ़ॉल्ट गोदाम के रूप में सेट करें';
+
+  @override
+  String get addPipelineStageLabel => 'पाइपलाइन चरण जोड़ें';
+
+  @override
+  String get sortOrderLabel => 'क्रम संख्या';
+
+  @override
+  String get stageTypeLabel => 'चरण प्रकार';
+
+  @override
+  String get updateSeriesLabel => 'श्रृंखला अपडेट करें';
+
+  @override
+  String get nextSequenceLabel => 'अगली संख्या';
+
+  @override
+  String get zeroPaddingLabel => 'शून्य पैडिंग';
+
+  @override
+  String get auditFilterEntityHint =>
+      'इकाई द्वारा फ़िल्टर करें (जैसे INVOICE, USER)...';
+
+  @override
+  String get noAuditEntriesMsg => 'कोई ऑडिट लॉग प्रविष्टि नहीं मिली।';
+
+  @override
+  String get rolesTitle => 'भूमिका और अनुमति मैट्रिक्स';
+
+  @override
+  String get rolesSubtitle =>
+      'RBAC भूमिकाएँ परिभाषित करें और मॉड्यूल अनुमतियाँ प्रबंधित करें';
+
+  @override
+  String get newRoleLabel => 'नई भूमिका';
+
+  @override
+  String get editRoleLabel => 'भूमिका कॉन्फ़िगर करें';
+
+  @override
+  String get permissionsByModuleLabel => 'मॉड्यूल के अनुसार अनुमतियाँ';
+
+  @override
+  String get saveRolePermissionsLabel => 'भूमिका और अनुमतियाँ सहेजें';
+
+  @override
+  String get usersTitle => 'उपयोगकर्ता प्रबंधन';
+
+  @override
+  String get usersSubtitle =>
+      'उपयोगकर्ता बनाएँ, RBAC भूमिकाएँ सौंपें और खाते अनलॉक या अक्षम करें';
+
+  @override
+  String get newUserLabel => 'नया उपयोगकर्ता';
+
+  @override
+  String get editUserLabel => 'उपयोगकर्ता संपादित करें';
+
+  @override
+  String get tempPasswordLabel => 'अस्थायी पासवर्ड (न्यूनतम 8 अक्षर)';
+
+  @override
+  String get assignedRolesLabel => 'निर्दिष्ट भूमिकाएँ';
+
+  @override
+  String get unlockUserLabel => 'अनलॉक करें';
+
+  @override
+  String get userStatusLocked => 'लॉक किया गया';
+
+  @override
+  String get userStatusDisabled => 'अक्षम';
+
+  @override
+  String get editAccountTitle => 'खाता संपादित करें';
+
+  @override
+  String get importAccountsCsvLabel => 'CSV आयात';
+
+  @override
+  String get exportCoaCsvLabel => 'CSV निर्यात';
+
+  @override
+  String get coaExportedMsg => 'खाता चार्ट CSV तैयार किया गया';
+
+  @override
+  String get coaImportedMsg => 'खाते सफलतापूर्वक आयात किए गए';
+
+  @override
+  String get viewLedgerLabel => 'लेज़र';
+
+  @override
+  String get normalBalanceLabel => 'सामान्य शेष';
+
+  @override
+  String get parentGroupLabel => 'मूल समूह खाता';
+
+  @override
+  String get isGroupLabel => 'हेडर / समूह खाता (सीधी पोस्टिंग नहीं)';
+
+  @override
+  String get failedToLoadSettings =>
+      'सेटिंग्स डेटा लोड करने में असमर्थ। कनेक्शन जांचें और पुनः प्रयास करें।';
+
+  @override
+  String get settingsSavedSuccess => 'सेटिंग्स सफलतापूर्वक सहेजी गईं';
+
+  @override
+  String get editItemTitle => 'आइटम संपादित करें';
+
+  @override
+  String get skuCodeLabel => 'SKU कोड';
+
+  @override
+  String get barcodeLabel => 'बारकोड';
+
+  @override
+  String get itemTypeLabel => 'आइटम प्रकार';
+
+  @override
+  String get unitOfMeasureLabel => 'इकाई';
+
+  @override
+  String get costingMethodLabel => 'लागत विधि';
+
+  @override
+  String get salesPriceLabel => 'बिक्री मूल्य';
+
+  @override
+  String get purchasePriceLabel => 'खरीद मूल्य';
+
+  @override
+  String get reorderQtyLabel => 'पुनः ऑर्डर मात्रा';
+
+  @override
+  String get incomeAccountLabel => 'आय GL खाता';
+
+  @override
+  String get cogsAccountLabel => 'COGS GL खाता';
+
+  @override
+  String get inventoryAccountLabel => 'इन्वेंटरी संपत्ति खाता';
+
+  @override
+  String get itemSavedSuccess => 'आइटम सफलतापूर्वक सहेजा गया';
+
+  @override
+  String get asOfDateLabel => 'तिथि तक';
+
+  @override
+  String get selectItemFilterLabel => 'आइटम';
+
+  @override
+  String get selectWarehouseFilterLabel => 'गोदाम';
+
+  @override
+  String get allWarehousesLabel => 'सभी गोदाम';
+
+  @override
+  String get groupByFilterLabel => 'समूहीकरण';
+
+  @override
+  String get groupByCategory => 'श्रेणी';
+
+  @override
+  String get groupByEmployee => 'कर्मचारी';
+
+  @override
+  String get groupByCostCenter => 'लागत केंद्र';
+
+  @override
+  String get allOwnersLabel => 'सभी मालिक';
+
+  @override
+  String get openGlReportLabel => 'जनरल लेज़र खोलें';
+
+  @override
+  String get quickActionsLabel => 'त्वरित कार्य';
+
+  @override
+  String get searchActivityHint => 'संदर्भ या विवरण खोजें...';
+
+  @override
+  String get searchExpensesHint => 'दावा, कर्मचारी या श्रेणी खोजें...';
+
+  @override
+  String get approveClaimLabel => 'स्वीकृत करें';
+
+  @override
+  String get rejectClaimLabel => 'अस्वीकार करें';
+
+  @override
+  String get executiveDashboardTitle => 'कार्यकारी वित्तीय डैशबोर्ड';
+
+  @override
+  String get executiveDashboardSubtitle =>
+      'प्रमुख वित्तीय और परिचालन संकेतकों का वास्तविक समय अवलोकन';
+
+  @override
+  String get viewAllLabel => 'सभी देखें';
+
+  @override
+  String get financialPerformanceYtd => 'वित्तीय प्रदर्शन (YTD)';
+
+  @override
+  String get operationalEfficiencyPipeline => 'परिचालन दक्षता और पाइपलाइन';
+
+  @override
+  String get operatingExpensesLabel => 'परिचालन व्यय';
+
+  @override
+  String get operatingRevenueLabel => 'परिचालन राजस्व';
+
+  @override
+  String get cashAtBankLabel => 'बैंक में नकदी';
+
+  @override
+  String get openCrmPipelineLabel => 'ओपन CRM पाइपलाइन';
+
+  @override
+  String get activeOpportunitiesCount => 'सक्रिय अवसर';
+
+  @override
+  String get inventoryValuationLabel => 'इन्वेंटरी मूल्यांकन';
+
+  @override
+  String get stockHealthyLabel => 'स्टॉक स्तर स्वस्थ है';
+
+  @override
+  String get itemsBelowReorderLabel => 'रीऑर्डर स्तर से कम आइटम';
+
+  @override
+  String get overdueTasksLabel => 'अतिदेय कार्य';
+
+  @override
+  String get requireFollowUpLabel => 'फॉलो-अप आवश्यक';
+
+  @override
+  String get monthlyRevenueVsExpenses => 'मासिक राजस्व बनाम व्यय';
+
+  @override
+  String get last6MonthsLabel => 'पिछले 6 महीने';
+
+  @override
+  String get receivablesAgeingBuckets => 'प्राप्य आयु वर्ग (Ageing)';
+
+  @override
+  String get viewReportLabel => 'रिपोर्ट देखें';
+
+  @override
+  String get totalOutstandingArLabel => 'कुल बकाया AR';
+
+  @override
+  String get currentNotOverdueLabel => 'वर्तमान (अतिदेय नहीं)';
+
+  @override
+  String get days1To30OverdueLabel => '1 — 30 दिन अतिदेय';
+
+  @override
+  String get days31To60OverdueLabel => '31 — 60 दिन अतिदेय';
+
+  @override
+  String get days61To90OverdueLabel => '61 — 90 दिन अतिदेय';
+
+  @override
+  String get over90DaysLabel => '90 से अधिक दिन';
+
+  @override
+  String get recentTransactionsLabel => 'हाल के लेनदेन';
+
+  @override
+  String get noRecentTransactionsLabel => 'कोई हालिया लेनदेन दर्ज नहीं है';
+
+  @override
+  String get erpVersionTag => 'ERP v2.0';
+
+  @override
+  String get navOverviewLabel => 'अवलोकन';
+
+  @override
+  String get navExecutiveDashboardLabel => 'कार्यकारी डैशबोर्ड';
+
+  @override
+  String get navBankingTreasuryLabel => 'बैंकिंग और कोष';
+
+  @override
+  String get navFinancialReportsLabel => 'वित्तीय रिपोर्ट';
+
+  @override
+  String get navCrmPipelineLabel => 'CRM और पाइपलाइन';
+
+  @override
+  String get navSalesPipelineLabel => 'बिक्री पाइपलाइन';
+
+  @override
+  String get navLeadsManagementLabel => 'लीड प्रबंधन';
+
+  @override
+  String get navSalesArLabel => 'बिक्री और प्राप्य खाते';
+
+  @override
+  String get navCustomerAccountsLabel => 'ग्राहक खाते';
+
+  @override
+  String get navPurchasesApLabel => 'खरीद और देय खाते';
+
+  @override
+  String get navNewVendorBillLabel => 'नया विक्रेता बिल';
+
+  @override
+  String get navVendorAccountsLabel => 'विक्रेता खाते';
+
+  @override
+  String get navInventoryStockLabel => 'इन्वेंटरी और स्टॉक';
+
+  @override
+  String get navStockOverviewLabel => 'स्टॉक अवलोकन';
+
+  @override
+  String get navExpensesApprovalsLabel => 'व्यय और अनुमोदन';
+
+  @override
+  String get navApprovalQueueLabel => 'अनुमोदन कतार';
+
+  @override
+  String get navGeneralLedgerLabel => 'जनरल लेज़र';
+
+  @override
+  String get navLedgerEnquiryLabel => 'जनरल लेज़र पूछताछ';
+
+  @override
+  String get navAdministrationLabel => 'प्रशासन';
+
+  @override
+  String get navUsersAccessLabel => 'उपयोगकर्ता और पहुंच';
+
+  @override
+  String get navRolesPermissionsLabel => 'भूमिकाएं और अनुमतियां';
+
+  @override
+  String get navFiscalYearsPeriodsLabel => 'वित्तीय वर्ष और अवधियां';
+
+  @override
+  String get navMasterSetupLabel => 'बैंक, कर और मास्टर सेटअप';
+
+  @override
+  String get reconSubtitle =>
+      'शून्य अंतर सुनिश्चित करने के लिए बैंक स्टेटमेंट लाइनों को लेज़र लेनदेन से मिलाएं';
+
+  @override
+  String get autoMatchTransactionsLabel => 'स्वतः मिलान करें';
+
+  @override
+  String get finalizeLockReconLabel => 'अंतिम रूप दें और लॉक करें';
+
+  @override
+  String get bankAccountLabel => 'बैंक खाता';
+
+  @override
+  String get statementCutOffDateLabel => 'स्टेटमेंट कट-ऑफ तिथि';
+
+  @override
+  String get endingStatementBalanceLabel => 'अंतिम स्टेटमेंट शेष';
+
+  @override
+  String get refreshReconciliationLabel => 'मिलान रीफ़्रेश करें';
+
+  @override
+  String get startReconciliationLabel => 'मिलान शुरू करें';
+
+  @override
+  String get statementBalanceLabel => 'स्टेटमेंट शेष';
+
+  @override
+  String get perImportedStatementLabel => 'आयातित बैंक स्टेटमेंट के अनुसार';
+
+  @override
+  String get clearedBookBalanceLabel => 'क्लियर बुक शेष';
+
+  @override
+  String get clearedLedgerBalanceLabel => 'क्लियर लेज़र शेष';
+
+  @override
+  String get reconciliationDifferenceLabel => 'मिलान अंतर';
+
+  @override
+  String get strictlyBalancedLabel => 'पूर्णतः संतुलित (0.00)';
+
+  @override
+  String get unreconciledDifferenceLabel => 'असमायोजित अंतर';
+
+  @override
+  String get reconciliationStatusLabel => 'मिलान स्थिति';
+
+  @override
+  String get statementTransactionsLabel => 'स्टेटमेंट लेनदेन';
+
+  @override
+  String get bookTransactionsLabel => 'बुक लेनदेन';
+
+  @override
+  String get recordsCountLabel => 'रिकॉर्ड';
+
+  @override
+  String get confirmMatchLabel => 'मिलान की पुष्टि करें';
+
+  @override
+  String get clearMatchLabel => 'मिलान हटाएं';
+
+  @override
+  String get bankFeeLabel => 'बैंक शुल्क';
+
+  @override
+  String get quickBankFeeTitle => 'त्वरित बैंक शुल्क प्रविष्टि';
+
+  @override
+  String get createEntryAndMatchLabel => 'प्रविष्टि बनाएं और मिलाएं';
+
+  @override
+  String get voucherEntryNoRefLabel => 'वाउचर / प्रविष्टि सं. / संदर्भ';
+
+  @override
+  String get navStockValuationLabel => 'स्टॉक मूल्यांकन';
+
+  @override
+  String get navProfitLossLabel => 'लाभ और हानि';
+
+  @override
+  String get navVatReturnLabel => 'वैट 201 रिटर्न';
+
+  @override
+  String get exportExcel => 'एक्सेल निर्यात';
+
+  @override
+  String get comparePeriodFieldLabel => 'तुलना अवधि';
+
+  @override
+  String get fromDateLabel => 'प्रारंभ तिथि';
+
+  @override
+  String get toDateLabel => 'अंतिम तिथि';
+
+  @override
+  String get pipelineTitleLabel => 'बिक्री अवसर पाइपलाइन';
+
+  @override
+  String get pipelineSubtitleLabel =>
+      'योग्यता से समापन तक चरणों में सौदों को ट्रैक करें';
+
+  @override
+  String get kanbanLabel => 'कैनबन';
+
+  @override
+  String get newProspectLeadLabel => 'नई संभावित लीड';
+
+  @override
+  String get activeDealsInNegotiationHint => 'वार्ता में सक्रिय सौदे';
+
+  @override
+  String get probabilityAdjustedRevenueHint => 'संभावना-समायोजित राजस्व';
+
+  @override
+  String get closedRevenueBookedHint => 'बुक किया गया बंद राजस्व';
+
+  @override
+  String get winRateLabel => 'जीत दर';
+
+  @override
+  String get wonVsClosedRatioHint => 'जीते बनाम बंद अनुपात';
+
+  @override
+  String get dragDealsHereLabel => 'सौदों को यहाँ खींचें';
+
+  @override
+  String get dealSingularLabel => 'सौदा';
+
+  @override
+  String get dealsPluralLabel => 'सौदे';
+
+  @override
+  String get searchDealsHint => 'सौदे, अवसर संख्या या ग्राहक खोजें...';
+
+  @override
+  String get allStagesLabel => 'सभी चरण';
+
+  @override
+  String get noOpportunitiesMatchingFilters =>
+      'वर्तमान फ़िल्टर से मेल खाने वाले कोई बिक्री अवसर नहीं मिले।';
+
+  @override
+  String get viewDetailLabel => 'विवरण देखें';
+
+  @override
+  String get confirmDealWonTitle => 'सौदा जीत की पुष्टि करें';
+
+  @override
+  String confirmDealWonPrompt(String title) {
+    return 'क्या आप वाकई \"$title\" को जीता हुआ चिह्नित करना चाहते हैं?';
+  }
+
+  @override
+  String get yesMarkAsWonLabel => 'हाँ, जीता हुआ चिह्नित करें';
+
+  @override
+  String get markDealLostTitle => 'सौदा खोया हुआ चिह्नित करें';
+
+  @override
+  String movingToLostPrompt(String title) {
+    return 'आप \"$title\" को खोए हुए चरण में ले जा रहे हैं।';
+  }
+
+  @override
+  String get reasonForLostDealLabel => 'सौदा खोने का कारण';
+
+  @override
+  String get lostReasonInputHint =>
+      'जैसे प्रतिस्पर्धी की कम कीमत, परियोजना रद्द, बजट कटौती...';
+
+  @override
+  String get confirmLostLabel => 'खोया हुआ पुष्टि करें';
+
+  @override
+  String get importLeadsFromCsvTitle => 'CSV से लीड आयात करें';
+
+  @override
+  String get importLeadsModalDesc =>
+      'अयोग्य संभावनाओं वाली CSV फ़ाइल अपलोड करें। संपर्क बनाए जाएंगे और नई लीड कतार में रखे जाएंगे।';
+
+  @override
+  String get downloadSampleCsvTemplateLabel =>
+      'नमूना CSV टेम्पलेट डाउनलोड करें';
+
+  @override
+  String get uploadAndImportLabel => 'अपलोड और आयात करें';
+
+  @override
+  String get importingLabel => 'आयात हो रहा है...';
+
+  @override
+  String get importSummaryLabel => 'आयात सारांश';
+
+  @override
+  String get viewLeadsQueueLabel => 'लीड कतार देखें';
+
+  @override
+  String get saveDealLabel => 'सौदा सहेजें';
+
+  @override
+  String get titleRequiredError => 'शीर्षक आवश्यक है';
+
+  @override
+  String get selectCustomerOptional => '-- ग्राहक चुनें (वैकल्पिक) --';
+
+  @override
+  String get valueLabel => 'मूल्य';
+
+  @override
+  String get invalidAmount => 'अमान्य राशि';
+
+  @override
+  String get expectedCloseDateLabel => 'अपेक्षित समापन तिथि';
+
+  @override
+  String get titleLabel => 'शीर्षक';
+
+  @override
+  String get stageLabel => 'चरण';
+
+  @override
+  String get closeDateLabel => 'समापन तिथि';
+
+  @override
+  String get unassignedLabel => 'असाइन नहीं किया गया';
+
+  @override
+  String get leadQueueTitle => 'लीड प्रबंधन कतार';
+
+  @override
+  String get leadQueueSubtitle =>
+      'संभावित बिक्री अवसरों को कैप्चर, योग्य और परिवर्तित करें';
+
+  @override
+  String get allStatusesLabel => 'सभी स्थितियाँ';
+
+  @override
+  String get filterActionLabel => 'फ़िल्टर';
+
+  @override
+  String get contactPersonLabel => 'संपर्क व्यक्ति';
+
+  @override
+  String get companyLabel => 'कंपनी';
+
+  @override
+  String get createdLabel => 'निर्मित';
+
+  @override
+  String get inspectLabel => 'निरीक्षण करें';
+
+  @override
+  String get countryCodeLabel => 'देश कोड';
+
+  @override
+  String get saveLeadLabel => 'लीड सहेजें';
+
+  @override
+  String get quotesSubtitle =>
+      'औपचारिक व्यावसायिक कोटेशन का मसौदा तैयार करें, भेजें और परिवर्तित करें';
+
+  @override
+  String get salesQuotationsTitle => 'बिक्री कोटेशन';
+
+  @override
+  String get quoteDetailsTitle => 'कोटेशन विवरण';
+
+  @override
+  String get selectCustomerPlaceholder => '-- ग्राहक चुनें --';
+
+  @override
+  String get linkedOpportunityLabel => 'लिंक किया गया बिक्री अवसर';
+
+  @override
+  String get noOpportunityLinked => '-- कोई अवसर लिंक नहीं --';
+
+  @override
+  String get expiryDateLabel => 'समाप्ति तिथि';
+
+  @override
+  String get lineItemsTitle => 'लाइन आइटम';
+
+  @override
+  String get customNonInventoryLabel => 'कस्टम / गैर-इन्वेंटरी';
+
+  @override
+  String get lineItemDescriptionHint => 'लाइन आइटम विवरण...';
+
+  @override
+  String get standard5VatLabel => 'मानक 5% वैट';
+
+  @override
+  String get subtotalNetLabel => 'उप-योग (शुद्ध)';
+
+  @override
+  String get vatTax5Label => 'वैट / कर (5%):';
+
+  @override
+  String get grandTotalColonLabel => 'कुल योग:';
+
+  @override
+  String get commercialQuotationsDirectory => 'वाणिज्यिक कोटेशन निर्देशिका';
+
+  @override
+  String get newQuoteShortLabel => 'नया कोटेशन';
+
+  @override
+  String get viewInSalesLabel => 'बिक्री में देखें';
+
+  @override
+  String get minOneLineWarning => 'कोटेशन में कम से कम एक लाइन आइटम होना चाहिए';
+
+  @override
+  String get pendingDispatchPostingHint => 'प्रेषण और पोस्टिंग लंबित';
+
+  @override
+  String get openCustomerBalancesHint => 'खुले ग्राहक शेष';
+
+  @override
+  String get overdueBalanceTitle => 'अतिदेय शेष';
+
+  @override
+  String get pastDuePaymentTermsHint => 'भुगतान अवधि समाप्त';
+
+  @override
+  String get paidThisMonthTitle => 'इस माह भुगतान';
+
+  @override
+  String get currentMonthCollectionsHint => 'चालू माह संग्रह';
+
+  @override
+  String get invoiceNumberCol => 'चालान #';
+
+  @override
+  String get typeCol => 'प्रकार';
+
+  @override
+  String get amountPaidCol => 'भुगतान राशि';
+
+  @override
+  String get actionsCol => 'कार्रवाई';
+
+  @override
+  String get pdfShortLabel => 'PDF';
+
+  @override
+  String get voidShortLabel => 'रद्द करें';
+
+  @override
+  String get sendShortLabel => 'भेजें';
+
+  @override
+  String get noInvoicesHint =>
+      'अपना पहला कर चालान बनाएं या खोज फ़िल्टर समायोजित करें।';
+
+  @override
+  String get createInvoiceBtn => 'चालान बनाएं';
+
+  @override
+  String get voidWarningText =>
+      'चेतावनी: इस चालान को रद्द करने से जनरल लेजर में एक स्वचालित रिवर्सिंग जर्नल प्रविष्टि बन जाएगी और कोई भी बकाया शेष अमान्य हो जाएगा।';
+
+  @override
+  String get reasonForVoidingLabel => 'रद्द करने का कारण';
+
+  @override
+  String get confirmVoidBtn => 'रद्द करने की पुष्टि करें';
+
+  @override
+  String get issueWarehouseLabel => 'इश्यू वेयरहाउस';
+
+  @override
+  String get narrationNotesLabel => 'विवरण / भुगतान शर्तें / नोट्स';
+
+  @override
+  String get saveInvoiceBtn => 'चालान सहेजें';
+
+  @override
+  String get downloadTaxInvoicePdfBtn => 'कर चालान PDF डाउनलोड करें';
+
+  @override
+  String get postToGeneralLedgerBtn => 'जनरल लेजर में पोस्ट करें';
+
+  @override
+  String get minOneInvoiceLineWarning =>
+      'चालान में कम से कम एक लाइन आइटम होना चाहिए।';
+
+  @override
+  String get newCustomerReceiptTitle => 'नई ग्राहक रसीद';
+
+  @override
+  String get receiptsSubtitle => 'संग्रह, बैंक जमा और चालान निपटान दर्ज करें';
+
+  @override
+  String get receiptHeaderTitle => 'रसीद हेडर';
+
+  @override
+  String get openInvoicesAllocationTitle => 'खुले चालान और निपटान आवंटन';
+
+  @override
+  String get openInvoicesAllocationSubtitle =>
+      'सबसे पुराना-पहले स्वतः आवंटन सक्षम है। आप प्रति चालान आवंटन राशि को मैन्युअल रूप से समायोजित कर सकते हैं।';
+
+  @override
+  String get selectCustomerPrompt =>
+      'उनके खुले चालान देखने के लिए कृपया ऊपर एक ग्राहक चुनें।';
+
+  @override
+  String get glPostingBadge => 'GL पोस्टिंग';
+
+  @override
+  String get unappliedCreditNoteHint =>
+      'अनुपयुक्त राशि को ग्राहक अग्रिम / क्रेडिट के रूप में दर्ज किया जाएगा।';
+
+  @override
+  String get referenceChequeLabel => 'संदर्भ / चेक #';
+
+  @override
+  String get billSupplierDetailsTitle => 'बिल और आपूर्तिकर्ता विवरण';
+
+  @override
+  String get selectVendorPlaceholder => '-- विक्रेता चुनें --';
+
+  @override
+  String get destinationWarehouseLabel => 'गंतव्य गोदाम';
+
+  @override
+  String get expenseAllocationLineItemsTitle => 'व्यय आवंटन और लाइन आइटम';
+
+  @override
+  String get billNotesRemarksTitle => 'बिल नोट्स और टिप्पणियाँ';
+
+  @override
+  String get saveVendorBillBtn => 'विक्रेता बिल सहेजें';
+
+  @override
+  String get minOneBillLineWarning =>
+      'बिल में कम से कम एक लाइन आइटम होना चाहिए।';
+
+  @override
+  String get newVendorPaymentTitle => 'नया विक्रेता भुगतान';
+
+  @override
+  String get paymentsSubtitle =>
+      'संवितरण वाउचर संसाधित करें और बकाया विक्रेता बिलों का निपटान करें';
+
+  @override
+  String get paymentHeaderTitle => 'भुगतान हेडर';
+
+  @override
+  String get paymentAccountLabel => 'भुगतान खाता (बैंक / नकद)';
+
+  @override
+  String get payAmountLabel => 'भुगतान राशि';
+
+  @override
+  String get openBillsAllocationTitle => 'खुले विक्रेता बिल और निपटान आवंटन';
+
+  @override
+  String get openBillsAllocationSubtitle =>
+      'सबसे पुराना-पहले स्वतः आवंटन सक्षम है। आप प्रति बिल आवंटन राशि को मैन्युअल रूप से समायोजित कर सकते हैं।';
+
+  @override
+  String get selectVendorPrompt =>
+      'खुले बिल और देय राशि लोड करने के लिए कृपया ऊपर एक विक्रेता चुनें।';
+
+  @override
+  String get unappliedAdvanceNoteHint =>
+      'अनुपयुक्त राशि को विक्रेता अग्रिम / क्रेडिट के रूप में पोस्ट किया जाएगा।';
+
+  @override
+  String get paymentDateLabel => 'भुगतान तिथि';
+
+  @override
+  String get stockOverviewTitle => 'इन्वेंटरी स्टॉक अवलोकन';
+
+  @override
+  String get stockOverviewSubtitle =>
+      'स्टॉक स्तर, रीऑर्डर अलर्ट और गोदाम वितरण की निगरानी करें';
+
+  @override
+  String get newCatalogItem => 'नया कैटलॉग आइटम';
+
+  @override
+  String get acrossAllWarehouses => 'सभी गोदामों में';
+
+  @override
+  String get catalogInventoryItems => 'कैटलॉग इन्वेंटरी आइटम';
+
+  @override
+  String get needsReplenishment => 'पुनःपूर्ति की आवश्यकता';
+
+  @override
+  String get zeroAvailableQuantity => 'शून्य उपलब्ध मात्रा';
+
+  @override
+  String get searchBySkuBarcodeName => 'SKU, बारकोड या आइटम नाम से खोजें...';
+
+  @override
+  String get allStock => 'सभी स्टॉक';
+
+  @override
+  String get skuCode => 'SKU कोड';
+
+  @override
+  String get warehousesCol => 'गोदाम';
+
+  @override
+  String get standardCost => 'मानक लागत';
+
+  @override
+  String get stockValueCol => 'स्टॉक मूल्य';
+
+  @override
+  String get generalLedgerEnquiry => 'जनरल लेजर पूछताछ';
+
+  @override
+  String get uncategorized => 'अवर्गीकृत';
+
+  @override
+  String get noInventoryItemsMatching =>
+      'आपके मानदंडों से मेल खाने वाला कोई इन्वेंटरी आइटम नहीं मिला।';
+
+  @override
+  String get stockMovementLedger => 'स्टॉक मूवमेंट लेजर';
+
+  @override
+  String get allLocations => 'सभी स्थान';
+
+  @override
+  String get currentOnHand => 'वर्तमान उपलब्ध';
+
+  @override
+  String get totalValue => 'कुल मूल्य';
+
+  @override
+  String get noStockMovementsPeriod =>
+      'चयनित अवधि में इस आइटम के लिए कोई स्टॉक मूवमेंट दर्ज नहीं है।';
+
+  @override
+  String get runningBalance => 'चालू शेष';
+
+  @override
+  String get unitCostCol => 'इकाई लागत';
+
+  @override
+  String get totalCostCol => 'कुल लागत';
+
+  @override
+  String get nameCol => 'नाम';
+
+  @override
+  String get fromLabel => 'से';
+
+  @override
+  String get toLabel => 'तक';
+
+  @override
+  String get qtyCol => 'मात्रा';
+
+  @override
+  String get adjustmentsSubtitle =>
+      'भौतिक इन्वेंटरी गणना समायोजन, राइट-ऑफ और क्षति दर्ज करें';
+
+  @override
+  String get adjustmentDetails => 'समायोजन विवरण';
+
+  @override
+  String get adjustmentDateLabel => 'समायोजन तिथि';
+
+  @override
+  String get selectWarehousePlaceholder => '-- गोदाम चुनें --';
+
+  @override
+  String get reasonCodeLabel => 'कारण कोड';
+
+  @override
+  String get reasonDamaged => 'क्षतिग्रस्त / खराब';
+
+  @override
+  String get reasonTheft => 'चोरी / कमी';
+
+  @override
+  String get reasonOpening => 'प्रारंभिक स्टॉक';
+
+  @override
+  String get adjustmentGlAccountLabel => 'समायोजन GL खाता';
+
+  @override
+  String get selectAdjustmentAccountPlaceholder => '-- समायोजन खाता चुनें --';
+
+  @override
+  String get adjustmentNotesPlaceholder =>
+      'समायोजन का कारण, भौतिक ऑडिट नोट्स या विसंगति निष्कर्ष...';
+
+  @override
+  String get scanBarcodeExactHint => 'बारकोड स्कैन करें या सटीक SKU लिखें...';
+
+  @override
+  String get selectItemToAddPlaceholder => '-- जोड़ने के लिए आइटम चुनें... --';
+
+  @override
+  String get loadEntireWarehouseBtn => 'गणना के लिए पूरा गोदाम लोड करें';
+
+  @override
+  String get countedItemsTitle => 'गिने गए आइटम और विसंगतियां';
+
+  @override
+  String get recordsSuffix => 'रिकॉर्ड';
+
+  @override
+  String get differenceCol => 'अंतर';
+
+  @override
+  String get unitPriceCol => 'इकाई मूल्य';
+
+  @override
+  String get valueImpactCol => 'मूल्य प्रभाव';
+
+  @override
+  String get noAdjustmentItemsMsg =>
+      'इस समायोजन में अभी कोई आइटम नहीं है। बारकोड स्कैन करें, आइटम खोजें, या पूरा गोदाम लोड करें।';
+
+  @override
+  String get stockEffectSummary => 'स्टॉक प्रभाव सारांश';
+
+  @override
+  String get totalShortage => 'कुल कमी';
+
+  @override
+  String get totalSurplus => 'कुल अधिशेष';
+
+  @override
+  String get netImpact => 'शुद्ध प्रभाव';
+
+  @override
+  String get journalEntryPreview => 'जर्नल प्रविष्टि पूर्वावलोकन';
+
+  @override
+  String get countedMatchSystemMsg =>
+      'गिनी गई मात्रा सिस्टम मात्रा से मेल खाती है — किसी GL पोस्टिंग की आवश्यकता नहीं है।';
+
+  @override
+  String get completeRequiredAdjustmentMsg =>
+      'कृपया सभी आवश्यक फ़ील्ड भरें और कम से कम एक पंक्ति जोड़ें।';
+
+  @override
+  String get adjustmentSavedMsg =>
+      'ड्राफ्ट स्टॉक समायोजन सफलतापूर्वक सहेजा गया।';
+
+  @override
+  String get adjustmentPostedMsg =>
+      'स्टॉक समायोजन सफलतापूर्वक जनरल लेजर में पोस्ट किया गया।';
+
+  @override
+  String get addLineBtn => 'पंक्ति जोड़ें';
+
+  @override
+  String get transfersSubtitle =>
+      'आंतरिक गोदामों के बीच इन्वेंटरी बैच स्थानांतरित करें';
+
+  @override
+  String get savingDraft => 'सहेज रहा है...';
+
+  @override
+  String get saveAndDispatch => 'सहेजें और भेजें';
+
+  @override
+  String get dispatching => 'भेजा जा रहा है...';
+
+  @override
+  String get transferLocations => 'स्थानांतरण स्थान';
+
+  @override
+  String get transferDateLabel => 'स्थानांतरण तिथि';
+
+  @override
+  String get sourceWarehouseLabel => 'स्रोत गोदाम';
+
+  @override
+  String get selectSourceWarehouse => 'स्रोत गोदाम चुनें';
+
+  @override
+  String get selectDestinationWarehouse => 'गंतव्य गोदाम चुनें';
+
+  @override
+  String get sourceTag => '(स्रोत)';
+
+  @override
+  String get destinationDifferentMsg =>
+      'स्रोत और गंतव्य गोदाम अलग-अलग होने चाहिए।';
+
+  @override
+  String get transferNotesLabel => 'स्थानांतरण नोट्स / शिपमेंट संदर्भ';
+
+  @override
+  String get transferNotesPlaceholder =>
+      'वेबिल नंबर, ड्राइवर विवरण या आंतरिक स्थानांतरण कारण...';
+
+  @override
+  String get itemsToTransferTitle => 'स्थानांतरित करने के लिए आइटम';
+
+  @override
+  String get addItemLine => 'आइटम पंक्ति जोड़ें';
+
+  @override
+  String get sourceAvailableCol => 'स्रोत उपलब्ध';
+
+  @override
+  String get transferQuantityCol => 'स्थानांतरण मात्रा';
+
+  @override
+  String get selectItemPrompt => 'आइटम चुनें...';
+
+  @override
+  String get exceedsAvailableStock => 'उपलब्ध स्टॉक से अधिक';
+
+  @override
+  String get totalUnitsCol => 'कुल इकाइयाँ';
+
+  @override
+  String get stockImpactNote =>
+      'डिस्पैच पर स्रोत गोदाम से स्टॉक घटाया जाएगा (इन-ट्रांजिट स्थिति) और डिलीवरी रसीद की पुष्टि पर गंतव्य गोदाम में जोड़ा जाएगा।';
+
+  @override
+  String get atLeastOneTransferLineMsg =>
+      'कम से कम एक स्थानांतरण पंक्ति आवश्यक है।';
+
+  @override
+  String get selectItemEachLineMsg =>
+      'कृपया प्रत्येक स्थानांतरण पंक्ति के लिए एक आइटम चुनें।';
+
+  @override
+  String get duplicateTransferItemMsg =>
+      'स्थानांतरण पंक्तियों में डुप्लिकेट आइटम पाए गए। कृपया मात्रा को एक ही पंक्ति में समेकित करें।';
+
+  @override
+  String get insufficientTransferStockMsg =>
+      'एक या अधिक आइटम स्रोत गोदाम में उपलब्ध मात्रा से अधिक हैं।';
+
+  @override
+  String get transferDraftSavedMsg =>
+      'ड्राफ्ट स्टॉक स्थानांतरण सफलतापूर्वक बनाया गया।';
+
+  @override
+  String get transferDispatchedMsg =>
+      'स्टॉक स्थानांतरण सफलतापूर्वक भेजा गया। स्टॉक इन-ट्रांजिट में चला गया।';
+
+  @override
+  String get expenseClaimsTitle => 'व्यय प्रतिपूर्ति दावे';
+
+  @override
+  String get expenseClaimsSubtitle =>
+      'कर्मचारी कॉर्पोरेट व्यय की समीक्षा, अनुमोदन और प्रतिपूर्ति करें';
+
+  @override
+  String get newExpenseClaimBtn => 'नया व्यय दावा';
+
+  @override
+  String get postedSpendLabel => 'पोस्ट किया गया व्यय';
+
+  @override
+  String get recognizedGlExpense => 'मान्यता प्राप्त GL व्यय';
+
+  @override
+  String get awaitingApprovalLabel => 'अनुमोदन की प्रतीक्षा';
+
+  @override
+  String get claimsPendingReviewSuffix => 'दावे समीक्षाधीन';
+
+  @override
+  String get owedToEmployeesLabel => 'कर्मचारियों को देय';
+
+  @override
+  String get approvedClaimsSuffix => 'स्वीकृत दावे';
+
+  @override
+  String get topExpenseCategoryLabel => 'शीर्ष व्यय श्रेणी';
+
+  @override
+  String get searchExpenseHint =>
+      'व्यय #, दावेदार, भुगतानकर्ता, विवरण खोजें...';
+
+  @override
+  String get allStatuses => 'सभी स्थितियां';
+
+  @override
+  String get claimantPayeeCol => 'दावेदार / भुगतानकर्ता';
+
+  @override
+  String get categoryDescriptionCol => 'श्रेणी / विवरण';
+
+  @override
+  String get netCol => 'शुद्ध';
+
+  @override
+  String get noExpensesFoundTitle => 'कोई व्यय नहीं मिला';
+
+  @override
+  String get noExpensesFoundDesc =>
+      'आपके चयनित टैब या फ़िल्टर मानदंडों से मेल खाने वाला कोई व्यय दावा नहीं है।';
+
+  @override
+  String get createNewClaimBtn => 'नया दावा बनाएं';
+
+  @override
+  String get rejectSelectedBtn => 'चयनित अस्वीकार करें';
+
+  @override
+  String get reimburseModalTitle =>
+      'स्वीकृत कर्मचारी दावों की प्रतिपूर्ति करें';
+
+  @override
+  String get paymentBankCashAccount => 'भुगतान बैंक / नकद खाता';
+
+  @override
+  String get confirmAndReimburse => 'पुष्टि करें और प्रतिपूर्ति करें';
+
+  @override
+  String get attachedReceiptsTitle => 'संलग्न रसीदें और चालान';
+
+  @override
+  String get approvalHistoryTitle => 'अनुमोदन इतिहास';
+
+  @override
+  String get rejectionReasonLabel => 'अस्वीकृति का कारण';
+
+  @override
+  String get backToExpenses => 'व्यय पर वापस जाएं';
+
+  @override
+  String get claimSubtitle =>
+      'कंपनी प्रतिपूर्ति के लिए व्यय जमा करें या प्रत्यक्ष कंपनी खर्च दर्ज करें';
+
+  @override
+  String get policyNoticeTitle => 'कॉर्पोरेट व्यय नीति सूचना';
+
+  @override
+  String get missingReceiptNotice => 'रसीद की आवश्यकता:';
+
+  @override
+  String get perClaimLimitNotice => 'प्रति-दावा सीमा पार:';
+
+  @override
+  String get policyAlertHint =>
+      'कृपया दाईं ओर रसीदें अपलोड करें या व्यय सीमा का पालन करने के लिए आइटम राशि समायोजित करें।';
+
+  @override
+  String get expensePaymentTypeLabel => 'व्यय भुगतान प्रकार:';
+
+  @override
+  String get employeeReimbursableTitle => 'कर्मचारी-प्रतिपूर्ति योग्य';
+
+  @override
+  String get employeeReimbursableDesc =>
+      'वापस भुगतान के लिए जेब से किए गए खर्च का दावा';
+
+  @override
+  String get companyPaidTitle => 'कंपनी-भुगतान';
+
+  @override
+  String get companyPaidDesc => 'सीधे कॉर्पोरेट बैंक, नकद या कार्ड से भुगतान';
+
+  @override
+  String get employeeClaimantLabel => 'कर्मचारी (दावेदार)';
+
+  @override
+  String get paidFromAccountLabel => 'भुगतान खाता (बैंक / नकद / कार्ड)';
+
+  @override
+  String get merchantPayeeLabel => 'व्यापारी / भुगतानकर्ता का नाम';
+
+  @override
+  String get merchantPlaceholder =>
+      'जैसे Emirates Airlines, ADNOC Fuel, Zoom...';
+
+  @override
+  String get expenseDateLabel => 'व्यय तिथि';
+
+  @override
+  String get expenseLineItemsTitle => 'व्यय पंक्ति आइटम';
+
+  @override
+  String get expenseLineItemsSubtitle =>
+      'श्रेणियां, विवरण, राशि और VAT कोड निर्दिष्ट करें';
+
+  @override
+  String get billableCustomerCol => 'बिल योग्य ग्राहक';
+
+  @override
+  String get vatCodeCol => 'VAT कोड';
+
+  @override
+  String get recoverableVatLabel => 'पुनर्प्राप्ति योग्य इनपुट VAT';
+
+  @override
+  String get receiptUploadTitle => 'रसीद अपलोड';
+
+  @override
+  String get receiptUploadSubtitle =>
+      'नीति सत्यापन के लिए रसीद फोटो या PDF चालान संलग्न करें';
+
+  @override
+  String get dragDropReceiptText => 'रसीद फ़ाइलें यहाँ खींचें और छोड़ें, या';
+
+  @override
+  String get browseFilesBtn => 'फ़ाइलें ब्राउज़ करें';
+
+  @override
+  String get approvalFlowTitle => 'अनुमोदन प्रवाह';
+
+  @override
+  String get approvalFlowSubtitle =>
+      'खर्च सीमा के आधार पर कॉन्फ़िगर किया गया अनुमोदन मार्ग';
+
+  @override
+  String get lineManagerApprovalTitle => 'लाइन मैनेजर अनुमोदन';
+
+  @override
+  String get lineManagerApprovalDesc => 'व्यय का विभागीय सत्यापन';
+
+  @override
+  String get financeReviewTitle => 'वित्त समीक्षा';
+
+  @override
+  String get financeRequiredDesc => 'आवश्यक (दावा > AED 2,000)';
+
+  @override
+  String get financeNotRequiredDesc => 'छोड़ा गया (दावा ≤ AED 2,000)';
+
+  @override
+  String get postingSettlementTitle => 'पोस्टिंग और निपटान';
+
+  @override
+  String get postDirectGlDesc => 'प्रत्यक्ष जनरल लेजर पोस्टिंग';
+
+  @override
+  String get batchReimbursementDesc => 'कर्मचारी प्रतिपूर्ति के लिए कतारबद्ध';
+
+  @override
+  String get simulatedGlSubtitle =>
+      'पोस्टिंग पर सिम्युलेटेड जनरल लेजर प्रविष्टियां';
+
+  @override
+  String get enterItemsToPreview =>
+      'जर्नल प्रविष्टियों का पूर्वावलोकन करने के लिए व्यय पंक्ति राशि दर्ज करें।';
+
+  @override
+  String get coaSubtitle =>
+      'मैन्युअल डबल-एंट्री जर्नल वाउचर बनाएं और समीक्षा करें';
+
+  @override
+  String get classificationCol => 'वर्गीकरण';
+
+  @override
+  String get headerGroupLabel => 'हेडर समूह';
+
+  @override
+  String get transactionalLabel => 'लेनदेन संबंधी';
+
+  @override
+  String get statusInactive => 'निष्क्रिय';
+
+  @override
+  String get importAccountsBtn => 'खाते आयात करें';
+
+  @override
+  String get journalsSubtitle =>
+      'मैन्युअल डबल-एंट्री जर्नल वाउचर बनाएं और समीक्षा करें';
+
+  @override
+  String get sourceLabel => 'स्रोत';
+
+  @override
+  String get voucherNumberCol => 'वाउचर #';
+
+  @override
+  String showingEntriesPage(int count, int total, int page, int totalPages) {
+    return '$total में से $count प्रविष्टियां दिखा रहा है (पृष्ठ $page / $totalPages)';
+  }
+
+  @override
+  String get previousLabel => 'पिछला';
+
+  @override
+  String get journalEntryTitle => 'जर्नल प्रविष्टि';
+
+  @override
+  String get rateLabel => 'दर';
+
+  @override
+  String get reversalOfLabel => 'रिवर्सल ऑफ';
+
+  @override
+  String entryNumberLabel(int id) {
+    return 'प्रविष्टि #$id';
+  }
+
+  @override
+  String get journalLinesTitle => 'जर्नल पंक्तियां';
+
+  @override
+  String get postThisEntryLabel => 'प्रविष्टि पोस्ट करें';
+
+  @override
+  String get reversalLabel => 'रिवर्सल';
+
+  @override
+  String get reverseJournalTitle => 'जर्नल रिवर्स करें';
+
+  @override
+  String get reversalWarningMsg =>
+      'यह क्रिया इस प्रविष्टि को VOID के रूप में चिह्नित करेगी और एक लिंक्ड रिवर्सिंग डबल-एंट्री लेनदेन बनाएगी।';
+
+  @override
+  String get reversalReasonLabel => 'रिवर्सल का कारण (वैकल्पिक):';
+
+  @override
+  String get reversalReasonPlaceholder => 'जैसे चालान त्रुटि, ग्राहक वापसी';
+
+  @override
+  String get confirmReversalBtn => 'रिवर्सल की पुष्टि करें';
+
+  @override
+  String confirmPostJournalMsg(String entryNo) {
+    return 'क्या आप वाकई जर्नल प्रविष्टि $entryNo को पोस्ट करना चाहते हैं?';
+  }
+
+  @override
+  String journalEntryPostedMsg(String entryNo) {
+    return 'जर्नल प्रविष्टि $entryNo सफलतापूर्वक पोस्ट की गई।';
+  }
+
+  @override
+  String journalEntryReversedMsg(String entryNo) {
+    return 'रिवर्सल प्रविष्टि $entryNo बनाई गई और मूल प्रविष्टि रद्द की गई।';
+  }
+
+  @override
+  String get viewLinesTooltip => 'पंक्तियां देखें';
+
+  @override
+  String get editDraftEntryTooltip => 'ड्राफ्ट प्रविष्टि संपादित करें';
+
+  @override
+  String get reverseBtn => 'रिवर्स';
+
+  @override
+  String get postBtn => 'पोस्ट';
+
+  @override
+  String get sourceTypeManual => 'मैन्युअल';
+
+  @override
+  String get sourceTypeInvoice => 'बिक्री चालान';
+
+  @override
+  String get sourceTypeBill => 'विक्रेता बिल';
+
+  @override
+  String get sourceTypeReceipt => 'ग्राहक रसीद';
+
+  @override
+  String get sourceTypePayment => 'विक्रेता भुगतान';
+
+  @override
+  String get sourceTypeCreditNote => 'क्रेडिट नोट';
+
+  @override
+  String get sourceTypeExpense => 'व्यय दावा';
+
+  @override
+  String get sourceTypeReimbursement => 'व्यय प्रतिपूर्ति';
+
+  @override
+  String get sourceTypeStockAdjustment => 'स्टॉक समायोजन';
+
+  @override
+  String get sourceTypeStockTransfer => 'स्टॉक स्थानांतरण';
+
+  @override
+  String get sourceTypeOpening => 'प्रारंभिक शेष';
+
+  @override
+  String get sourceTypeClosing => 'अवधि समापन';
+
+  @override
+  String get voucherHeaderTitle => 'वाउचर हेडर';
+
+  @override
+  String get referencePlaceholder => 'जैसे INV-902, Bank Adv';
+
+  @override
+  String get addEntryLineBtn => 'पंक्ति जोड़ें';
+
+  @override
+  String get selectGlAccountPlaceholder => '-- जीएल खाता चुनें --';
+
+  @override
+  String get allOptionPlaceholder => '-- सभी --';
+
+  @override
+  String balancedWithTotalMsg(String total) {
+    return 'संतुलित (कुल: $total)';
+  }
+
+  @override
+  String outOfBalanceByMsg(String diff) {
+    return '$diff से असंतुलित';
+  }
+
+  @override
+  String get enterDebitCreditMsg => 'डेबिट और क्रेडिट राशि दर्ज करें';
+
+  @override
+  String onlyDraftEditableMsg(String status) {
+    return 'केवल DRAFT जर्नल प्रविष्टियाँ ही संपादित की जा सकती हैं। वर्तमान स्थिति: $status';
+  }
+
+  @override
+  String journalEntrySavedMsg(String entryNo, String action) {
+    return 'जर्नल प्रविष्टि $entryNo सफलतापूर्वक $action।';
+  }
+
+  @override
+  String get actionPosted => 'पोस्ट की गई';
+
+  @override
+  String get actionUpdated => 'अपडेट की गई';
+
+  @override
+  String get actionSavedAsDraft => 'ड्राफ्ट के रूप में सहेजी गई';
+
+  @override
+  String get entryDateLabel => 'प्रविष्टि तिथि';
+
+  @override
+  String get ledgerEnquiryTitle => 'सामान्य खाता बही पूछताछ';
+
+  @override
+  String get ledgerEnquirySubtitle => 'चलते शेष के साथ विस्तृत लेनदेन खाता बही';
+
+  @override
+  String get generateReportBtn => 'रिपोर्ट जनरेट करें';
+
+  @override
+  String beforeDateLabel(String date) {
+    return '$date से पहले';
+  }
+
+  @override
+  String closingBalanceAsOfLabel(String date, String balance) {
+    return '$date तक ($balance)';
+  }
+
+  @override
+  String get sumOfDebitsLabel => 'डेबिट का योग';
+
+  @override
+  String get sumOfCreditsLabel => 'क्रेडिट का योग';
+
+  @override
+  String get voucherEntryNoCol => 'वाउचर / प्रविष्टि संख्या';
+
+  @override
+  String get calculatingLedgerMsg =>
+      'सामान्य खाता बही शेष की गणना हो रही है...';
+
+  @override
+  String get companyIdentityTitle => 'कंपनी पहचान और कानूनी सेटअप';
+
+  @override
+  String get companyIdentitySubtitle =>
+      'पंजीकृत इकाई विवरण, TRN और लेखा मुद्रा कॉन्फ़िगर करें';
+
+  @override
+  String get noLogoLabel => 'कोई लोगो नहीं';
+
+  @override
+  String get logoHintMsg => 'PNG या JPEG अपलोड करें (अधिकतम 2 MB)';
+
+  @override
+  String get uploadLogoBtn => 'लोगो अपलोड करें';
+
+  @override
+  String get changeLogoBtn => 'लोगो बदलें';
+
+  @override
+  String get removeLogoBtn => 'लोगो हटाएं';
+
+  @override
+  String get logoInvalidTypeMsg => 'केवल PNG और JPEG छवियों की अनुमति है।';
+
+  @override
+  String get logoTooLargeMsg =>
+      'लोगो फ़ाइल का आकार 2 MB से अधिक नहीं होना चाहिए।';
+
+  @override
+  String get trnVatLabel => 'TRN / VAT पंजीकरण संख्या';
+
+  @override
+  String get baseAccountingCurrencyLabel => 'आधार लेखा मुद्रा';
+
+  @override
+  String get corporateEmailLabel => 'कॉर्पोरेट ईमेल';
+
+  @override
+  String get registeredOfficeAddressLabel => 'पंजीकृत कार्यालय का पता';
+
+  @override
+  String get allowNegativeStockDesc =>
+      'आउटबाउंड मूवमेंट और चालान पर नकारात्मक स्टॉक शेष की अनुमति दें';
+
+  @override
+  String get saveCompanyProfileBtn => 'कंपनी प्रोफ़ाइल सहेजें';
+
+  @override
+  String get savingCompanyProfileBtn => 'सहेजा जा रहा है...';
+
+  @override
+  String get companyProfileSavedMsg =>
+      'कंपनी प्रोफ़ाइल और लोगो सफलतापूर्वक सहेजा गया';
+
+  @override
+  String get countryAE => 'संयुक्त अरब अमीरात (AE)';
+
+  @override
+  String get countrySA => 'सऊदी अरब (SA)';
+
+  @override
+  String get countryUS => 'संयुक्त राज्य अमेरिका (US)';
+
+  @override
+  String get countryGB => 'यूनाइटेड किंगडम (GB)';
+
+  @override
+  String get currencyAED => 'AED - यूएई दिरहम';
+
+  @override
+  String get currencySAR => 'SAR - सऊदी रियाल';
+
+  @override
+  String get currencyUSD => 'USD - अमेरिकी डॉलर';
+
+  @override
+  String get currencyEUR => 'EUR - यूरो';
+
+  @override
+  String get currencyGBP => 'GBP - ब्रिटिश पाउंड';
+
+  @override
+  String get month1 => 'जनवरी';
+
+  @override
+  String get month2 => 'फ़रवरी';
+
+  @override
+  String get month3 => 'मार्च';
+
+  @override
+  String get month4 => 'अप्रैल';
+
+  @override
+  String get month5 => 'मई';
+
+  @override
+  String get month6 => 'जून';
+
+  @override
+  String get month7 => 'जुलाई';
+
+  @override
+  String get month8 => 'अगस्त';
+
+  @override
+  String get month9 => 'सितंबर';
+
+  @override
+  String get month10 => 'अक्टूबर';
+
+  @override
+  String get month11 => 'नवंबर';
+
+  @override
+  String get month12 => 'दिसंबर';
+
+  @override
+  String get consolidatingMetricsMsg =>
+      'एंटरप्राइज़ मेट्रिक्स समेकित किए जा रहे हैं...';
+
+  @override
+  String get failedToLoadDashboardMsg => 'डैशबोर्ड डेटा लोड करने में विफल।';
+
+  @override
+  String get noMonthlyDataMsg => 'कोई मासिक वित्तीय डेटा उपलब्ध नहीं है।';
+
+  @override
+  String forThePeriodMsg(String from, String to) {
+    return 'अवधि $from से $to के लिए';
+  }
+
+  @override
+  String get generatingBtn => 'जनरेट हो रहा है...';
+
+  @override
+  String get exportFailedMsg => 'निर्यात विफल रहा';
+
+  @override
+  String reportExportedMsg(String format) {
+    return 'रिपोर्ट $format के रूप में सफलतापूर्वक निर्यात की गई';
+  }
+
+  @override
+  String get failedToLoadReportMsg => 'रिपोर्ट डेटा लोड करने में विफल।';
+
+  @override
+  String get noReportLinesMsg => 'इस अवधि में कोई लेनदेन नहीं।';
+
+  @override
+  String get vatBoxNoHeader => 'बॉक्स #';
+
+  @override
+  String vatTaxableAmountHeader(String currency) {
+    return 'कर योग्य राशि ($currency)';
+  }
+
+  @override
+  String vatTaxHeader(String currency) {
+    return 'कर ($currency)';
+  }
+
+  @override
+  String get vatOnSalesSection => 'बिक्री और अन्य सभी आउटपुट पर वैट';
+
+  @override
+  String get vatStandardRatedSupplies => 'मानक दर आपूर्ति (5%)';
+
+  @override
+  String get vatReverseChargeSupplies =>
+      'रिवर्स चार्ज प्रावधानों के अधीन आपूर्ति';
+
+  @override
+  String get vatZeroRatedSupplies => 'शून्य दर आपूर्ति (0%)';
+
+  @override
+  String get vatExemptSupplies => 'कर-मुक्त आपूर्ति';
+
+  @override
+  String get vatTotalOutputTaxDue => 'कुल देय आउटपुट कर';
+
+  @override
+  String get vatOnExpensesSection => 'व्यय और अन्य सभी इनपुट पर वैट';
+
+  @override
+  String get vatStandardRatedExpenses => 'मानक दर व्यय (5%)';
+
+  @override
+  String get vatTotalRecoverableInputTax =>
+      'कुल पुनर्प्राप्त करने योग्य इनपुट कर';
+
+  @override
+  String get vatBox13NetVat =>
+      'बॉक्स 13: शुद्ध वैट देय / (पुनर्प्राप्त करने योग्य)';
+
+  @override
+  String filterPeriodLabel(String from, String to) {
+    return 'फ़िल्टर अवधि: $from - $to';
+  }
+
+  @override
+  String get stockValuationTitle => 'इन्वेंटरी स्टॉक मूल्यांकन';
+
+  @override
+  String get skuCodeCol => 'SKU कोड';
+
+  @override
+  String get itemNameCol => 'आइटम का नाम';
+
+  @override
+  String get qtyOnHandCol => 'उपलब्ध मात्रा';
+
+  @override
+  String get avgCostCol => 'औसत लागत';
+
+  @override
+  String totalValuationCol(String currency) {
+    return 'कुल स्टॉक मूल्यांकन ($currency)';
+  }
+
+  @override
+  String grandTotalValuationLabel(int count) {
+    return 'कुल इन्वेंटरी मूल्यांकन ($count आइटम)';
+  }
+
+  @override
+  String warehouseAsOfSubtitle(String warehouse, String date) {
+    return 'गोदाम: $warehouse | दिनांक तक: $date';
+  }
+
+  @override
+  String get qtyShortLabel => 'मात्रा';
+
+  @override
+  String get loadingStockSummaryMsg =>
+      'इन्वेंटरी स्टॉक सारांश लोड हो रहा है...';
+
+  @override
+  String get failedToLoadStockMsg => 'स्टॉक सारांश लोड करने में विफल।';
+
+  @override
+  String get failedToLoadMovementsMsg => 'स्टॉक मूवमेंट लोड करने में विफल।';
+
+  @override
+  String get allTypes => 'सभी प्रकार';
+
+  @override
+  String get noAccountsFound => 'कोई खाता नहीं मिला।';
+
+  @override
+  String get rootLevelOption => '-- रूट स्तर (शीर्ष-स्तरीय समूह) --';
+
+  @override
+  String get savingAccount => 'सहेजा जा रहा है...';
+
+  @override
+  String get pickCsvFile => 'CSV फ़ाइल चुनें';
+
+  @override
+  String get importCoaHelpText =>
+      'Code, Name, AccountType, NormalBalance, SubType कॉलम वाली CSV अपलोड या पेस्ट करें। मान्य प्रकार: ASSET, LIABILITY, EQUITY, INCOME, EXPENSE।';
+
+  @override
+  String get validStatus => 'मान्य';
+
+  @override
+  String get invalidStatus => 'अमान्य';
+
+  @override
+  String get importedStatus => 'आयातित';
+
+  @override
+  String get failedStatus => 'विफल';
+
+  @override
+  String get readyForImport => 'आयात के लिए तैयार';
+
+  @override
+  String get accountTypeAsset => 'संपत्ति (Asset)';
+
+  @override
+  String get accountTypeLiability => 'देयता (Liability)';
+
+  @override
+  String get accountTypeEquity => 'इक्विटी (Equity)';
+
+  @override
+  String get accountTypeIncome => 'आय (Income)';
+
+  @override
+  String get accountTypeExpense => 'व्यय (Expense)';
 }

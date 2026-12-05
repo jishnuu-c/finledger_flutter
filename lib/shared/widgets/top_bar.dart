@@ -1,40 +1,322 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
-import '../../core/theme/app_colors.dart';
+import 'package:provider/provider.dart' as legacy_provider;
+import '../../core/localization/locale_provider.dart';
+import '../../core/services/global_search_service.dart';
 import '../../core/services/loading_service.dart';
 import '../../core/services/token_service.dart';
-import '../../core/localization/locale_provider.dart';
+import '../../core/theme/app_colors.dart';
+import '../../features/auth/presentation/widgets/change_password_modal.dart';
+import 'global_search_sheet.dart';
 import 'language_switcher.dart';
 
-class TopBar extends StatelessWidget implements PreferredSizeWidget {
+class TopBar extends ConsumerStatefulWidget implements PreferredSizeWidget {
   final VoidCallback? onMobileMenuToggle;
   final bool showMobileMenu;
+  final GlobalSearchService? searchServiceOverride;
 
   const TopBar({
     super.key,
     this.onMobileMenuToggle,
     this.showMobileMenu = false,
+    this.searchServiceOverride,
   });
 
   @override
   Size get preferredSize => const Size.fromHeight(56);
 
+  @override
+  ConsumerState<TopBar> createState() => _TopBarState();
+}
+
+class _TopBarState extends ConsumerState<TopBar> {
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+  final LayerLink _searchLayerLink = LayerLink();
+
+  Timer? _debounce;
+  OverlayEntry? _searchOverlay;
+  bool _searchLoading = false;
+  List<SearchGroup> _searchGroups = const [];
+  String _activeQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _searchFocusNode.addListener(_handleFocusChange);
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _removeSearchOverlay();
+    _searchFocusNode.removeListener(_handleFocusChange);
+    _searchFocusNode.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _handleFocusChange() {
+    if (!_searchFocusNode.hasFocus) {
+      // Short delay allows tapping a search item inside overlay before removal
+      Future.delayed(const Duration(milliseconds: 180), () {
+        if (mounted && !_searchFocusNode.hasFocus) {
+          _removeSearchOverlay();
+        }
+      });
+    } else if (_activeQuery.trim().length >= 2) {
+      _showOrUpdateOverlay();
+    }
+  }
+
+  void _onDesktopSearchChanged(String value) {
+    _debounce?.cancel();
+    setState(() => _activeQuery = value);
+
+    final trimmed = value.trim();
+    if (trimmed.length < 2) {
+      setState(() {
+        _searchLoading = false;
+        _searchGroups = const [];
+      });
+      _removeSearchOverlay();
+      return;
+    }
+
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      _executeDesktopSearch(trimmed);
+    });
+  }
+
+  Future<void> _executeDesktopSearch(String query) async {
+    final service = widget.searchServiceOverride ??
+        GlobalSearchPresentation.resolveSearchService(context, ref);
+    if (service == null) return;
+
+    setState(() => _searchLoading = true);
+    _showOrUpdateOverlay();
+
+    final l = context.l10n;
+    final results = await service.search(
+      query,
+      invoiceFallback: l.customerInvoice,
+      leadFallback: l.leadLabel,
+      skuPrefix: l.skuPrefix,
+      onHandLabel: l.onHandLabel,
+    );
+
+    if (!mounted || _searchController.text.trim() != query) return;
+    setState(() {
+      _searchGroups = results;
+      _searchLoading = false;
+    });
+    _showOrUpdateOverlay();
+  }
+
+  void _clearDesktopSearch() {
+    _debounce?.cancel();
+    _searchController.clear();
+    setState(() {
+      _activeQuery = '';
+      _searchGroups = const [];
+      _searchLoading = false;
+    });
+    _removeSearchOverlay();
+  }
+
+  void _removeSearchOverlay() {
+    _searchOverlay?.remove();
+    _searchOverlay = null;
+  }
+
+  void _showOrUpdateOverlay() {
+    if (!mounted) return;
+    if (_searchOverlay != null) {
+      _searchOverlay!.markNeedsBuild();
+      return;
+    }
+
+    final overlay = Overlay.maybeOf(context);
+    if (overlay == null) return;
+
+    _searchOverlay = OverlayEntry(
+      builder: (overlayCtx) {
+        final l = context.l10n;
+        final trimmed = _activeQuery.trim();
+        return Positioned(
+          width: 340,
+          child: CompositedTransformFollower(
+            link: _searchLayerLink,
+            showWhenUnlinked: false,
+            offset: const Offset(0, 40),
+            child: Material(
+              elevation: 8,
+              borderRadius: BorderRadius.circular(12),
+              color: Colors.white,
+              surfaceTintColor: Colors.transparent,
+              child: Container(
+                constraints: const BoxConstraints(maxHeight: 380),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: _searchLoading && _searchGroups.isEmpty
+                    ? const Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Center(
+                          child: SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                      )
+                    : _searchGroups.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Text(
+                              l.searchNoResultsFor(trimmed),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          )
+                        : ListView.builder(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            shrinkWrap: true,
+                            itemCount: _searchGroups.length,
+                            itemBuilder: (ctx, gi) {
+                              final group = _searchGroups[gi];
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsetsDirectional.fromSTEB(
+                                      12,
+                                      8,
+                                      12,
+                                      4,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          GlobalSearchPresentation.categoryIcon(
+                                            group.category,
+                                          ),
+                                          size: 14,
+                                          color: AppColors.primary,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          GlobalSearchPresentation.categoryLabel(
+                                            context,
+                                            group.category,
+                                          ),
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.textMuted,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  ...group.items.map(
+                                    (item) => ListTile(
+                                      dense: true,
+                                      onTap: () {
+                                        _removeSearchOverlay();
+                                        _searchFocusNode.unfocus();
+                                        context.go(item.route);
+                                      },
+                                      title: Text(
+                                        item.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                      subtitle: Text(
+                                        item.subtitle,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                      trailing: item.badge != null
+                                          ? Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                horizontal: 6,
+                                                vertical: 2,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: GlobalSearchPresentation
+                                                    .badgeBg(item.badgeStyle),
+                                                borderRadius:
+                                                    BorderRadius.circular(4),
+                                              ),
+                                              child: Text(
+                                                item.badge!,
+                                                style: TextStyle(
+                                                  fontSize: 10.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color:
+                                                      GlobalSearchPresentation
+                                                          .badgeFg(
+                                                            item.badgeStyle,
+                                                          ),
+                                                ),
+                                              ),
+                                            )
+                                          : null,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    overlay.insert(_searchOverlay!);
+  }
+
   String _getPageTitle(BuildContext context, String route) {
     final l = context.l10n;
     if (route.startsWith('/crm/leads')) return '${l.crm} / ${l.leads}';
     if (route.startsWith('/crm/quotations')) return '${l.crm} / ${l.quotations}';
-    if (route.startsWith('/crm/opportunities')) return '${l.crm} / ${l.opportunities}';
+    if (route.startsWith('/crm/opportunities')) {
+      return '${l.crm} / ${l.opportunities}';
+    }
     if (route.startsWith('/crm')) return l.crmPipeline;
     if (route.startsWith('/sales/customers')) return '${l.sales} / ${l.customers}';
-    if (route.startsWith('/sales/invoices/new')) return '${l.sales} / ${l.newInvoice}';
+    if (route.startsWith('/sales/invoices/new')) {
+      return '${l.sales} / ${l.newInvoice}';
+    }
     if (route.startsWith('/sales/invoices')) return l.invoices;
     if (route.startsWith('/sales/receipts')) return l.customerReceipts;
     if (route.startsWith('/sales')) return l.sales;
-    if (route.startsWith('/purchases/vendors')) return '${l.purchases} / ${l.vendors}';
+    if (route.startsWith('/purchases/vendors')) {
+      return '${l.purchases} / ${l.vendors}';
+    }
     if (route.startsWith('/purchases/bills')) return l.vendorBills;
-    if (route.startsWith('/purchases/payments')) return '${l.purchases} / ${l.payments}';
+    if (route.startsWith('/purchases/payments')) {
+      return '${l.purchases} / ${l.payments}';
+    }
     if (route.startsWith('/purchases')) return l.purchases;
     if (route.startsWith('/inventory/items')) return l.itemsAndStock;
     if (route.startsWith('/inventory/adjustments')) return l.adjustments;
@@ -44,7 +326,9 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
     if (route.startsWith('/expenses/new')) return l.newExpenseClaim;
     if (route.startsWith('/expenses')) return l.expenses;
     if (route.startsWith('/accounting/accounts')) return l.chartOfAccounts;
-    if (route.startsWith('/accounting/journals/new')) return '${l.journalEntries} / ${l.create}';
+    if (route.startsWith('/accounting/journals/new')) {
+      return '${l.journalEntries} / ${l.create}';
+    }
     if (route.startsWith('/accounting/journals')) return l.journalEntries;
     if (route.startsWith('/accounting')) return l.accounting;
     if (route.startsWith('/banking/reconciliation')) return l.bankReconciliation;
@@ -54,14 +338,31 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
     return l.dashboard;
   }
 
+  String _computeUserInitials(String? fullName) {
+    final name = (fullName ?? '').trim();
+    if (name.isEmpty) return 'U';
+    final parts = name.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return 'U';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return '${parts.first[0]}${parts[1][0]}'.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final tokenService = context.watch<TokenService>();
-    final loadingService = context.watch<LoadingService>();
-    final user = tokenService.currentUser;
+    TokenService? tokenService;
+    LoadingService? loadingService;
+    try {
+      tokenService = legacy_provider.Provider.of<TokenService>(context);
+    } catch (_) {}
+    try {
+      loadingService = legacy_provider.Provider.of<LoadingService>(context);
+    } catch (_) {}
+
+    final user = tokenService?.currentUser;
     final company = user?.company;
     final currentRoute = GoRouterState.of(context).matchedLocation;
     final pageTitle = _getPageTitle(context, currentRoute);
+    final initials = _computeUserInitials(user?.fullName);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -77,7 +378,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
           right: false,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final isNarrow = constraints.maxWidth < 680;
+              final isNarrow = constraints.maxWidth < 768;
               final isMobile = constraints.maxWidth < 768;
               final isVeryNarrow = constraints.maxWidth < 380;
 
@@ -93,14 +394,13 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                   children: [
                     Padding(
                       padding: EdgeInsetsDirectional.symmetric(
-                        horizontal: isMobile ? 8 : 16,
+                        horizontal: isVeryNarrow ? 6 : (isMobile ? 8 : 16),
                       ),
                       child: Row(
                         children: [
-                          // Mobile hamburger if on narrow screen
-                          if (showMobileMenu) ...[
+                          if (widget.showMobileMenu) ...[
                             IconButton(
-                              onPressed: onMobileMenuToggle,
+                              onPressed: widget.onMobileMenuToggle,
                               icon: const Icon(
                                 Icons.menu_rounded,
                                 color: Color(0xFF334155),
@@ -109,7 +409,10 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                               tooltip: context.l10n.menuTooltip,
                               visualDensity: VisualDensity.compact,
                               padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                              constraints: const BoxConstraints(
+                                minWidth: 30,
+                                minHeight: 30,
+                              ),
                             ),
                             const SizedBox(width: 4),
                           ],
@@ -165,54 +468,111 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
 
                           const SizedBox(width: 4),
 
-                          // Search box: Adaptive on wider screens
-                          if (!isNarrow) ...[
-                            ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth: constraints.maxWidth >= 900
-                                    ? 220
-                                    : 140,
-                                maxHeight: 34,
+                          // Global Search: Interactive AppBar button on mobile, inline box on tablet/desktop
+                          if (isNarrow) ...[
+                            IconButton(
+                              key: const ValueKey('mobile_global_search_btn'),
+                              onPressed: () => GlobalSearchSheet.show(
+                                context,
+                                searchServiceOverride:
+                                    widget.searchServiceOverride,
                               ),
-                              child: TextField(
-                                style: const TextStyle(fontSize: 12.5),
-                                decoration: InputDecoration(
-                                  prefixIcon: const Icon(
-                                    Icons.search_rounded,
-                                    size: 16,
-                                    color: AppColors.textMuted,
-                                  ),
-                                  prefixIconConstraints: const BoxConstraints(
-                                    minWidth: 30,
-                                    minHeight: 30,
-                                  ),
-                                  hintText: context.l10n.searchPlaceholder,
-                                  hintStyle: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textMuted,
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 0,
-                                  ),
-                                  fillColor: const Color(0xFFF8FAFC),
-                                  filled: true,
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                    borderSide: const BorderSide(
-                                      color: AppColors.border,
+                              icon: const Icon(
+                                Icons.search_rounded,
+                                size: 20,
+                                color: Color(0xFF334155),
+                              ),
+                              tooltip: context.l10n.globalSearchTitle,
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 30,
+                                minHeight: 30,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                          ] else ...[
+                            CompositedTransformTarget(
+                              link: _searchLayerLink,
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: constraints.maxWidth >= 960
+                                      ? 250
+                                      : 180,
+                                  maxHeight: 34,
+                                ),
+                                child: TextField(
+                                  controller: _searchController,
+                                  focusNode: _searchFocusNode,
+                                  onChanged: _onDesktopSearchChanged,
+                                  style: const TextStyle(fontSize: 12.5),
+                                  decoration: InputDecoration(
+                                    prefixIcon: const Icon(
+                                      Icons.search_rounded,
+                                      size: 16,
+                                      color: AppColors.textMuted,
                                     ),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                    borderSide: const BorderSide(
-                                      color: AppColors.border,
+                                    prefixIconConstraints: const BoxConstraints(
+                                      minWidth: 30,
+                                      minHeight: 30,
                                     ),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                    borderSide: const BorderSide(
-                                      color: AppColors.primaryLight,
+                                    suffixIcon: _searchLoading
+                                        ? const Padding(
+                                            padding: EdgeInsets.all(9),
+                                            child: SizedBox(
+                                              width: 14,
+                                              height: 14,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            ),
+                                          )
+                                        : (_activeQuery.isNotEmpty
+                                            ? IconButton(
+                                                onPressed: _clearDesktopSearch,
+                                                tooltip: context
+                                                    .l10n.clearSearchTooltip,
+                                                padding: EdgeInsets.zero,
+                                                constraints:
+                                                    const BoxConstraints(
+                                                  minWidth: 26,
+                                                  minHeight: 26,
+                                                ),
+                                                icon: const Icon(
+                                                  Icons.close_rounded,
+                                                  size: 14,
+                                                  color: AppColors.textMuted,
+                                                ),
+                                              )
+                                            : null),
+                                    hintText: context.l10n.globalSearchPlaceholder,
+                                    hintStyle: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.textMuted,
+                                    ),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 0,
+                                    ),
+                                    fillColor: const Color(0xFFF8FAFC),
+                                    filled: true,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(6),
+                                      borderSide: const BorderSide(
+                                        color: AppColors.border,
+                                      ),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(6),
+                                      borderSide: const BorderSide(
+                                        color: AppColors.border,
+                                      ),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(6),
+                                      borderSide: const BorderSide(
+                                        color: AppColors.primaryLight,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -221,40 +581,32 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                             const SizedBox(width: 8),
                           ],
 
-                          // Company Switcher
+                          // Company Info / Entity Menu
                           PopupMenuButton<String>(
                             tooltip: context.l10n.switchCompany,
                             offset: const Offset(0, 40),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              side: const BorderSide(color: AppColors.border),
-                            ),
                             itemBuilder: (context) => [
-                              const PopupMenuItem<String>(
-                                value: 'BSB Trading LLC',
+                              PopupMenuItem<String>(
+                                value: company?.name ?? 'BSB Trading LLC',
                                 child: Row(
                                   children: [
-                                    Text(
-                                      'BSB Trading LLC',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 13,
+                                    Flexible(
+                                      child: Text(
+                                        company?.name ?? 'BSB Trading LLC',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13,
+                                        ),
                                       ),
                                     ),
-                                    Spacer(),
-                                    Icon(
+                                    const SizedBox(width: 8),
+                                    const Icon(
                                       Icons.check,
                                       size: 16,
                                       color: Color(0xFF2563EB),
                                     ),
                                   ],
-                                ),
-                              ),
-                              const PopupMenuItem<String>(
-                                value: 'BSB Gulf Logistics FZE',
-                                child: Text(
-                                  'BSB Gulf Logistics FZE',
-                                  style: TextStyle(fontSize: 13),
                                 ),
                               ),
                             ],
@@ -266,26 +618,28 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                                   ConstrainedBox(
                                     constraints: BoxConstraints(
                                       maxWidth: isVeryNarrow
-                                          ? 60
+                                          ? 44
                                           : (isMobile
-                                              ? 80
-                                              : (constraints.maxWidth >= 900 ? 150 : 105)),
+                                              ? 72
+                                              : (constraints.maxWidth >= 900
+                                                  ? 150
+                                                  : 105)),
                                     ),
                                     child: Text(
                                       company?.name ?? 'BSB Trading LLC',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: isMobile ? 12 : 13,
+                                        fontSize: isMobile ? 11.5 : 13,
                                         fontWeight: FontWeight.w500,
                                         color: const Color(0xFF334155),
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: 2),
+                                  const SizedBox(width: 1),
                                   const Icon(
                                     Icons.keyboard_arrow_down_rounded,
-                                    size: 15,
+                                    size: 14,
                                     color: Color(0xFF64748B),
                                   ),
                                 ],
@@ -293,22 +647,20 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                             ),
                           ),
 
-                          SizedBox(width: isMobile ? 4 : 8),
+                          SizedBox(width: isVeryNarrow ? 3 : (isMobile ? 4 : 8)),
 
-                          // Global Language Switcher: Visible on TopBar
+                          // Language Switcher
                           const LanguageSwitcher(),
 
-                          SizedBox(width: isMobile ? 4 : 8),
+                          SizedBox(width: isVeryNarrow ? 3 : (isMobile ? 4 : 8)),
 
-                          // User Avatar: Blue circular avatar with 'R'
+                          // User Avatar with real initials
                           PopupMenuButton<String>(
                             offset: const Offset(0, 42),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              side: const BorderSide(color: AppColors.border),
-                            ),
                             onSelected: (val) async {
-                              if (val == 'logout') {
+                              if (val == 'change_password') {
+                                ChangePasswordModal.show(context);
+                              } else if (val == 'logout' && tokenService != null) {
                                 await tokenService.clearTokens();
                                 if (context.mounted) {
                                   context.go('/login');
@@ -322,7 +674,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      user?.fullName ?? 'Ahmed Al Hamri',
+                                      user?.fullName ?? 'FinLedger User',
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 13,
@@ -331,13 +683,16 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                                     ),
                                     const SizedBox(height: 2),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: AppColors.primarySurface,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
-                                        user?.role ?? 'Financial Controller',
+                                        user?.role ?? 'User',
                                         style: const TextStyle(
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w600,
@@ -349,6 +704,27 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                                 ),
                               ),
                               const PopupMenuDivider(),
+                              PopupMenuItem<String>(
+                                value: 'change_password',
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.key_rounded,
+                                      size: 16,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      context.l10n.changePassword,
+                                      style: const TextStyle(
+                                        color: AppColors.textPrimary,
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                               PopupMenuItem<String>(
                                 value: 'logout',
                                 child: Row(
@@ -379,7 +755,8 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFF2563EB).withValues(alpha: 0.25),
+                                    color: const Color(0xFF2563EB)
+                                        .withValues(alpha: 0.25),
                                     blurRadius: 4,
                                     offset: const Offset(0, 1),
                                   ),
@@ -387,11 +764,11 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                               ),
                               child: Center(
                                 child: Text(
-                                  'R',
+                                  initials,
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w600,
-                                    fontSize: isMobile ? 12.5 : 14,
+                                    fontSize: isMobile ? 11.5 : 13,
                                   ),
                                 ),
                               ),
@@ -401,8 +778,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
 
-                    // Loading progress indicator on bottom border
-                    if (loadingService.isLoading)
+                    if (loadingService?.isLoading ?? false)
                       const Positioned(
                         left: 0,
                         right: 0,

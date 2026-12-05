@@ -1,53 +1,82 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
-import '../../../../core/api/dio_client.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/localization/locale_provider.dart';
+import '../../../core/localization/locale_provider.dart';
+import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/has_permission.dart';
 import '../data/models/sales_models.dart';
+import '../data/services/sales_api_error.dart';
 import '../data/services/sales_service.dart';
 import 'widgets/invoice_pdf_preview_dialog.dart';
-import 'widgets/invoice_status_chip.dart';
+import 'widgets/sales_service_resolver.dart';
 
-class SalesInvoicesListScreen extends StatefulWidget {
+class SalesInvoicesListScreen extends ConsumerStatefulWidget {
+  final bool embedded;
   final SalesService? salesService;
+  final Set<String>? grantedPermissionsOverride;
 
   const SalesInvoicesListScreen({
     super.key,
+    this.embedded = false,
     this.salesService,
+    this.grantedPermissionsOverride,
   });
 
   @override
-  State<SalesInvoicesListScreen> createState() => _SalesInvoicesListScreenState();
+  ConsumerState<SalesInvoicesListScreen> createState() =>
+      _SalesInvoicesListScreenState();
 }
 
-class _SalesInvoicesListScreenState extends State<SalesInvoicesListScreen> {
-  late final SalesService _salesService;
+class _SalesInvoicesListScreenState
+    extends ConsumerState<SalesInvoicesListScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final NumberFormat _amtFmt = NumberFormat('#,##0.00', 'en_US');
 
-  String _selectedStatus = 'All Status';
-  String _dateRangeText = '01-Oct-2026 → 31-Oct-2026';
-  List<Invoice> _invoices = [];
-  InvoiceKpis? _kpis;
+  late final SalesService _salesService;
+  bool _serviceInitialized = false;
+
+  SalesPage<Invoice> _pageData = const SalesPage(
+    content: [],
+    page: 0,
+    size: 15,
+    totalElements: 0,
+    totalPages: 0,
+  );
+  InvoiceKpis _kpis = const InvoiceKpis();
   bool _isLoading = true;
-  int _currentPage = 1;
-  final int _totalPages = 6;
-  final int _totalItems = 42;
+  String? _errorMessage;
+  int? _sendingId;
+
+  String _selectedStatus = '';
+  String _fromDate = '';
+  String _toDate = '';
+  int _currentPage = 0;
+  static const int _pageSize = 15;
+
+  static const List<String> _statuses = [
+    '',
+    'DRAFT',
+    'SENT',
+    'PARTIAL',
+    'PAID',
+    'OVERDUE',
+    'VOID',
+  ];
 
   @override
-  void initState() {
-    super.initState();
-    if (widget.salesService != null) {
-      _salesService = widget.salesService!;
-    } else {
-      DioClient? dio;
-      try {
-        dio = context.read<DioClient>();
-      } catch (_) {}
-      _salesService = SalesService(dioClient: dio);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_serviceInitialized) {
+      _serviceInitialized = true;
+      _salesService = resolveSalesService(
+        context,
+        ref,
+        override: widget.salesService,
+      );
+      _loadInvoices();
     }
-    _loadData();
   }
 
   @override
@@ -56,640 +85,1807 @@ class _SalesInvoicesListScreenState extends State<SalesInvoicesListScreen> {
     super.dispose();
   }
 
-  Future<void> _loadData() async {
-    setState(() => _isLoading = true);
-    final kpis = await _salesService.getInvoiceKpis();
-    final list = await _salesService.getInvoices(
-      status: _selectedStatus,
-      search: _searchController.text,
-    );
+  Future<void> _loadInvoices() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
 
-    if (mounted) {
+    try {
+      final res = await _salesService.getInvoicesPage(
+        page: _currentPage,
+        size: _pageSize,
+        from: _fromDate.isEmpty ? null : _fromDate,
+        to: _toDate.isEmpty ? null : _toDate,
+        status: _selectedStatus.isEmpty ? null : _selectedStatus,
+        q: _searchController.text.trim(),
+      );
+      if (!mounted) return;
       setState(() {
-        _kpis = kpis;
-        _invoices = list;
+        _pageData = res;
+        _kpis = InvoiceKpis.fromInvoices(res.content);
         _isLoading = false;
       });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = extractSalesApiError(e);
+      });
+    }
+  }
+
+  Future<void> _pickDate({required bool isFrom}) async {
+    final currentText = isFrom ? _fromDate : _toDate;
+    final initial = DateTime.tryParse(currentText) ?? DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !mounted) return;
+    final iso = picked.toIso8601String().substring(0, 10);
+    setState(() {
+      if (isFrom) {
+        _fromDate = iso;
+      } else {
+        _toDate = iso;
+      }
+    });
+  }
+
+  void _resetFilters() {
+    _searchController.clear();
+    setState(() {
+      _selectedStatus = '';
+      _fromDate = '';
+      _toDate = '';
+      _currentPage = 0;
+    });
+    _loadInvoices();
+  }
+
+  Future<void> _sendInvoice(Invoice invoice) async {
+    final l = context.l10n;
+    setState(() => _sendingId = invoice.id);
+    try {
+      await _salesService.sendInvoice(invoice.id);
+      if (!mounted) return;
+      setState(() => _sendingId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l.invoiceSentMsg),
+          backgroundColor: AppColors.paid,
+        ),
+      );
+      await _loadInvoices();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _sendingId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(extractSalesApiError(e)),
+          backgroundColor: AppColors.overdue,
+        ),
+      );
+    }
+  }
+
+  Future<void> _openVoidDialog(Invoice invoice) async {
+    final l = context.l10n;
+    final reasonCtrl = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        backgroundColor: Colors.white,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${l.voidInvoiceLabel} ${invoice.invoiceNo}',
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(ctx).pop(false),
+                      icon: const Icon(Icons.close, size: 20),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l.voidWarningText,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        color: Color(0xFFDC2626),
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      l.reasonForVoidingLabel,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF475569),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: reasonCtrl,
+                      maxLines: 3,
+                      decoration: InputDecoration(
+                        hintText: l.voidReasonHint,
+                        hintStyle: const TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF94A3B8),
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(6),
+                          borderSide:
+                              const BorderSide(color: Color(0xFFCBD5E1)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF8FAFC),
+                  border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(8),
+                    bottomRight: Radius.circular(8),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    OutlinedButton(
+                      onPressed: () => Navigator.of(ctx).pop(false),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF334155),
+                        side: const BorderSide(color: Color(0xFFCBD5E1)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      ),
+                      child: Text(l.cancel),
+                    ),
+                    const SizedBox(width: 10),
+                    FilledButton(
+                      onPressed: () => Navigator.of(ctx).pop(true),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFFDC2626),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      ),
+                      child: Text(l.confirmVoidBtn),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final reason = reasonCtrl.text.trim();
+    reasonCtrl.dispose();
+
+    if (confirmed != true || !mounted) return;
+    try {
+      await _salesService.voidInvoice(
+        invoice.id,
+        reason: reason.isEmpty ? null : reason,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l.invoiceVoidedMsg),
+          backgroundColor: AppColors.paid,
+        ),
+      );
+      await _loadInvoices();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(extractSalesApiError(e)),
+          backgroundColor: AppColors.overdue,
+        ),
+      );
     }
   }
 
   void _showPdfPreview(Invoice invoice) {
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (ctx) => InvoicePdfPreviewDialog(invoice: invoice),
+      builder: (_) => InvoicePdfPreviewDialog(invoice: invoice),
     );
   }
 
-  Future<void> _pickDateRange() async {
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2025),
-      lastDate: DateTime(2028),
-      initialDateRange: DateTimeRange(
-        start: DateTime(2026, 10, 1),
-        end: DateTime(2026, 10, 31),
-      ),
+  void _openDetailSheet(Invoice invoice) {
+    final isMobile = MediaQuery.of(context).size.width < 768;
+    final sheet = _InvoiceDetailSheet(
+      invoice: invoice,
+      amtFmt: _amtFmt,
+      grantedPermissionsOverride: widget.grantedPermissionsOverride,
+      onPreviewPdf: () {
+        Navigator.of(context).pop();
+        _showPdfPreview(invoice);
+      },
+      onSend: () {
+        Navigator.of(context).pop();
+        _sendInvoice(invoice);
+      },
+      onVoid: () {
+        Navigator.of(context).pop();
+        _openVoidDialog(invoice);
+      },
     );
 
-    if (picked != null) {
-      final formatter = DateFormat('dd-MMM-yyyy');
-      setState(() {
-        _dateRangeText = '${formatter.format(picked.start)} → ${formatter.format(picked.end)}';
-      });
-      _loadData();
+    if (isMobile) {
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: AppColors.cardBackground,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        builder: (_) => FractionallySizedBox(heightFactor: 0.78, child: sheet),
+      );
+    } else {
+      showDialog<void>(
+        context: context,
+        builder: (_) => Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620, maxHeight: 720),
+            child: sheet,
+          ),
+        ),
+      );
     }
   }
 
-  void _exportInvoices() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Exporting 42 invoices to CSV... Download started.'),
-        backgroundColor: AppColors.success,
+  String _statusLabel(BuildContext context, String status) {
+    final l = context.l10n;
+    switch (status) {
+      case '':
+        return l.allStatus;
+      case 'DRAFT':
+        return l.statusDraft;
+      case 'SENT':
+        return l.statusSent;
+      case 'PARTIAL':
+        return l.statusPartial;
+      case 'PAID':
+        return l.statusPaid;
+      case 'OVERDUE':
+        return l.statusOverdue;
+      case 'VOID':
+        return l.statusVoid;
+      default:
+        return status;
+    }
+  }
+
+  String _formatDdMmmYyyy(String raw) {
+    if (raw.trim().isEmpty) return '—';
+    final parsed = DateTime.tryParse(raw.trim());
+    if (parsed == null) return raw;
+    return DateFormat('dd-MMM-yyyy', 'en_US').format(parsed);
+  }
+
+  String _formatDdMmYyyy(String raw) {
+    if (raw.trim().isEmpty) return 'dd-mm-yyyy';
+    final parsed = DateTime.tryParse(raw.trim());
+    if (parsed == null) return raw;
+    return DateFormat('dd-MM-yyyy', 'en_US').format(parsed);
+  }
+
+  Widget _statusChip(BuildContext context, String status) {
+    final upper = status.toUpperCase();
+    Color bg;
+    Color fg;
+    Color? border;
+    switch (upper) {
+      case 'SENT':
+        bg = const Color(0xFFEFF6FF);
+        fg = const Color(0xFF2563EB);
+        border = const Color(0xFFDBEAFE);
+        break;
+      case 'PARTIAL':
+        bg = const Color(0xFFFEF3C7);
+        fg = const Color(0xFFD97706);
+        border = const Color(0xFFFDE68A);
+        break;
+      case 'PAID':
+        bg = const Color(0xFFECFDF5);
+        fg = const Color(0xFF059669);
+        border = const Color(0xFFA7F3D0);
+        break;
+      case 'OVERDUE':
+        bg = const Color(0xFFFEF2F2);
+        fg = const Color(0xFFDC2626);
+        border = const Color(0xFFFECACA);
+        break;
+      case 'VOID':
+        bg = const Color(0xFF334155);
+        fg = const Color(0xFFF8FAFC);
+        border = null;
+        break;
+      default:
+        bg = const Color(0xFFF1F5F9);
+        fg = const Color(0xFF475569);
+        border = const Color(0xFFE2E8F0);
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+        border: border != null ? Border.all(color: border) : null,
+      ),
+      child: Text(
+        _statusLabel(context, upper).toUpperCase(),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: fg,
+          letterSpacing: 0.3,
+        ),
       ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-
-    return Scaffold(
-      backgroundColor: AppColors.contentBackground,
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(
-          horizontal: isMobile ? 16 : 28,
-          vertical: isMobile ? 16 : 24,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Breadcrumbs & Title
-            _buildBreadcrumbsAndTitle(),
-            const SizedBox(height: 18),
-
-            // 4 KPI Summary Cards (Figure 6)
-            _buildKpiCards(),
-            const SizedBox(height: 20),
-
-            // Filter Toolbar (Figure 6)
-            _buildFilterToolbar(),
-            const SizedBox(height: 16),
-
-            // Invoices Table & Pagination (Figure 6)
-            _buildInvoicesTable(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBreadcrumbsAndTitle() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            InkWell(
-              onTap: () => context.go('/dashboard'),
-              child: Text(context.l10n.home, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
-            ),
-            const Text('  /  ', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-            InkWell(
-              onTap: () => context.go('/sales/invoices'),
-              child: Text(context.l10n.sales, style: const TextStyle(fontSize: 12, color: AppColors.textMuted, fontWeight: FontWeight.w500)),
-            ),
-            const Text('  /  ', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-            Text(context.l10n.invoices, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Text(
-          context.l10n.salesInvoicesTitle,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
-            letterSpacing: -0.5,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildKpiCards() {
-    final currencyFormatter = NumberFormat('#,##0', 'en_US');
-    final kpis = _kpis;
-
+  Widget _buildHeader(BuildContext context, bool isMobile) {
+    final l = context.l10n;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isDesktop = constraints.maxWidth >= 950;
-        final isTablet = constraints.maxWidth >= 550;
-        final cardWidth = isDesktop
-            ? (constraints.maxWidth - 36) / 4
-            : (isTablet ? (constraints.maxWidth - 12) / 2 : constraints.maxWidth);
+        final isWide = constraints.maxWidth >= 680;
+        final titleBlock = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l.salesInvoicesTitle,
+              style: TextStyle(
+                fontSize: isMobile ? 22 : 26,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF0F172A),
+                height: 1.2,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l.salesInvoicesSubtitle,
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: Color(0xFF64748B),
+              ),
+            ),
+          ],
+        );
 
-        final cards = [
-          _buildSummaryCard(
-            title: context.l10n.statusDraft,
-            value: '${kpis?.draftCount ?? 6}',
-            valueColor: AppColors.textPrimary,
-            icon: Icons.edit_note_rounded,
-            width: cardWidth,
+        final actionBtn = HasPermission(
+          permission: 'INVOICE_CREATE',
+          grantedPermissionsOverride: widget.grantedPermissionsOverride,
+          child: FilledButton.icon(
+            onPressed: () => context.go(AppRoutes.salesInvoicesNew),
+            icon: const Icon(Icons.add, size: 17),
+            label: Text(l.createTaxInvoice),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF2563EB),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(6),
+              ),
+            ),
           ),
-          _buildSummaryCard(
-            title: context.l10n.statusUnpaid,
-            value: 'AED ${currencyFormatter.format(kpis?.unpaidAmount ?? 271320)}',
-            valueColor: AppColors.textPrimary,
-            icon: Icons.schedule_rounded,
-            width: cardWidth,
-          ),
-          _buildSummaryCard(
-            title: context.l10n.statusOverdue,
-            value: 'AED ${currencyFormatter.format(kpis?.overdueAmount ?? 113600)}',
-            valueColor: const Color(0xFFDC2626), // Red from Figure 6
-            icon: Icons.warning_amber_rounded,
-            width: cardWidth,
-          ),
-          _buildSummaryCard(
-            title: context.l10n.paidThisMonth,
-            value: 'AED ${currencyFormatter.format(kpis?.paidThisMonthAmount ?? 196450)}',
-            valueColor: const Color(0xFF16A34A), // Green from Figure 6
-            icon: Icons.check_circle_outline_rounded,
-            width: cardWidth,
-          ),
-        ];
+        );
 
-        return Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: cards,
+        if (isWide) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(child: titleBlock),
+              const SizedBox(width: 16),
+              actionBtn,
+            ],
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            titleBlock,
+            const SizedBox(height: 12),
+            actionBtn,
+          ],
         );
       },
     );
   }
 
-  Widget _buildSummaryCard({
-    required String title,
-    required String value,
-    required Color valueColor,
-    required IconData icon,
-    required double width,
-  }) {
+  Widget _buildKpiStrip(BuildContext context) {
+    final l = context.l10n;
+    final cards = [
+      _AngularSummaryCard(
+        icon: Icons.edit_note_rounded,
+        iconBg: const Color(0xFFF1F5F9),
+        iconColor: const Color(0xFF475569),
+        label: l.draftInvoices,
+        value: '${_kpis.draftCount}',
+        valueColor: const Color(0xFF0F172A),
+        subtext: l.pendingDispatchPostingHint,
+      ),
+      _AngularSummaryCard(
+        icon: Icons.hourglass_bottom_rounded,
+        iconBg: const Color(0xFFEFF6FF),
+        iconColor: const Color(0xFF0284C7),
+        label: l.unpaidReceivables,
+        value: '${_amtFmt.format(_kpis.unpaidAmount)} AED',
+        valueColor: const Color(0xFF2563EB),
+        subtext: l.openCustomerBalancesHint,
+      ),
+      _AngularSummaryCard(
+        icon: Icons.warning_amber_rounded,
+        iconBg: const Color(0xFFFEF2F2),
+        iconColor: const Color(0xFFD97706),
+        label: l.overdueBalanceTitle,
+        value: '${_amtFmt.format(_kpis.overdueAmount)} AED',
+        valueColor: const Color(0xFFDC2626),
+        subtext: l.pastDuePaymentTermsHint,
+      ),
+      _AngularSummaryCard(
+        icon: Icons.monetization_on_rounded,
+        iconBg: const Color(0xFFECFDF5),
+        iconColor: const Color(0xFFD97706),
+        label: l.paidThisMonthTitle,
+        value: '${_amtFmt.format(_kpis.paidThisMonthAmount)} AED',
+        valueColor: const Color(0xFF059669),
+        subtext: l.currentMonthCollectionsHint,
+      ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth;
+        final cols = w >= 960
+            ? 4
+            : w >= 540
+                ? 2
+                : 1;
+        const spacing = 14.0;
+        final tileWidth = (w - spacing * (cols - 1)) / cols;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: cards
+              .map((c) => SizedBox(width: tileWidth, child: c))
+              .toList(),
+        );
+      },
+    );
+  }
+
+  Widget _buildFilterCard(BuildContext context) {
+    final l = context.l10n;
+    const labelStyle = TextStyle(
+      fontSize: 11.5,
+      fontWeight: FontWeight.w600,
+      color: Color(0xFF64748B),
+      letterSpacing: 0.4,
+    );
+
+    InputDecoration dec({Widget? suffixIcon, String? hintText}) {
+      return InputDecoration(
+        hintText: hintText,
+        hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8)),
+        suffixIcon: suffixIcon,
+        isDense: true,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(6),
+          borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(6),
+          borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+        ),
+      );
+    }
+
     return Container(
-      width: width,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.borderSubtle),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 3,
+            offset: const Offset(0, 1),
+          ),
+        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= 820;
+
+          final searchBox = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textMuted),
-                ),
+              Text(l.search.toUpperCase(), style: labelStyle),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _searchController,
+                onSubmitted: (_) {
+                  setState(() => _currentPage = 0);
+                  _loadInvoices();
+                },
+                decoration: dec(hintText: l.search),
               ),
-              Container(
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  color: valueColor == const Color(0xFFDC2626)
-                      ? AppColors.overdueBg
-                      : (valueColor == const Color(0xFF16A34A) ? AppColors.paidBg : AppColors.primarySurface),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  icon,
-                  size: 15,
-                  color: valueColor == const Color(0xFFDC2626)
-                      ? const Color(0xFFDC2626)
-                      : (valueColor == const Color(0xFF16A34A) ? const Color(0xFF16A34A) : AppColors.primary),
+            ],
+          );
+
+          final statusBox = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.status.toUpperCase(), style: labelStyle),
+              const SizedBox(height: 6),
+              DropdownButtonFormField<String>(
+                initialValue: _selectedStatus,
+                isDense: true,
+                isExpanded: true,
+                decoration: dec(),
+                items: _statuses
+                    .map(
+                      (st) => DropdownMenuItem(
+                        value: st,
+                        child: Text(_statusLabel(context, st)),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (v) => setState(() => _selectedStatus = v ?? ''),
+              ),
+            ],
+          );
+
+          final fromBox = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.fromDateLabel.toUpperCase(), style: labelStyle),
+              const SizedBox(height: 6),
+              InkWell(
+                onTap: () => _pickDate(isFrom: true),
+                child: InputDecorator(
+                  decoration: dec(
+                    suffixIcon:
+                        const Icon(Icons.calendar_today_outlined, size: 15),
+                  ),
+                  child: Text(
+                    _formatDdMmYyyy(_fromDate),
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: _fromDate.isEmpty
+                          ? const Color(0xFF94A3B8)
+                          : const Color(0xFF1E293B),
+                    ),
+                  ),
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 8),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: valueColor,
-                letterSpacing: -0.4,
+          );
+
+          final toBox = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.toDateLabel.toUpperCase(), style: labelStyle),
+              const SizedBox(height: 6),
+              InkWell(
+                onTap: () => _pickDate(isFrom: false),
+                child: InputDecorator(
+                  decoration: dec(
+                    suffixIcon:
+                        const Icon(Icons.calendar_today_outlined, size: 15),
+                  ),
+                  child: Text(
+                    _formatDdMmYyyy(_toDate),
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: _toDate.isEmpty
+                          ? const Color(0xFF94A3B8)
+                          : const Color(0xFF1E293B),
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
+          );
+
+          final buttons = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FilledButton(
+                onPressed: () {
+                  setState(() => _currentPage = 0);
+                  _loadInvoices();
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF0F172A),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+                child: Text(l.filterActionLabel),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton(
+                onPressed: _resetFilters,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF334155),
+                  backgroundColor: Colors.white,
+                  side: const BorderSide(color: Color(0xFFCBD5E1)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+                child: Text(l.reset),
+              ),
+            ],
+          );
+
+          if (isWide) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(flex: 3, child: searchBox),
+                const SizedBox(width: 12),
+                Expanded(flex: 1, child: statusBox),
+                const SizedBox(width: 12),
+                Expanded(flex: 1, child: fromBox),
+                const SizedBox(width: 12),
+                Expanded(flex: 1, child: toBox),
+                const SizedBox(width: 12),
+                buttons,
+              ],
+            );
+          }
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              searchBox,
+              const SizedBox(height: 10),
+              statusBox,
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(child: fromBox),
+                  const SizedBox(width: 10),
+                  Expanded(child: toBox),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: buttons,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildPaginationFooter(BuildContext context) {
+    final l = context.l10n;
+    final start = _pageData.totalElements == 0
+        ? 0
+        : _currentPage * _pageSize + 1;
+    final end = (_currentPage + 1) * _pageSize > _pageData.totalElements
+        ? _pageData.totalElements
+        : (_currentPage + 1) * _pageSize;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+      ),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 8,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            'Showing $start to $end of ${_pageData.totalElements} entries',
+            style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              OutlinedButton(
+                onPressed: _currentPage > 0
+                    ? () {
+                        setState(() => _currentPage--);
+                        _loadInvoices();
+                      }
+                    : null,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF334155),
+                  side: const BorderSide(color: Color(0xFFCBD5E1)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+                child: Text(l.back),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Text(
+                  'Page ${_currentPage + 1} of ${_pageData.totalPages == 0 ? 1 : _pageData.totalPages}',
+                  style:
+                      const TextStyle(fontSize: 12.5, color: Color(0xFF334155)),
+                ),
+              ),
+              OutlinedButton(
+                onPressed: _currentPage + 1 < _pageData.totalPages
+                    ? () {
+                        setState(() => _currentPage++);
+                        _loadInvoices();
+                      }
+                    : null,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF334155),
+                  side: const BorderSide(color: Color(0xFFCBD5E1)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+                child: Text(l.next),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildFilterToolbar() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 980;
-
-        // Search Input
-        final searchInput = SizedBox(
-          width: isWide ? 200 : double.infinity,
-          height: 40,
-          child: TextField(
-            controller: _searchController,
-            onSubmitted: (_) => _loadData(),
-            style: const TextStyle(fontSize: 12.5),
-            decoration: InputDecoration(
-              hintText: context.l10n.searchInvoiceCustomer,
-              hintStyle: const TextStyle(fontSize: 12.5, color: AppColors.textMuted),
-              prefixIcon: const Icon(Icons.search, size: 17, color: AppColors.textMuted),
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6),
-                borderSide: const BorderSide(color: AppColors.border),
+  Widget _buildDesktopTable(BuildContext context) {
+    final l = context.l10n;
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 3,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: MediaQuery.of(context).size.width -
+                    (widget.embedded ? 0 : 48),
               ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6),
-                borderSide: const BorderSide(color: AppColors.border),
+              child: DataTable(
+                headingRowColor:
+                    WidgetStateProperty.all(const Color(0xFFF8FAFC)),
+                dataRowMinHeight: 54,
+                dataRowMaxHeight: 62,
+                columns: [
+                  DataColumn(label: Text(l.invoiceNumberCol.toUpperCase())),
+                  DataColumn(label: Text(l.typeCol.toUpperCase())),
+                  DataColumn(label: Text(l.customer.toUpperCase())),
+                  DataColumn(label: Text(l.date.toUpperCase())),
+                  DataColumn(label: Text(l.dueDate.toUpperCase())),
+                  DataColumn(
+                    numeric: true,
+                    label: Text(l.total.toUpperCase()),
+                  ),
+                  DataColumn(
+                    numeric: true,
+                    label: Text(l.amountPaidCol.toUpperCase()),
+                  ),
+                  DataColumn(
+                    numeric: true,
+                    label: Text(l.balanceDue.toUpperCase()),
+                  ),
+                  DataColumn(label: Text(l.status.toUpperCase())),
+                  DataColumn(
+                    numeric: true,
+                    label: Text(l.actionsCol.toUpperCase()),
+                  ),
+                ],
+                rows: _pageData.content.map((inv) {
+                  final isDraft = inv.status.toUpperCase() == 'DRAFT';
+                  final canVoid = inv.status.toUpperCase() != 'VOID';
+                  final isCreditNote =
+                      inv.docType.toUpperCase() == 'CREDIT_NOTE';
+
+                  return DataRow(
+                    onSelectChanged: (_) => _openDetailSheet(inv),
+                    cells: [
+                      DataCell(
+                        Text(
+                          inv.invoiceNo.isEmpty ? 'DRAFT' : inv.invoiceNo,
+                          style: const TextStyle(
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF1D4ED8),
+                          ),
+                        ),
+                      ),
+                      DataCell(
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isCreditNote
+                                ? const Color(0xFFFEF3C7)
+                                : const Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            inv.docType,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: isCreditNote
+                                  ? const Color(0xFFB45309)
+                                  : const Color(0xFF475569),
+                            ),
+                          ),
+                        ),
+                      ),
+                      DataCell(
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              inv.customerName,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF0F172A),
+                              ),
+                            ),
+                            if (inv.customerCode.isNotEmpty)
+                              Text(
+                                inv.customerCode,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: Color(0xFF64748B),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      DataCell(Text(_formatDdMmmYyyy(inv.invoiceDate))),
+                      DataCell(
+                        Text(
+                          _formatDdMmmYyyy(inv.dueDate),
+                          style: TextStyle(
+                            color: inv.isOverdue()
+                                ? const Color(0xFFDC2626)
+                                : const Color(0xFF1E293B),
+                            fontWeight: inv.isOverdue()
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          '${_amtFmt.format(inv.total)} ${inv.currencyCode}',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          _amtFmt.format(inv.amountPaid),
+                          style: const TextStyle(color: Color(0xFF059669)),
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          _amtFmt.format(inv.balanceDue),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: inv.balanceDue > 0
+                                ? const Color(0xFFDC2626)
+                                : const Color(0xFF0F172A),
+                          ),
+                        ),
+                      ),
+                      DataCell(_statusChip(context, inv.status)),
+                      DataCell(
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (isDraft)
+                              HasPermission(
+                                permission: 'INVOICE_SEND',
+                                grantedPermissionsOverride:
+                                    widget.grantedPermissionsOverride,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(right: 4),
+                                  child: FilledButton(
+                                    onPressed: _sendingId == inv.id
+                                        ? null
+                                        : () => _sendInvoice(inv),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: const Color(0xFF2563EB),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      minimumSize: const Size(0, 28),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      _sendingId == inv.id
+                                          ? '...'
+                                          : l.sendShortLabel,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            OutlinedButton(
+                              onPressed: () => _showPdfPreview(inv),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: const Color(0xFF334155),
+                                side:
+                                    const BorderSide(color: Color(0xFFCBD5E1)),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                minimumSize: const Size(0, 28),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ),
+                              child: Text(
+                                l.pdfShortLabel,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                            if (canVoid)
+                              HasPermission(
+                                permission: 'INVOICE_VOID',
+                                grantedPermissionsOverride:
+                                    widget.grantedPermissionsOverride,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 4),
+                                  child: OutlinedButton(
+                                    onPressed: () => _openVoidDialog(inv),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: const Color(0xFF334155),
+                                      side: const BorderSide(
+                                        color: Color(0xFFCBD5E1),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      minimumSize: const Size(0, 28),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      l.voidShortLabel,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                }).toList(),
               ),
             ),
           ),
-        );
+          _buildPaginationFooter(context),
+        ],
+      ),
+    );
+  }
 
-        // Status Filter Dropdown
-        final statusDropdown = Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: _selectedStatus,
-              icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: Color(0xFF64748B)),
-              style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary, fontWeight: FontWeight.w500),
-              items: [
-                DropdownMenuItem(value: 'All Status', child: Text(context.l10n.allStatus)),
-                DropdownMenuItem(value: 'Draft', child: Text(context.l10n.statusDraft)),
-                DropdownMenuItem(value: 'Sent', child: Text(context.l10n.statusSent)),
-                DropdownMenuItem(value: 'Partial', child: Text(context.l10n.statusPartial)),
-                DropdownMenuItem(value: 'Paid', child: Text(context.l10n.statusPaid)),
-                DropdownMenuItem(value: 'Overdue', child: Text(context.l10n.statusOverdue)),
-              ],
-              onChanged: (val) {
-                if (val != null) {
-                  setState(() => _selectedStatus = val);
-                  _loadData();
-                }
-              },
-            ),
-          ),
-        );
+  Widget _buildInvoiceCard(Invoice inv) {
+    final l = context.l10n;
+    final isDraft = inv.status.toUpperCase() == 'DRAFT';
+    final canVoid = inv.status.toUpperCase() != 'VOID';
+    final isCreditNote = inv.docType.toUpperCase() == 'CREDIT_NOTE';
 
-        // Date Range Picker Button
-        final datePickerButton = InkWell(
-          onTap: _pickDateRange,
-          borderRadius: BorderRadius.circular(6),
-          child: Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.calendar_today_outlined, size: 14, color: AppColors.textMuted),
-                const SizedBox(width: 6),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 150),
-                  child: Text(
-                    _dateRangeText,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary, fontWeight: FontWeight.w500),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => _openDetailSheet(inv),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          inv.invoiceNo.isEmpty ? 'DRAFT' : inv.invoiceNo,
+                          style: const TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF1D4ED8),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isCreditNote
+                                ? const Color(0xFFFEF3C7)
+                                : const Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            inv.docType,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              color: isCreditNote
+                                  ? const Color(0xFFB45309)
+                                  : const Color(0xFF475569),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  _statusChip(context, inv.status),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                inv.customerName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF0F172A),
+                ),
+              ),
+              if (inv.customerCode.isNotEmpty)
+                Text(
+                  inv.customerCode,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: Color(0xFF64748B),
                   ),
                 ),
-              ],
-            ),
-          ),
-        );
-
-        // Export Button
-        final exportBtn = OutlinedButton.icon(
-          onPressed: _exportInvoices,
-          icon: const Icon(Icons.download_rounded, size: 15, color: AppColors.textSecondary),
-          label: Text(context.l10n.export, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-          style: OutlinedButton.styleFrom(
-            backgroundColor: Colors.white,
-            side: const BorderSide(color: AppColors.border),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            minimumSize: const Size(0, 40),
-          ),
-        );
-
-        // New Invoice Button
-        final newInvoiceBtn = ElevatedButton.icon(
-          onPressed: () => context.go('/sales/invoices/new'),
-          icon: const Icon(Icons.add, size: 16, color: Colors.white),
-          label: Text('+ ${context.l10n.newInvoice}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white)),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF2563EB),
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            minimumSize: const Size(0, 40),
-            elevation: 0,
-          ),
-        );
-
-        if (!isWide) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              searchInput,
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: 12,
+                runSpacing: 4,
                 children: [
-                  statusDropdown,
-                  datePickerButton,
+                  Text(
+                    '${l.issueDate}: ${_formatDdMmmYyyy(inv.invoiceDate)}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF64748B),
+                    ),
+                  ),
+                  Text(
+                    '${l.dueDate}: ${_formatDdMmmYyyy(inv.dueDate)}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: inv.isOverdue()
+                          ? const Color(0xFFDC2626)
+                          : const Color(0xFF64748B),
+                      fontWeight:
+                          inv.isOverdue() ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.total,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF64748B),
+                          ),
+                        ),
+                        Text(
+                          '${_amtFmt.format(inv.total)} ${inv.currencyCode}',
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(
+                          l.amountPaidCol,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF64748B),
+                          ),
+                        ),
+                        Text(
+                          _amtFmt.format(inv.amountPaid),
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF059669),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          l.balanceDue,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Color(0xFF64748B),
+                          ),
+                        ),
+                        Text(
+                          _amtFmt.format(inv.balanceDue),
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: inv.balanceDue > 0
+                                ? const Color(0xFFDC2626)
+                                : const Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.end,
+                runSpacing: 6,
                 children: [
-                  exportBtn,
-                  newInvoiceBtn,
+                  OutlinedButton(
+                    onPressed: () => _showPdfPreview(inv),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF334155),
+                      side: const BorderSide(color: Color(0xFFCBD5E1)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      minimumSize: const Size(0, 30),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    child: Text(l.pdfShortLabel),
+                  ),
+                  if (isDraft)
+                    HasPermission(
+                      permission: 'INVOICE_SEND',
+                      grantedPermissionsOverride:
+                          widget.grantedPermissionsOverride,
+                      child: FilledButton(
+                        onPressed:
+                            _sendingId == inv.id ? null : () => _sendInvoice(inv),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF2563EB),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          minimumSize: const Size(0, 30),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        child: Text(
+                          _sendingId == inv.id ? '...' : l.sendShortLabel,
+                        ),
+                      ),
+                    ),
+                  if (canVoid)
+                    HasPermission(
+                      permission: 'INVOICE_VOID',
+                      grantedPermissionsOverride:
+                          widget.grantedPermissionsOverride,
+                      child: OutlinedButton(
+                        onPressed: () => _openVoidDialog(inv),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFDC2626),
+                          side: const BorderSide(color: Color(0xFFFCA5A5)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          minimumSize: const Size(0, 30),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        child: Text(l.voidShortLabel),
+                      ),
+                    ),
                 ],
               ),
             ],
-          );
-        }
-
-        return Row(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    searchInput,
-                    const SizedBox(width: 8),
-                    statusDropdown,
-                    const SizedBox(width: 8),
-                    datePickerButton,
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            exportBtn,
-            const SizedBox(width: 8),
-            newInvoiceBtn,
-          ],
-        );
-      },
+          ),
+        ),
+      ),
     );
   }
 
-  Widget _buildInvoicesTable() {
-    final currencyFormatter = NumberFormat('#,##0.00', 'en_US');
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final isMobile = MediaQuery.of(context).size.width < 900;
 
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.border),
+    final list = RefreshIndicator(
+      onRefresh: _loadInvoices,
+      child: ListView(
+        padding: EdgeInsetsDirectional.symmetric(
+          horizontal: widget.embedded ? 0 : (isMobile ? 12 : 24),
+          vertical: widget.embedded ? 4 : (isMobile ? 12 : 20),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final effectiveWidth = constraints.maxWidth < 850 ? 850.0 : constraints.maxWidth;
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: SizedBox(
-                    width: effectiveWidth,
-                    child: Column(
-                      children: [
-                        // Table Header
-                        Container(
-                          color: const Color(0xFFF8FAFC),
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                          child: const Row(
-                            children: [
-                              Expanded(flex: 2, child: Text('Invoice #', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                              Expanded(flex: 2, child: Text('Date', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                              Expanded(flex: 3, child: Text('Customer', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                              Expanded(flex: 2, child: Text('Due Date', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                              Expanded(flex: 2, child: Text('Total (AED)', textAlign: TextAlign.right, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                              Expanded(flex: 2, child: Text('Balance (AED)', textAlign: TextAlign.right, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                              SizedBox(width: 16),
-                              SizedBox(width: 80, child: Text('Status', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                            ],
-                          ),
-                        ),
-                        const Divider(height: 1, color: AppColors.borderSubtle),
-
-                        // Rows or Loading
-                        if (_isLoading)
-                          const Padding(
-                            padding: EdgeInsets.all(40),
-                            child: Center(child: CircularProgressIndicator()),
-                          )
-                        else if (_invoices.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.all(40),
-                            child: Center(
-                              child: Text(context.l10n.noInvoicesFound, style: const TextStyle(color: AppColors.textMuted)),
-                            ),
-                          )
-                        else
-                          ListView.separated(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: _invoices.length,
-                            separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.borderSubtle),
-                            itemBuilder: (context, index) {
-                              final inv = _invoices[index];
-                              return InkWell(
-                                onTap: () => _showPdfPreview(inv),
-                                hoverColor: const Color(0xFFF8FAFC),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                                  child: Row(
-                                    children: [
-                                      // Invoice # (blue link)
-                                      Expanded(
-                                        flex: 2,
-                                        child: Text(
-                                          inv.invoiceNo,
-                                          style: const TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w700,
-                                            color: Color(0xFF2563EB),
-                                          ),
-                                        ),
-                                      ),
-                                      // Date
-                                      Expanded(
-                                        flex: 2,
-                                        child: Text(
-                                          inv.invoiceDate,
-                                          style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
-                                        ),
-                                      ),
-                                      // Customer
-                                      Expanded(
-                                        flex: 3,
-                                        child: Text(
-                                          inv.customerName,
-                                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      // Due Date
-                                      Expanded(
-                                        flex: 2,
-                                        child: Text(
-                                          inv.dueDate,
-                                          style: TextStyle(
-                                            fontSize: 13,
-                                            color: inv.dueDate == '—' ? AppColors.textMuted : AppColors.textPrimary,
-                                          ),
-                                        ),
-                                      ),
-                                      // Total (AED)
-                                      Expanded(
-                                        flex: 2,
-                                        child: Text(
-                                          currencyFormatter.format(inv.total),
-                                          textAlign: TextAlign.right,
-                                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                                        ),
-                                      ),
-                                      // Balance (AED)
-                                      Expanded(
-                                        flex: 2,
-                                        child: Text(
-                                          currencyFormatter.format(inv.balanceDue),
-                                          textAlign: TextAlign.right,
-                                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 16),
-                                      // Status chip
-                                      SizedBox(
-                                        width: 80,
-                                        child: Center(child: InvoiceStatusChip(status: inv.status)),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                      ],
+        children: [
+          if (!widget.embedded) ...[
+            _buildHeader(context, isMobile),
+            const SizedBox(height: 16),
+          ],
+          _buildKpiStrip(context),
+          const SizedBox(height: 16),
+          _buildFilterCard(context),
+          const SizedBox(height: 16),
+          if (_isLoading)
+            Container(
+              padding: const EdgeInsets.all(40),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: const Center(child: CircularProgressIndicator()),
+            )
+          else if (_errorMessage != null)
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    size: 36,
+                    color: Color(0xFFDC2626),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    _errorMessage!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Color(0xFF64748B)),
+                  ),
+                  const SizedBox(height: 14),
+                  OutlinedButton.icon(
+                    onPressed: _loadInvoices,
+                    icon: const Icon(Icons.refresh, size: 17),
+                    label: Text(l.retryLabel),
+                  ),
+                ],
+              ),
+            )
+          else if (_pageData.content.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(32),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.receipt_long_outlined,
+                    size: 42,
+                    color: Color(0xFF94A3B8),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    l.noInvoicesFound,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF0F172A),
                     ),
                   ),
-                );
-              },
-            ),
-
-            // Pagination footer (Figure 6)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: AppColors.borderSubtle)),
-              ),
-              child: Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
+                  const SizedBox(height: 4),
                   Text(
-                    'Showing 1-${_invoices.length} of $_totalItems',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                    l.noInvoicesHint,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF64748B),
+                    ),
                   ),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          onPressed: _currentPage > 1 ? () => setState(() => _currentPage--) : null,
-                          icon: const Icon(Icons.chevron_left, size: 18),
-                          splashRadius: 16,
-                          visualDensity: VisualDensity.compact,
+                  const SizedBox(height: 14),
+                  HasPermission(
+                    permission: 'INVOICE_CREATE',
+                    grantedPermissionsOverride:
+                        widget.grantedPermissionsOverride,
+                    child: FilledButton(
+                      onPressed: () => context.go(AppRoutes.salesInvoicesNew),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF2563EB),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
                         ),
-                        for (int p = 1; p <= _totalPages; p++)
-                          InkWell(
-                            onTap: () => setState(() => _currentPage = p),
-                            borderRadius: BorderRadius.circular(4),
-                            child: Container(
-                              width: 28,
-                              height: 28,
-                              alignment: Alignment.center,
-                              margin: const EdgeInsets.symmetric(horizontal: 2),
-                              decoration: BoxDecoration(
-                                color: _currentPage == p ? const Color(0xFFEFF6FF) : Colors.transparent,
-                                borderRadius: BorderRadius.circular(4),
-                                border: Border.all(
-                                  color: _currentPage == p ? const Color(0xFFBFDBFE) : Colors.transparent,
-                                ),
-                              ),
-                              child: Text(
-                                '$p',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: _currentPage == p ? FontWeight.bold : FontWeight.normal,
-                                  color: _currentPage == p ? const Color(0xFF2563EB) : AppColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        IconButton(
-                          onPressed: _currentPage < _totalPages ? () => setState(() => _currentPage++) : null,
-                          icon: const Icon(Icons.chevron_right, size: 18),
-                          splashRadius: 16,
-                          visualDensity: VisualDensity.compact,
-                        ),
-                      ],
+                      ),
+                      child: Text(l.createInvoiceBtn),
                     ),
                   ),
                 ],
               ),
-            ),
+            )
+          else if (!isMobile)
+            _buildDesktopTable(context)
+          else ...[
+            for (final inv in _pageData.content) _buildInvoiceCard(inv),
+            _buildPaginationFooter(context),
           ],
-        ),
+        ],
       ),
+    );
+
+    if (widget.embedded) return list;
+    return Container(
+      color: const Color(0xFFF8FAFC),
+      child: SafeArea(child: list),
+    );
+  }
+}
+
+class _AngularSummaryCard extends StatelessWidget {
+  final IconData icon;
+  final Color iconBg;
+  final Color iconColor;
+  final String label;
+  final String value;
+  final Color valueColor;
+  final String subtext;
+
+  const _AngularSummaryCard({
+    required this.icon,
+    required this.iconBg,
+    required this.iconColor,
+    required this.label,
+    required this.value,
+    required this.valueColor,
+    required this.subtext,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 3,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 26, color: iconColor),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF64748B),
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    value,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: valueColor,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtext,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF94A3B8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InvoiceDetailSheet extends StatelessWidget {
+  final Invoice invoice;
+  final NumberFormat amtFmt;
+  final Set<String>? grantedPermissionsOverride;
+  final VoidCallback onPreviewPdf;
+  final VoidCallback onSend;
+  final VoidCallback onVoid;
+
+  const _InvoiceDetailSheet({
+    required this.invoice,
+    required this.amtFmt,
+    this.grantedPermissionsOverride,
+    required this.onPreviewPdf,
+    required this.onSend,
+    required this.onVoid,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final isDraft = invoice.status.toUpperCase() == 'DRAFT';
+    final canVoid = invoice.status.toUpperCase() != 'VOID';
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 12, 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      invoice.invoiceNo.isEmpty
+                          ? 'DRAFT INVOICE'
+                          : invoice.invoiceNo,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF0F172A),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${invoice.customerName} (${invoice.customerCode})',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              Wrap(
+                spacing: 16,
+                runSpacing: 8,
+                children: [
+                  Text('${l.issueDate}: ${invoice.invoiceDate}'),
+                  Text('${l.dueDate}: ${invoice.dueDate}'),
+                  Text('${l.currency}: ${invoice.currencyCode}'),
+                ],
+              ),
+              if (invoice.lines.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  l.lineItems,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final line in invoice.lines)
+                  Card(
+                    color: const Color(0xFFF8FAFC),
+                    elevation: 0,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  line.description,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  '${line.quantity} x ${amtFmt.format(line.unitPrice)}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF64748B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            '${amtFmt.format(line.grossTotal)} ${invoice.currencyCode}',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+              const Divider(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(l.subtotal),
+                  Text('${amtFmt.format(invoice.subtotal)} ${invoice.currencyCode}'),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(l.vat),
+                  Text('${amtFmt.format(invoice.taxTotal)} ${invoice.currencyCode}'),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l.totalAmount,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    '${amtFmt.format(invoice.total)} ${invoice.currencyCode}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF2563EB),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l.amountPaidCol,
+                    style: const TextStyle(color: Color(0xFF059669)),
+                  ),
+                  Text(
+                    '${amtFmt.format(invoice.amountPaid)} ${invoice.currencyCode}',
+                    style: const TextStyle(color: Color(0xFF059669)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l.balanceDue,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFDC2626),
+                    ),
+                  ),
+                  Text(
+                    '${amtFmt.format(invoice.balanceDue)} ${invoice.currencyCode}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFDC2626),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.end,
+            children: [
+              OutlinedButton.icon(
+                onPressed: onPreviewPdf,
+                icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+                label: Text(l.previewPdf),
+              ),
+              if (isDraft)
+                HasPermission(
+                  permission: 'INVOICE_SEND',
+                  grantedPermissionsOverride: grantedPermissionsOverride,
+                  child: FilledButton.icon(
+                    onPressed: onSend,
+                    icon: const Icon(Icons.send_outlined, size: 16),
+                    label: Text(l.sendToCustomer),
+                  ),
+                ),
+              if (canVoid)
+                HasPermission(
+                  permission: 'INVOICE_VOID',
+                  grantedPermissionsOverride: grantedPermissionsOverride,
+                  child: OutlinedButton(
+                    onPressed: onVoid,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFDC2626),
+                      side: const BorderSide(color: Color(0xFFFCA5A5)),
+                    ),
+                    child: Text(l.voidInvoiceLabel),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1912,10 +1912,10 @@ abstract class AppLocalizations {
   /// **'Purchases & Accounts Payable'**
   String get purchasesTitle;
 
-  /// No description provided for @purchasesSubtitle.
+  /// New Vendor Bill page subtitle
   ///
   /// In en, this message translates to:
-  /// **'Manage vendor bills, debit notes, three-way matching, and disbursements'**
+  /// **'Track vendor payables, input tax, and settlement deadlines'**
   String get purchasesSubtitle;
 
   /// No description provided for @openPayables.
@@ -2470,10 +2470,10 @@ abstract class AppLocalizations {
   /// **'Unpaid'**
   String get statusUnpaid;
 
-  /// No description provided for @paidThisMonth.
+  /// KPI label for payments this month
   ///
   /// In en, this message translates to:
-  /// **'Paid (this month)'**
+  /// **'Paid This Month'**
   String get paidThisMonth;
 
   /// No description provided for @activeSkus.
@@ -3346,10 +3346,10 @@ abstract class AppLocalizations {
   /// **'Reason'**
   String get reasonLabel;
 
-  /// No description provided for @reasonStockCount.
+  /// Adjustment reason Stock Count Variance
   ///
   /// In en, this message translates to:
-  /// **'Stock count'**
+  /// **'Stock Count Variance'**
   String get reasonStockCount;
 
   /// No description provided for @reasonDamagedGoods.
@@ -3502,7 +3502,7 @@ abstract class AppLocalizations {
   /// **'Enter barcode or SKU (e.g. 629104800130)'**
   String get enterBarcodeSku;
 
-  /// No description provided for @scanBtn.
+  /// Scan button label
   ///
   /// In en, this message translates to:
   /// **'Scan'**
@@ -4144,7 +4144,7 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get colCurrencyName;
 
-  /// Localization key for reasonExpired
+  /// Adjustment reason Expired
   ///
   /// In en, this message translates to:
   /// **'Expired'**
@@ -4156,7 +4156,7 @@ abstract class AppLocalizations {
   /// **'Opening balance'**
   String get reasonOpeningBalance;
 
-  /// Localization key for reasonOther
+  /// Adjustment reason Other
   ///
   /// In en, this message translates to:
   /// **'Other'**
@@ -4395,6 +4395,4896 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stock status'**
   String get stockStatus;
+
+  /// Placeholder text for Global Search input
+  ///
+  /// In en, this message translates to:
+  /// **'Search invoices, customers, items, leads...'**
+  String get globalSearchPlaceholder;
+
+  /// Title for Global Search sheet and tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Global Search'**
+  String get globalSearchTitle;
+
+  /// Hint when search query is empty or fewer than 2 characters
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 characters to search across ERP modules'**
+  String get searchMinCharsHint;
+
+  /// Message shown when global search returns no results
+  ///
+  /// In en, this message translates to:
+  /// **'No matching records found for \"{query}\"'**
+  String searchNoResultsFor(String query);
+
+  /// Tooltip for clear search button
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearchTooltip;
+
+  /// Fallback subtitle for invoice search results
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Invoice'**
+  String get customerInvoice;
+
+  /// Fallback subtitle for lead search results
+  ///
+  /// In en, this message translates to:
+  /// **'Lead'**
+  String get leadLabel;
+
+  /// SKU label prefix in search results
+  ///
+  /// In en, this message translates to:
+  /// **'SKU'**
+  String get skuPrefix;
+
+  /// On Hand label in search results
+  ///
+  /// In en, this message translates to:
+  /// **'On Hand'**
+  String get onHandLabel;
+
+  /// Label for language section in drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageLabel;
+
+  /// Header for drawer navigation modules
+  ///
+  /// In en, this message translates to:
+  /// **'All Modules'**
+  String get allModules;
+
+  /// Version footer label
+  ///
+  /// In en, this message translates to:
+  /// **'FinLedger ERP v2.0'**
+  String get finLedgerVersion;
+
+  /// Action and modal title for changing password
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get changePassword;
+
+  /// Label for current password input
+  ///
+  /// In en, this message translates to:
+  /// **'Current Password'**
+  String get currentPassword;
+
+  /// Label for new password input
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get newPassword;
+
+  /// Label for confirm new password input
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm New Password'**
+  String get confirmPassword;
+
+  /// Validation error when current password is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Current password is required'**
+  String get currentPasswordRequired;
+
+  /// Validation error when new password is shorter than 8 chars
+  ///
+  /// In en, this message translates to:
+  /// **'New password must be at least 8 characters'**
+  String get newPasswordMinChars;
+
+  /// Validation error when confirm password does not match
+  ///
+  /// In en, this message translates to:
+  /// **'New passwords do not match'**
+  String get passwordsDoNotMatch;
+
+  /// Success message after changing password
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated successfully'**
+  String get passwordUpdatedSuccess;
+
+  /// Title on Unauthorized 403 screen
+  ///
+  /// In en, this message translates to:
+  /// **'Access Restricted'**
+  String get accessRestricted;
+
+  /// Explanation text on Unauthorized 403 screen
+  ///
+  /// In en, this message translates to:
+  /// **'Your current user role does not include the required permissions to open this page. Please contact your FinLedger Administrator if you need access.'**
+  String get accessRestrictedDesc;
+
+  /// Primary action button on Unauthorized 403 screen
+  ///
+  /// In en, this message translates to:
+  /// **'Return to Dashboard'**
+  String get returnToDashboard;
+
+  /// Secondary action button on Unauthorized 403 screen
+  ///
+  /// In en, this message translates to:
+  /// **'Switch Account'**
+  String get switchAccount;
+
+  /// Notice shown when tapping forgot password
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset instructions sent to registered administrator.'**
+  String get passwordResetNotice;
+
+  /// Hero badge on login screen
+  ///
+  /// In en, this message translates to:
+  /// **'Enterprise ERP & Financial Ledger'**
+  String get enterpriseErpBadge;
+
+  /// Hero headline on login screen
+  ///
+  /// In en, this message translates to:
+  /// **'Accounting made simple.'**
+  String get accountingMadeSimple;
+
+  /// Hero description on login screen
+  ///
+  /// In en, this message translates to:
+  /// **'Double-entry bookkeeping, VAT-ready invoicing, bank reconciliation and real-time financial reports in one place.'**
+  String get loginHeroDesc;
+
+  /// Vendors page title
+  ///
+  /// In en, this message translates to:
+  /// **'Vendors & Suppliers'**
+  String get vendorsTitle;
+
+  /// Vendors page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Manage vendor profiles, tax registration, bank IBAN, and AP accounts'**
+  String get vendorsSubtitle;
+
+  /// Button label to create a vendor
+  ///
+  /// In en, this message translates to:
+  /// **'New Vendor'**
+  String get newVendor;
+
+  /// Modal title to edit a vendor
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Vendor'**
+  String get editVendor;
+
+  /// Vendor code field label
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor Code'**
+  String get vendorCode;
+
+  /// Vendor name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor Legal / Trade Name'**
+  String get vendorNameLabel;
+
+  /// Tax Registration Number label
+  ///
+  /// In en, this message translates to:
+  /// **'TRN'**
+  String get trnLabel;
+
+  /// Bank IBAN label
+  ///
+  /// In en, this message translates to:
+  /// **'Bank IBAN'**
+  String get bankIbanLabel;
+
+  /// Accounts Payable GL account label
+  ///
+  /// In en, this message translates to:
+  /// **'AP GL Account'**
+  String get apAccountLabel;
+
+  /// Payment terms in days label
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Terms (Days)'**
+  String get paymentTermsDays;
+
+  /// Days unit suffix
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get daysSuffix;
+
+  /// Label when TRN is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Non-registered'**
+  String get nonRegistered;
+
+  /// Search placeholder on vendors screen
+  ///
+  /// In en, this message translates to:
+  /// **'Search by code, vendor name, TRN, or IBAN...'**
+  String get searchVendorsHint;
+
+  /// Empty state for vendors list
+  ///
+  /// In en, this message translates to:
+  /// **'No Vendors Found'**
+  String get noVendorsFound;
+
+  /// Success notice after vendor create/update
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor saved successfully'**
+  String get vendorSavedSuccess;
+
+  /// Action button to view open vendor bills
+  ///
+  /// In en, this message translates to:
+  /// **'Open Bills'**
+  String get viewOpenBills;
+
+  /// Empty state when vendor has no unpaid bills
+  ///
+  /// In en, this message translates to:
+  /// **'No open bills for this vendor. All bills are settled!'**
+  String get noOpenBillsForVendor;
+
+  /// Toggle label for active vendor
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor is active and available for purchasing'**
+  String get activeVendorSwitch;
+
+  /// KPI label for draft bills count
+  ///
+  /// In en, this message translates to:
+  /// **'Draft Bills'**
+  String get draftBills;
+
+  /// KPI label for unpaid payables total
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid Payables'**
+  String get unpaidPayables;
+
+  /// KPI label for overdue bills total
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue Bills'**
+  String get overdueBills;
+
+  /// Page title for creating a vendor bill
+  ///
+  /// In en, this message translates to:
+  /// **'New Vendor Bill'**
+  String get newBillTitle;
+
+  /// Supplier invoice number field label
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor Invoice #'**
+  String get vendorInvNoLabel;
+
+  /// Document type Debit Note
+  ///
+  /// In en, this message translates to:
+  /// **'Debit Note'**
+  String get debitNoteLabel;
+
+  /// Button to create and post bill to GL
+  ///
+  /// In en, this message translates to:
+  /// **'Post & Approve Bill'**
+  String get postAndApproveBill;
+
+  /// Action button to void a bill
+  ///
+  /// In en, this message translates to:
+  /// **'Void Bill'**
+  String get voidBillLabel;
+
+  /// Placeholder for void reason input
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for voiding (e.g. duplicate invoice)...'**
+  String get voidReasonHint;
+
+  /// Success message after approving bill
+  ///
+  /// In en, this message translates to:
+  /// **'Bill approved and posted to General Ledger'**
+  String get billApprovedMsg;
+
+  /// Success message after voiding bill
+  ///
+  /// In en, this message translates to:
+  /// **'Bill voided and reversing entry created'**
+  String get billVoidedMsg;
+
+  /// Prompt to select a vendor
+  ///
+  /// In en, this message translates to:
+  /// **'Select Vendor'**
+  String get selectVendorLabel;
+
+  /// Prompt to select expense GL account
+  ///
+  /// In en, this message translates to:
+  /// **'Select Expense Account'**
+  String get selectExpenseAccount;
+
+  /// Filter chip for Expense accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Accounts'**
+  String get expenseAccountsFilter;
+
+  /// Filter chip for all leaf accounts
+  ///
+  /// In en, this message translates to:
+  /// **'All Posting Accounts'**
+  String get allLeafAccountsFilter;
+
+  /// Prompt to pick optional inventory catalog item
+  ///
+  /// In en, this message translates to:
+  /// **'Select Catalog Item (Optional)'**
+  String get selectCatalogItem;
+
+  /// Zero/Out of scope tax dropdown option
+  ///
+  /// In en, this message translates to:
+  /// **'Out of Scope (0%)'**
+  String get outOfScopeTax;
+
+  /// Title for bill totals summary card
+  ///
+  /// In en, this message translates to:
+  /// **'Payable Summary'**
+  String get payableSummary;
+
+  /// Section title for allocating vendor payments to bills
+  ///
+  /// In en, this message translates to:
+  /// **'Open Bills Allocation'**
+  String get openBillsAllocation;
+
+  /// Button to auto-allocate oldest open bills first
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Allocate'**
+  String get autoAllocateOldest;
+
+  /// Button to clear allocations
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearAllocations;
+
+  /// Button to apply full balance due
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Full'**
+  String get applyFull;
+
+  /// Label when full amount is allocated
+  ///
+  /// In en, this message translates to:
+  /// **'Allocated'**
+  String get allocatedLabel;
+
+  /// Label for unallocated advance amount
+  ///
+  /// In en, this message translates to:
+  /// **'Unapplied Advance'**
+  String get unappliedAmountLabel;
+
+  /// Total Disbursed summary row label
+  ///
+  /// In en, this message translates to:
+  /// **'Total Disbursed'**
+  String get totalDisbursedLabel;
+
+  /// Applied to Bills summary row label
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to Bills'**
+  String get appliedToBillsLabel;
+
+  /// Validation warning when allocations exceed payment
+  ///
+  /// In en, this message translates to:
+  /// **'Total allocated exceeds payment amount'**
+  String get overAllocatedMsg;
+
+  /// Card title for auto GL journal entry preview
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Journal Preview'**
+  String get journalPreviewTitle;
+
+  /// Success message when vendor payment posts
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor payment posted successfully'**
+  String get paymentPostedSuccess;
+
+  /// Success message when payment voucher is voided
+  ///
+  /// In en, this message translates to:
+  /// **'Payment voucher voided'**
+  String get paymentVoidedMsg;
+
+  /// Empty state for vendor bills list
+  ///
+  /// In en, this message translates to:
+  /// **'No Vendor Bills Found'**
+  String get noBillsFound;
+
+  /// Empty state for vendor payments list
+  ///
+  /// In en, this message translates to:
+  /// **'No Vendor Payments Found'**
+  String get noPaymentsFound;
+
+  /// Retry action button label
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryLabel;
+
+  /// Customers page title
+  ///
+  /// In en, this message translates to:
+  /// **'Customers & Receivables'**
+  String get customersTitle;
+
+  /// Customers page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Manage customer profiles, tax registration, credit limits, and AR accounts'**
+  String get customersSubtitle;
+
+  /// Button label to create a customer
+  ///
+  /// In en, this message translates to:
+  /// **'New Customer'**
+  String get newCustomer;
+
+  /// Modal title to edit a customer
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Customer'**
+  String get editCustomer;
+
+  /// Customer code field label
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Code'**
+  String get customerCode;
+
+  /// Customer name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Legal / Trade Name'**
+  String get customerNameLabel;
+
+  /// Billing address field label
+  ///
+  /// In en, this message translates to:
+  /// **'Billing Address'**
+  String get billingAddressLabel;
+
+  /// Country dropdown field label
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get countryLabel;
+
+  /// Credit limit field label
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Limit'**
+  String get creditLimitLabel;
+
+  /// Accounts Receivable GL account label
+  ///
+  /// In en, this message translates to:
+  /// **'AR GL Account'**
+  String get arAccountLabel;
+
+  /// Search placeholder on customers screen
+  ///
+  /// In en, this message translates to:
+  /// **'Search by code, customer name, or TRN...'**
+  String get searchCustomersHint;
+
+  /// Empty state for customers list
+  ///
+  /// In en, this message translates to:
+  /// **'No Customers Found'**
+  String get noCustomersFound;
+
+  /// Success notice after customer create/update
+  ///
+  /// In en, this message translates to:
+  /// **'Customer saved successfully'**
+  String get customerSavedSuccess;
+
+  /// Toggle label for active customer
+  ///
+  /// In en, this message translates to:
+  /// **'Customer is active and available for billing'**
+  String get activeCustomerSwitch;
+
+  /// Button and modal title for customer open invoices
+  ///
+  /// In en, this message translates to:
+  /// **'Open Invoices'**
+  String get viewOpenInvoices;
+
+  /// Empty state when customer has no unpaid invoices
+  ///
+  /// In en, this message translates to:
+  /// **'No unpaid or open invoices for this customer. All invoices are settled!'**
+  String get noOpenInvoicesForCustomer;
+
+  /// Document type Credit Note
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Note'**
+  String get creditNoteLabel;
+
+  /// Filter chip for Revenue GL accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue Accounts'**
+  String get incomeAccountsFilter;
+
+  /// Prompt to pick Revenue GL account
+  ///
+  /// In en, this message translates to:
+  /// **'Select Revenue Account'**
+  String get selectRevenueAccount;
+
+  /// Section title for customer billable expenses
+  ///
+  /// In en, this message translates to:
+  /// **'Billable Expenses'**
+  String get billableExpensesTitle;
+
+  /// Button to add all billable expenses
+  ///
+  /// In en, this message translates to:
+  /// **'Add All'**
+  String get addAllLabel;
+
+  /// Success message after posting/sending invoice
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice posted to General Ledger and marked Sent'**
+  String get invoiceSentMsg;
+
+  /// Success message after voiding invoice
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice voided and reversing entry created'**
+  String get invoiceVoidedMsg;
+
+  /// Action button to void an invoice
+  ///
+  /// In en, this message translates to:
+  /// **'Void Invoice'**
+  String get voidInvoiceLabel;
+
+  /// KPI label for draft invoices count
+  ///
+  /// In en, this message translates to:
+  /// **'Draft Invoices'**
+  String get draftInvoices;
+
+  /// KPI label for unpaid receivables total
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid Receivables'**
+  String get unpaidReceivables;
+
+  /// KPI label for overdue invoices total
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue Invoices'**
+  String get overdueInvoices;
+
+  /// KPI label for collections this month
+  ///
+  /// In en, this message translates to:
+  /// **'Collected This Month'**
+  String get collectedThisMonth;
+
+  /// Success message when customer receipt is voided
+  ///
+  /// In en, this message translates to:
+  /// **'Customer receipt voided'**
+  String get receiptVoidedMsg;
+
+  /// Empty state for customer receipts list
+  ///
+  /// In en, this message translates to:
+  /// **'No Customer Receipts Found'**
+  String get noReceiptsFound;
+
+  /// Label for total receipt amount
+  ///
+  /// In en, this message translates to:
+  /// **'Total Received'**
+  String get totalReceivedLabel;
+
+  /// Label for total applied to invoices
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to Invoices'**
+  String get appliedToInvoicesLabel;
+
+  /// Validation warning when receipt allocation exceeds received amount
+  ///
+  /// In en, this message translates to:
+  /// **'Total allocated exceeds received amount'**
+  String get overAppliedMsg;
+
+  /// Warning when requested invoice qty exceeds stock on hand
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient warehouse stock'**
+  String get insufficientStockWarn;
+
+  /// General Ledger screen title
+  ///
+  /// In en, this message translates to:
+  /// **'General Ledger'**
+  String get ledgerTitle;
+
+  /// General Ledger screen subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Account-by-account transaction statement with running balances'**
+  String get ledgerSubtitle;
+
+  /// Prompt to select a posting GL account
+  ///
+  /// In en, this message translates to:
+  /// **'Select GL Account'**
+  String get selectGlAccountLabel;
+
+  /// Opening balance metric label
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Balance'**
+  String get openingBalanceLabel;
+
+  /// Opening balance row label
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Balance Brought Forward'**
+  String get openingBalanceBfLabel;
+
+  /// Sum of period debits label
+  ///
+  /// In en, this message translates to:
+  /// **'Period Debits'**
+  String get periodDebitsLabel;
+
+  /// Sum of period credits label
+  ///
+  /// In en, this message translates to:
+  /// **'Period Credits'**
+  String get periodCreditsLabel;
+
+  /// Closing balance metric label
+  ///
+  /// In en, this message translates to:
+  /// **'Closing Balance'**
+  String get closingBalanceLabel;
+
+  /// Running balance label
+  ///
+  /// In en, this message translates to:
+  /// **'Running Balance'**
+  String get runningBalanceLabel;
+
+  /// Footer summary label on General Ledger
+  ///
+  /// In en, this message translates to:
+  /// **'Period Totals & Closing Balance'**
+  String get periodTotalsClosingLabel;
+
+  /// Empty state when ledger has no lines in period
+  ///
+  /// In en, this message translates to:
+  /// **'No posted transactions found for this account in the selected date range.'**
+  String get noTransactionsPeriod;
+
+  /// Title when editing a draft journal entry
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Journal Entry'**
+  String get editJournalEntry;
+
+  /// Double-entry line validation error
+  ///
+  /// In en, this message translates to:
+  /// **'Each line must have either a positive debit or credit (never both, and not both zero).'**
+  String get invalidLineAmountsMsg;
+
+  /// Validation error for negative journal amounts
+  ///
+  /// In en, this message translates to:
+  /// **'Debit and credit amounts cannot be negative.'**
+  String get negativeAmountsMsg;
+
+  /// Success snackbar after posting journal
+  ///
+  /// In en, this message translates to:
+  /// **'Journal entry posted to General Ledger'**
+  String get journalPostedSuccess;
+
+  /// Success snackbar after saving draft journal
+  ///
+  /// In en, this message translates to:
+  /// **'Journal entry saved as draft'**
+  String get journalDraftSaved;
+
+  /// Success snackbar after reversing journal
+  ///
+  /// In en, this message translates to:
+  /// **'Reversal journal entry created and original entry voided'**
+  String get journalReversedMsg;
+
+  /// Button label to reverse a posted journal entry
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse Entry'**
+  String get reverseEntryLabel;
+
+  /// Placeholder for reversal reason input
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for reversal (optional)...'**
+  String get reversalReasonHint;
+
+  /// Journal source type filter label
+  ///
+  /// In en, this message translates to:
+  /// **'Source Type'**
+  String get sourceTypeLabel;
+
+  /// Default option in lead source dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'All Sources'**
+  String get allSourcesLabel;
+
+  /// Empty state for journal entries list
+  ///
+  /// In en, this message translates to:
+  /// **'No Journal Entries Found'**
+  String get noJournalsFound;
+
+  /// Option when no cost center is assigned
+  ///
+  /// In en, this message translates to:
+  /// **'No Cost Center'**
+  String get noCostCenterLabel;
+
+  /// Exchange rate field label on invoice form
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange Rate'**
+  String get exchangeRateLabel;
+
+  /// Total Debit column header
+  ///
+  /// In en, this message translates to:
+  /// **'Total Debit'**
+  String get totalDebitLabel;
+
+  /// Total Credit column header
+  ///
+  /// In en, this message translates to:
+  /// **'Total Credit'**
+  String get totalCreditLabel;
+
+  /// Subtitle on Lead List screen
+  ///
+  /// In en, this message translates to:
+  /// **'Capture, qualify, and convert prospects into active customers'**
+  String get leadDirectorySubtitle;
+
+  /// Create new lead button label
+  ///
+  /// In en, this message translates to:
+  /// **'New Lead'**
+  String get newLead;
+
+  /// Edit lead sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Lead'**
+  String get editLead;
+
+  /// Lead contact full name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Name'**
+  String get contactNameLabel;
+
+  /// Lead company name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Company Name'**
+  String get leadCompanyName;
+
+  /// Lead acquisition source label
+  ///
+  /// In en, this message translates to:
+  /// **'Lead Source'**
+  String get leadSourceLabel;
+
+  /// Industry field label
+  ///
+  /// In en, this message translates to:
+  /// **'Industry'**
+  String get industryLabel;
+
+  /// City field label
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get cityLabel;
+
+  /// Button to qualify a lead into an opportunity
+  ///
+  /// In en, this message translates to:
+  /// **'Qualify to Deal'**
+  String get qualifyLeadLabel;
+
+  /// Action to view qualified opportunity
+  ///
+  /// In en, this message translates to:
+  /// **'Open Opportunity'**
+  String get viewDealLabel;
+
+  /// Lead status NEW
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get leadStatusNew;
+
+  /// Lead status CONTACTED
+  ///
+  /// In en, this message translates to:
+  /// **'Contacted'**
+  String get leadStatusContacted;
+
+  /// Lead status QUALIFIED
+  ///
+  /// In en, this message translates to:
+  /// **'Qualified'**
+  String get leadStatusQualified;
+
+  /// Lead status DISQUALIFIED
+  ///
+  /// In en, this message translates to:
+  /// **'Disqualified'**
+  String get leadStatusDisqualified;
+
+  /// Lead status CONVERTED
+  ///
+  /// In en, this message translates to:
+  /// **'Converted'**
+  String get leadStatusConverted;
+
+  /// Lead source WEBSITE
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get leadSourceWebsite;
+
+  /// Lead source REFERRAL
+  ///
+  /// In en, this message translates to:
+  /// **'Referral'**
+  String get leadSourceReferral;
+
+  /// Lead source EXHIBITION
+  ///
+  /// In en, this message translates to:
+  /// **'Exhibition'**
+  String get leadSourceExhibition;
+
+  /// Lead source SOCIAL
+  ///
+  /// In en, this message translates to:
+  /// **'Social Media'**
+  String get leadSourceSocial;
+
+  /// Lead source COLD_CALL
+  ///
+  /// In en, this message translates to:
+  /// **'Cold Call'**
+  String get leadSourceColdCall;
+
+  /// Lead source IMPORT
+  ///
+  /// In en, this message translates to:
+  /// **'CSV Import'**
+  String get leadSourceImport;
+
+  /// Lead source OTHER
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get leadSourceOther;
+
+  /// Search input hint on Lead List screen
+  ///
+  /// In en, this message translates to:
+  /// **'Search leads by contact, company, email...'**
+  String get searchLeadsHint;
+
+  /// Empty state title when no leads match
+  ///
+  /// In en, this message translates to:
+  /// **'No Leads Found'**
+  String get noLeadsFound;
+
+  /// Toast when lead is created or updated
+  ///
+  /// In en, this message translates to:
+  /// **'Lead saved successfully'**
+  String get leadSavedSuccess;
+
+  /// Toast after qualifying a lead
+  ///
+  /// In en, this message translates to:
+  /// **'Lead qualified and opportunity created'**
+  String get leadQualifiedSuccess;
+
+  /// Toast after converting a lead
+  ///
+  /// In en, this message translates to:
+  /// **'Lead converted to customer'**
+  String get leadConvertedSuccess;
+
+  /// Section label for changing lead status
+  ///
+  /// In en, this message translates to:
+  /// **'Update Status'**
+  String get updateLeadStatusLabel;
+
+  /// Button to import leads from CSV
+  ///
+  /// In en, this message translates to:
+  /// **'Import CSV'**
+  String get importLeadsCsvLabel;
+
+  /// Instructions in CSV lead import modal
+  ///
+  /// In en, this message translates to:
+  /// **'Select a .csv file matching company, contactName, email, phone columns'**
+  String get importCsvHint;
+
+  /// Title of quotation builder screen
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Quotation'**
+  String get quotationFormTitle;
+
+  /// Title when editing existing quotation
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Quotation'**
+  String get editQuotationTitle;
+
+  /// Button to start a fresh quotation
+  ///
+  /// In en, this message translates to:
+  /// **'New Quotation'**
+  String get newQuotationLabel;
+
+  /// Quotation issue date field label
+  ///
+  /// In en, this message translates to:
+  /// **'Quote Date'**
+  String get quoteDateLabel;
+
+  /// Quotation expiry date field label
+  ///
+  /// In en, this message translates to:
+  /// **'Valid Until'**
+  String get validUntilLabel;
+
+  /// Toggle/sheet label for recent quotations
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Quotations'**
+  String get recentQuotationsLabel;
+
+  /// Empty state for quotations list
+  ///
+  /// In en, this message translates to:
+  /// **'No Quotations Found'**
+  String get noQuotationsFound;
+
+  /// Toast when quotation is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation saved successfully'**
+  String get quotationSavedSuccess;
+
+  /// Toast when quotation is sent
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation marked as Sent'**
+  String get quotationSentSuccess;
+
+  /// Toast when quotation is accepted
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation accepted'**
+  String get quotationAcceptedSuccess;
+
+  /// Toast when quotation is converted to invoice
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation converted to Sales Invoice'**
+  String get quotationConvertedSuccess;
+
+  /// Button to send quotation
+  ///
+  /// In en, this message translates to:
+  /// **'Send Quote'**
+  String get sendQuotationLabel;
+
+  /// Button to accept quotation
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get acceptQuotationLabel;
+
+  /// Button to convert accepted quotation to invoice
+  ///
+  /// In en, this message translates to:
+  /// **'Convert to Invoice'**
+  String get convertToInvoiceLabel;
+
+  /// Button to download quotation PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get downloadPdfLabel;
+
+  /// Button to add a line item to quotation
+  ///
+  /// In en, this message translates to:
+  /// **'Add Line Item'**
+  String get addQuotationLineLabel;
+
+  /// Optional inventory item picker label
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog Item (Optional)'**
+  String get selectItemOptionalLabel;
+
+  /// Tax rate selector label
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Rate'**
+  String get taxRateLabel;
+
+  /// Total tax summary label
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Total'**
+  String get taxTotalLabel;
+
+  /// Grand total summary label
+  ///
+  /// In en, this message translates to:
+  /// **'Grand Total'**
+  String get grandTotalLabel;
+
+  /// Action to move an opportunity to another stage
+  ///
+  /// In en, this message translates to:
+  /// **'Move Stage'**
+  String get moveStageLabel;
+
+  /// Confirmation dialog title when moving deal to Won stage
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Deal as Won'**
+  String get confirmWonTitle;
+
+  /// Confirmation prompt when moving deal to Won stage
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm marking this opportunity as Won? This will close the deal and lock win metrics.'**
+  String get confirmWonMessage;
+
+  /// Toast after moving deal between stages
+  ///
+  /// In en, this message translates to:
+  /// **'Opportunity moved to new stage'**
+  String get dealMovedSuccess;
+
+  /// Empty state for a pipeline stage tab or column
+  ///
+  /// In en, this message translates to:
+  /// **'No opportunities in this stage'**
+  String get pipelineEmptyStage;
+
+  /// Empty state for CRM activity timeline
+  ///
+  /// In en, this message translates to:
+  /// **'No activities recorded yet'**
+  String get noActivitiesYet;
+
+  /// Tooltip/action to complete a CRM task
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Complete'**
+  String get completeTaskLabel;
+
+  /// Activity subject field label
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get subjectLabel;
+
+  /// Optional due date field for task/activity
+  ///
+  /// In en, this message translates to:
+  /// **'Due Date (Optional)'**
+  String get dueDateOptionalLabel;
+
+  /// Quick action label to log call
+  ///
+  /// In en, this message translates to:
+  /// **'Log Call'**
+  String get logCallLabel;
+
+  /// Quick action label to log meeting
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting'**
+  String get logMeetingLabel;
+
+  /// Quick log Email chip label
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get logEmailLabel;
+
+  /// Quick action label to log WhatsApp message
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get logWhatsappLabel;
+
+  /// Quick action label to add note
+  ///
+  /// In en, this message translates to:
+  /// **'Add Note'**
+  String get logNoteLabel;
+
+  /// Quick action label to create task
+  ///
+  /// In en, this message translates to:
+  /// **'New Task'**
+  String get logTaskLabel;
+
+  /// Error banner message when CRM API call fails
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load CRM data. Check connection and retry.'**
+  String get failedToLoadCrm;
+
+  /// Header for open CRM tasks section
+  ///
+  /// In en, this message translates to:
+  /// **'Open Tasks'**
+  String get openTasksLabel;
+
+  /// None label when no warehouses have stock
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get noneLabel;
+
+  /// Title on CompanySettingsScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Company Profile & Legal Details'**
+  String get companyCurrentTitle;
+
+  /// Subtitle on CompanySettingsScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Manage legal entity details, tax registration, base currency, and stock rules'**
+  String get companyCurrentSubtitle;
+
+  /// Fiscal year start month field label
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal Year Start Month'**
+  String get fiscalYearStartMonthLabel;
+
+  /// Toggle label for allowNegativeStock
+  ///
+  /// In en, this message translates to:
+  /// **'Allow negative stock quantities on sales and transfers'**
+  String get allowNegativeStockLabel;
+
+  /// Success message after saving company settings
+  ///
+  /// In en, this message translates to:
+  /// **'Company profile saved successfully'**
+  String get companySavedSuccess;
+
+  /// Label prefix for fiscal period number
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get fiscalPeriodLabel;
+
+  /// Button label to create a fiscal year
+  ///
+  /// In en, this message translates to:
+  /// **'New Fiscal Year'**
+  String get newFiscalYearLabel;
+
+  /// Checkbox label when creating a fiscal year
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-generate 12 monthly periods'**
+  String get autoGeneratePeriodsLabel;
+
+  /// Action button to close an open fiscal period
+  ///
+  /// In en, this message translates to:
+  /// **'Close Period'**
+  String get closePeriodLabel;
+
+  /// Action button to permanently lock a fiscal period
+  ///
+  /// In en, this message translates to:
+  /// **'Lock Period'**
+  String get lockPeriodLabel;
+
+  /// Confirmation prompt before closing fiscal period
+  ///
+  /// In en, this message translates to:
+  /// **'Close this fiscal period? No further postings will be permitted in this date range.'**
+  String get closePeriodConfirmMsg;
+
+  /// Success toast after creating fiscal year
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal year created successfully'**
+  String get fiscalYearCreatedSuccess;
+
+  /// Success toast after closing period
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal period closed'**
+  String get periodClosedSuccess;
+
+  /// Title for MasterSetupScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Master Data & System Setup'**
+  String get masterSetupTitle;
+
+  /// Subtitle for MasterSetupScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Configure bank accounts, tax rates, currencies, categories, warehouses, CRM stages, number series, and audit logs'**
+  String get masterSetupSubtitle;
+
+  /// Master setup tab for bank accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Banks'**
+  String get tabBanksLabel;
+
+  /// Master setup tab for tax rates
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Rates'**
+  String get tabTaxesLabel;
+
+  /// Master setup tab for currencies
+  ///
+  /// In en, this message translates to:
+  /// **'Currencies & FX'**
+  String get tabCurrenciesLabel;
+
+  /// Master setup tab for expense categories
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Categories'**
+  String get tabCategoriesLabel;
+
+  /// Master setup tab for warehouses
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouses'**
+  String get tabWarehousesLabel;
+
+  /// Master setup tab for CRM stages
+  ///
+  /// In en, this message translates to:
+  /// **'CRM Stages'**
+  String get tabStagesLabel;
+
+  /// Master setup tab for number series
+  ///
+  /// In en, this message translates to:
+  /// **'Number Series'**
+  String get tabSeriesLabel;
+
+  /// Master setup tab for audit logs
+  ///
+  /// In en, this message translates to:
+  /// **'Audit Logs'**
+  String get tabAuditLabel;
+
+  /// Button/sheet title to add bank account
+  ///
+  /// In en, this message translates to:
+  /// **'Add Bank Account'**
+  String get addBankAccountLabel;
+
+  /// Dropdown label for linked GL account
+  ///
+  /// In en, this message translates to:
+  /// **'Linked GL Account'**
+  String get linkedGlAccountLabel;
+
+  /// Dropdown label for bank account kind
+  ///
+  /// In en, this message translates to:
+  /// **'Account Kind'**
+  String get accountKindLabel;
+
+  /// Button/sheet title to add tax rate
+  ///
+  /// In en, this message translates to:
+  /// **'Add Tax Rate'**
+  String get addTaxRateLabel;
+
+  /// Dropdown label for tax type
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Type'**
+  String get taxTypeLabel;
+
+  /// Tax percentage rate field label
+  ///
+  /// In en, this message translates to:
+  /// **'Rate (%)'**
+  String get taxRatePctLabel;
+
+  /// Button/sheet title to set exchange rate
+  ///
+  /// In en, this message translates to:
+  /// **'Record Exchange Rate'**
+  String get recordExchangeRateLabel;
+
+  /// Source currency field label
+  ///
+  /// In en, this message translates to:
+  /// **'From Currency'**
+  String get fromCurrencyLabel;
+
+  /// Target currency field label
+  ///
+  /// In en, this message translates to:
+  /// **'To Currency'**
+  String get toCurrencyLabel;
+
+  /// Exchange rate effective date field label
+  ///
+  /// In en, this message translates to:
+  /// **'Effective Date'**
+  String get effectiveDateLabel;
+
+  /// Empty state for FX rates list
+  ///
+  /// In en, this message translates to:
+  /// **'No custom exchange rates recorded yet.'**
+  String get noCustomRatesMsg;
+
+  /// Button/sheet title to add expense category
+  ///
+  /// In en, this message translates to:
+  /// **'Add Expense Category'**
+  String get addExpenseCategoryLabel;
+
+  /// GL account selector for expense category
+  ///
+  /// In en, this message translates to:
+  /// **'Expense GL Account'**
+  String get expenseGlAccountLabel;
+
+  /// Optional per claim limit field label
+  ///
+  /// In en, this message translates to:
+  /// **'Per-Claim Limit (Optional)'**
+  String get perClaimLimitLabel;
+
+  /// Switch label for receipt required policy
+  ///
+  /// In en, this message translates to:
+  /// **'Require receipt attachment'**
+  String get requireReceiptLabel;
+
+  /// Label shown when expense category has no claim limit
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get policyNoLimitLabel;
+
+  /// Button/sheet title to add warehouse
+  ///
+  /// In en, this message translates to:
+  /// **'Add Warehouse'**
+  String get addWarehouseLabel;
+
+  /// Warehouse code field label
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse Code'**
+  String get warehouseCodeLabel;
+
+  /// Warehouse name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse Name'**
+  String get warehouseNameLabel;
+
+  /// Switch label for default warehouse
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default warehouse'**
+  String get defaultWarehouseLabel;
+
+  /// Button/sheet title to add CRM pipeline stage
+  ///
+  /// In en, this message translates to:
+  /// **'Add Pipeline Stage'**
+  String get addPipelineStageLabel;
+
+  /// Numeric sort order field label
+  ///
+  /// In en, this message translates to:
+  /// **'Sort Order'**
+  String get sortOrderLabel;
+
+  /// Dropdown label for CRM stage type
+  ///
+  /// In en, this message translates to:
+  /// **'Stage Type'**
+  String get stageTypeLabel;
+
+  /// Sheet title for editing document number series
+  ///
+  /// In en, this message translates to:
+  /// **'Update Series'**
+  String get updateSeriesLabel;
+
+  /// Next sequence number label
+  ///
+  /// In en, this message translates to:
+  /// **'Next Number'**
+  String get nextSequenceLabel;
+
+  /// Zero padding digits label
+  ///
+  /// In en, this message translates to:
+  /// **'Zero Padding'**
+  String get zeroPaddingLabel;
+
+  /// Filter input placeholder on Audit Logs tab
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by entity (e.g. INVOICE, USER)...'**
+  String get auditFilterEntityHint;
+
+  /// Empty state for Audit Logs tab
+  ///
+  /// In en, this message translates to:
+  /// **'No audit log entries found.'**
+  String get noAuditEntriesMsg;
+
+  /// Title for RoleManagementScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Role & Permission Matrix'**
+  String get rolesTitle;
+
+  /// Subtitle for RoleManagementScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Define RBAC roles and toggle granular module permissions'**
+  String get rolesSubtitle;
+
+  /// Button label to create a role
+  ///
+  /// In en, this message translates to:
+  /// **'New Role'**
+  String get newRoleLabel;
+
+  /// Button/sheet title to edit a role
+  ///
+  /// In en, this message translates to:
+  /// **'Configure Role'**
+  String get editRoleLabel;
+
+  /// Section header in role permission matrix
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions by Module'**
+  String get permissionsByModuleLabel;
+
+  /// Submit button for saving role
+  ///
+  /// In en, this message translates to:
+  /// **'Save Role & Permissions'**
+  String get saveRolePermissionsLabel;
+
+  /// Title for UserManagementScreen
+  ///
+  /// In en, this message translates to:
+  /// **'User Management'**
+  String get usersTitle;
+
+  /// Subtitle for UserManagementScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Create users, assign RBAC roles, and unlock or disable accounts'**
+  String get usersSubtitle;
+
+  /// Button label to create a user
+  ///
+  /// In en, this message translates to:
+  /// **'New User'**
+  String get newUserLabel;
+
+  /// Sheet title for editing user
+  ///
+  /// In en, this message translates to:
+  /// **'Edit User'**
+  String get editUserLabel;
+
+  /// Password field label when creating a user
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary Password (min 8 chars)'**
+  String get tempPasswordLabel;
+
+  /// Section header for role selection
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned Roles'**
+  String get assignedRolesLabel;
+
+  /// Action button to unlock a locked or disabled user
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlockUserLabel;
+
+  /// User status LOCKED
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get userStatusLocked;
+
+  /// User status DISABLED
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get userStatusDisabled;
+
+  /// Dialog title for editing Chart of Accounts item
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Account'**
+  String get editAccountTitle;
+
+  /// Button to import Chart of Accounts from CSV
+  ///
+  /// In en, this message translates to:
+  /// **'Import CSV'**
+  String get importAccountsCsvLabel;
+
+  /// Button to export Chart of Accounts to CSV
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get exportCoaCsvLabel;
+
+  /// Message when COA CSV export finishes
+  ///
+  /// In en, this message translates to:
+  /// **'Chart of Accounts CSV generated'**
+  String get coaExportedMsg;
+
+  /// Success message after importing COA accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts imported to Chart of Accounts'**
+  String get coaImportedMsg;
+
+  /// Action label to open account general ledger
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger'**
+  String get viewLedgerLabel;
+
+  /// Account normal balance selector label
+  ///
+  /// In en, this message translates to:
+  /// **'Normal Balance'**
+  String get normalBalanceLabel;
+
+  /// Parent header group selector label
+  ///
+  /// In en, this message translates to:
+  /// **'Parent Group Account'**
+  String get parentGroupLabel;
+
+  /// Toggle for group account in Chart of Accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Header / Group Account (cannot post directly)'**
+  String get isGroupLabel;
+
+  /// Error banner when Settings API call fails
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load settings data. Check connection and retry.'**
+  String get failedToLoadSettings;
+
+  /// Generic success snackbar when settings resource saves
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved successfully'**
+  String get settingsSavedSuccess;
+
+  /// Title when editing an inventory item
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Item'**
+  String get editItemTitle;
+
+  /// SKU code input label
+  ///
+  /// In en, this message translates to:
+  /// **'SKU Code'**
+  String get skuCodeLabel;
+
+  /// Barcode input label
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode'**
+  String get barcodeLabel;
+
+  /// Item type dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Item Type'**
+  String get itemTypeLabel;
+
+  /// Unit of measure dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unitOfMeasureLabel;
+
+  /// Inventory valuation method label
+  ///
+  /// In en, this message translates to:
+  /// **'Costing Method'**
+  String get costingMethodLabel;
+
+  /// Sales selling price field label
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Price'**
+  String get salesPriceLabel;
+
+  /// Purchase cost price field label
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Price'**
+  String get purchasePriceLabel;
+
+  /// Reorder quantity field label
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder Qty'**
+  String get reorderQtyLabel;
+
+  /// Sales income GL account dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Income GL Account'**
+  String get incomeAccountLabel;
+
+  /// Cost of goods sold GL account label
+  ///
+  /// In en, this message translates to:
+  /// **'COGS GL Account'**
+  String get cogsAccountLabel;
+
+  /// Inventory asset GL account label
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory Asset Account'**
+  String get inventoryAccountLabel;
+
+  /// Toast after creating or updating an item
+  ///
+  /// In en, this message translates to:
+  /// **'Item saved successfully'**
+  String get itemSavedSuccess;
+
+  /// Report point-in-time date label
+  ///
+  /// In en, this message translates to:
+  /// **'As Of Date'**
+  String get asOfDateLabel;
+
+  /// Item selector label on Stock Movement report
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get selectItemFilterLabel;
+
+  /// Warehouse filter label on Stock Valuation report
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse'**
+  String get selectWarehouseFilterLabel;
+
+  /// Option to select all warehouses
+  ///
+  /// In en, this message translates to:
+  /// **'All Warehouses'**
+  String get allWarehousesLabel;
+
+  /// Grouping selector on Expense Analysis report
+  ///
+  /// In en, this message translates to:
+  /// **'Group By'**
+  String get groupByFilterLabel;
+
+  /// Group expense analysis by category
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get groupByCategory;
+
+  /// Group expense analysis by employee
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get groupByEmployee;
+
+  /// Group expense analysis by cost center
+  ///
+  /// In en, this message translates to:
+  /// **'Cost Center'**
+  String get groupByCostCenter;
+
+  /// Option to select all owners on Pipeline Forecast report
+  ///
+  /// In en, this message translates to:
+  /// **'All Owners'**
+  String get allOwnersLabel;
+
+  /// Drilldown button to open full General Ledger report
+  ///
+  /// In en, this message translates to:
+  /// **'Open General Ledger'**
+  String get openGlReportLabel;
+
+  /// Bottom sheet header for mobile row actions
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Actions'**
+  String get quickActionsLabel;
+
+  /// Search placeholder for Dashboard recent activity
+  ///
+  /// In en, this message translates to:
+  /// **'Search reference or description...'**
+  String get searchActivityHint;
+
+  /// Search placeholder on Expenses screen
+  ///
+  /// In en, this message translates to:
+  /// **'Search claim, employee, or category...'**
+  String get searchExpensesHint;
+
+  /// Button label to approve an expense claim
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get approveClaimLabel;
+
+  /// Button label to reject an expense claim
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get rejectClaimLabel;
+
+  /// Main heading on Executive Dashboard
+  ///
+  /// In en, this message translates to:
+  /// **'Executive Financial Dashboard'**
+  String get executiveDashboardTitle;
+
+  /// Subtitle on Executive Dashboard
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time overview of key financial and operational indicators'**
+  String get executiveDashboardSubtitle;
+
+  /// Header action button linking to Profit & Loss report
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get viewAllLabel;
+
+  /// Section title for YTD financial KPI cards
+  ///
+  /// In en, this message translates to:
+  /// **'Financial Performance (YTD)'**
+  String get financialPerformanceYtd;
+
+  /// Section title for operational KPI cards
+  ///
+  /// In en, this message translates to:
+  /// **'Operational Efficiency & Pipeline'**
+  String get operationalEfficiencyPipeline;
+
+  /// Operating expenses KPI and chart legend label
+  ///
+  /// In en, this message translates to:
+  /// **'Operating Expenses'**
+  String get operatingExpensesLabel;
+
+  /// Operating revenue hint below Total Revenue
+  ///
+  /// In en, this message translates to:
+  /// **'Operating Revenue'**
+  String get operatingRevenueLabel;
+
+  /// Cash at Bank KPI label
+  ///
+  /// In en, this message translates to:
+  /// **'Cash at Bank'**
+  String get cashAtBankLabel;
+
+  /// Open CRM Pipeline KPI label
+  ///
+  /// In en, this message translates to:
+  /// **'Open CRM Pipeline'**
+  String get openCrmPipelineLabel;
+
+  /// Suffix for active opportunities count
+  ///
+  /// In en, this message translates to:
+  /// **'active opportunities'**
+  String get activeOpportunitiesCount;
+
+  /// Inventory Valuation KPI label
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory Valuation'**
+  String get inventoryValuationLabel;
+
+  /// Healthy stock badge when lowStockItemCount is 0
+  ///
+  /// In en, this message translates to:
+  /// **'Stock levels healthy'**
+  String get stockHealthyLabel;
+
+  /// Warning text when items are below reorder level
+  ///
+  /// In en, this message translates to:
+  /// **'items below reorder'**
+  String get itemsBelowReorderLabel;
+
+  /// Conditional overdue tasks KPI label
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue Tasks'**
+  String get overdueTasksLabel;
+
+  /// Hint on Overdue Tasks KPI card
+  ///
+  /// In en, this message translates to:
+  /// **'Require follow-up'**
+  String get requireFollowUpLabel;
+
+  /// Chart card header title
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Revenue vs. Expenses'**
+  String get monthlyRevenueVsExpenses;
+
+  /// Badge in Monthly Revenue vs Expenses card header
+  ///
+  /// In en, this message translates to:
+  /// **'Last 6 Months'**
+  String get last6MonthsLabel;
+
+  /// Receivables ageing card header title
+  ///
+  /// In en, this message translates to:
+  /// **'Receivables Ageing Buckets'**
+  String get receivablesAgeingBuckets;
+
+  /// Link label to open full AR Ageing report
+  ///
+  /// In en, this message translates to:
+  /// **'View Report'**
+  String get viewReportLabel;
+
+  /// Summary label in Receivables Ageing card
+  ///
+  /// In en, this message translates to:
+  /// **'Total Outstanding AR'**
+  String get totalOutstandingArLabel;
+
+  /// Current bucket label in Receivables Ageing card
+  ///
+  /// In en, this message translates to:
+  /// **'Current (Not Overdue)'**
+  String get currentNotOverdueLabel;
+
+  /// 1-30 days bucket label in Receivables Ageing card
+  ///
+  /// In en, this message translates to:
+  /// **'1 — 30 Days Overdue'**
+  String get days1To30OverdueLabel;
+
+  /// 31-60 days bucket label in Receivables Ageing card
+  ///
+  /// In en, this message translates to:
+  /// **'31 — 60 Days Overdue'**
+  String get days31To60OverdueLabel;
+
+  /// 61-90 days bucket label in Receivables Ageing card
+  ///
+  /// In en, this message translates to:
+  /// **'61 — 90 Days Overdue'**
+  String get days61To90OverdueLabel;
+
+  /// Over 90 days bucket label in Receivables Ageing card
+  ///
+  /// In en, this message translates to:
+  /// **'Over 90 Days'**
+  String get over90DaysLabel;
+
+  /// Recent Transactions card header title
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Transactions'**
+  String get recentTransactionsLabel;
+
+  /// Empty state text in Recent Transactions card
+  ///
+  /// In en, this message translates to:
+  /// **'No recent transactions recorded'**
+  String get noRecentTransactionsLabel;
+
+  /// Version badge in FinLedger sidebar brand
+  ///
+  /// In en, this message translates to:
+  /// **'ERP v2.0'**
+  String get erpVersionTag;
+
+  /// Sidebar section heading for Overview
+  ///
+  /// In en, this message translates to:
+  /// **'OVERVIEW'**
+  String get navOverviewLabel;
+
+  /// Sidebar item for Executive Dashboard
+  ///
+  /// In en, this message translates to:
+  /// **'Executive Dashboard'**
+  String get navExecutiveDashboardLabel;
+
+  /// Sidebar section heading for Banking & Treasury
+  ///
+  /// In en, this message translates to:
+  /// **'BANKING & TREASURY'**
+  String get navBankingTreasuryLabel;
+
+  /// Sidebar section heading for Financial Reports
+  ///
+  /// In en, this message translates to:
+  /// **'FINANCIAL REPORTS'**
+  String get navFinancialReportsLabel;
+
+  /// Sidebar section heading for CRM & Pipeline
+  ///
+  /// In en, this message translates to:
+  /// **'CRM & PIPELINE'**
+  String get navCrmPipelineLabel;
+
+  /// Sidebar item for Sales Pipeline
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Pipeline'**
+  String get navSalesPipelineLabel;
+
+  /// Sidebar item for Leads Management
+  ///
+  /// In en, this message translates to:
+  /// **'Leads Management'**
+  String get navLeadsManagementLabel;
+
+  /// Sidebar section heading for Sales & AR
+  ///
+  /// In en, this message translates to:
+  /// **'SALES & ACCOUNTS RECEIVABLE'**
+  String get navSalesArLabel;
+
+  /// Sidebar item for Customer Accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Accounts'**
+  String get navCustomerAccountsLabel;
+
+  /// Sidebar section heading for Purchases & AP
+  ///
+  /// In en, this message translates to:
+  /// **'PURCHASES & ACCOUNTS PAYABLE'**
+  String get navPurchasesApLabel;
+
+  /// Sidebar item for New Vendor Bill
+  ///
+  /// In en, this message translates to:
+  /// **'New Vendor Bill'**
+  String get navNewVendorBillLabel;
+
+  /// Sidebar item for Vendor Accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor Accounts'**
+  String get navVendorAccountsLabel;
+
+  /// Sidebar section heading for Inventory & Stock
+  ///
+  /// In en, this message translates to:
+  /// **'INVENTORY & STOCK'**
+  String get navInventoryStockLabel;
+
+  /// Sidebar item for Stock Overview
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Overview'**
+  String get navStockOverviewLabel;
+
+  /// Sidebar section heading and item for Expenses & Approvals
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses & Approvals'**
+  String get navExpensesApprovalsLabel;
+
+  /// Sidebar item for Approval Queue
+  ///
+  /// In en, this message translates to:
+  /// **'Approval Queue'**
+  String get navApprovalQueueLabel;
+
+  /// Sidebar section heading for General Ledger
+  ///
+  /// In en, this message translates to:
+  /// **'GENERAL LEDGER'**
+  String get navGeneralLedgerLabel;
+
+  /// Sidebar item for General Ledger Enquiry
+  ///
+  /// In en, this message translates to:
+  /// **'General Ledger Enquiry'**
+  String get navLedgerEnquiryLabel;
+
+  /// Sidebar section heading for Administration
+  ///
+  /// In en, this message translates to:
+  /// **'ADMINISTRATION'**
+  String get navAdministrationLabel;
+
+  /// Sidebar item for Users & Access
+  ///
+  /// In en, this message translates to:
+  /// **'Users & Access'**
+  String get navUsersAccessLabel;
+
+  /// Sidebar item for Roles & Permissions
+  ///
+  /// In en, this message translates to:
+  /// **'Roles & Permissions'**
+  String get navRolesPermissionsLabel;
+
+  /// Sidebar item for Fiscal Years & Periods
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal Years & Periods'**
+  String get navFiscalYearsPeriodsLabel;
+
+  /// Sidebar item for Master Setup
+  ///
+  /// In en, this message translates to:
+  /// **'Banks, Tax & Master Setup'**
+  String get navMasterSetupLabel;
+
+  /// Subtitle on Bank Reconciliation screen
+  ///
+  /// In en, this message translates to:
+  /// **'Match bank statement lines with ledger transactions to ensure zero variance'**
+  String get reconSubtitle;
+
+  /// Auto-match button label
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Match Transactions'**
+  String get autoMatchTransactionsLabel;
+
+  /// Complete and lock reconciliation button label
+  ///
+  /// In en, this message translates to:
+  /// **'Finalize & Lock Reconciliation'**
+  String get finalizeLockReconLabel;
+
+  /// Setup bar field label for Bank Account
+  ///
+  /// In en, this message translates to:
+  /// **'BANK ACCOUNT'**
+  String get bankAccountLabel;
+
+  /// Setup bar field label for Statement Cut-Off Date
+  ///
+  /// In en, this message translates to:
+  /// **'STATEMENT CUT-OFF DATE'**
+  String get statementCutOffDateLabel;
+
+  /// Setup bar field label for Ending Statement Balance
+  ///
+  /// In en, this message translates to:
+  /// **'ENDING STATEMENT BALANCE'**
+  String get endingStatementBalanceLabel;
+
+  /// Button label to refresh reconciliation
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Reconciliation'**
+  String get refreshReconciliationLabel;
+
+  /// Button label to start reconciliation
+  ///
+  /// In en, this message translates to:
+  /// **'Start Reconciliation'**
+  String get startReconciliationLabel;
+
+  /// KPI label for Statement Balance
+  ///
+  /// In en, this message translates to:
+  /// **'STATEMENT BALANCE'**
+  String get statementBalanceLabel;
+
+  /// Subtitle under Statement Balance KPI
+  ///
+  /// In en, this message translates to:
+  /// **'Per imported bank statement'**
+  String get perImportedStatementLabel;
+
+  /// KPI label for Cleared Book Balance
+  ///
+  /// In en, this message translates to:
+  /// **'CLEARED BOOK BALANCE'**
+  String get clearedBookBalanceLabel;
+
+  /// Subtitle under Cleared Book Balance KPI
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared ledger balance'**
+  String get clearedLedgerBalanceLabel;
+
+  /// KPI label for Reconciliation Difference
+  ///
+  /// In en, this message translates to:
+  /// **'RECONCILIATION DIFFERENCE'**
+  String get reconciliationDifferenceLabel;
+
+  /// Success badge when difference is 0.00
+  ///
+  /// In en, this message translates to:
+  /// **'STRICTLY BALANCED (0.00)'**
+  String get strictlyBalancedLabel;
+
+  /// Warning badge when difference is non-zero
+  ///
+  /// In en, this message translates to:
+  /// **'UNRECONCILED DIFFERENCE'**
+  String get unreconciledDifferenceLabel;
+
+  /// KPI label for Reconciliation Status
+  ///
+  /// In en, this message translates to:
+  /// **'RECONCILIATION STATUS'**
+  String get reconciliationStatusLabel;
+
+  /// Left panel header title
+  ///
+  /// In en, this message translates to:
+  /// **'Statement Transactions'**
+  String get statementTransactionsLabel;
+
+  /// Right panel header title
+  ///
+  /// In en, this message translates to:
+  /// **'Book Transactions'**
+  String get bookTransactionsLabel;
+
+  /// Suffix in panel count badge
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get recordsCountLabel;
+
+  /// Manual match confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Match'**
+  String get confirmMatchLabel;
+
+  /// Unmatch statement line button
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Match'**
+  String get clearMatchLabel;
+
+  /// Quick bank fee button label
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Fee'**
+  String get bankFeeLabel;
+
+  /// Modal title for creating a bank charge
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Bank Fee / Charge Entry'**
+  String get quickBankFeeTitle;
+
+  /// Submit button inside Quick Bank Fee modal
+  ///
+  /// In en, this message translates to:
+  /// **'Create Entry & Match'**
+  String get createEntryAndMatchLabel;
+
+  /// Table column header in Book Transactions
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher / Entry No / Reference'**
+  String get voucherEntryNoRefLabel;
+
+  /// Sidebar item for Stock Valuation report
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Valuation'**
+  String get navStockValuationLabel;
+
+  /// Sidebar item for Profit & Loss report
+  ///
+  /// In en, this message translates to:
+  /// **'Profit & Loss'**
+  String get navProfitLossLabel;
+
+  /// Sidebar item for VAT 201 Return report
+  ///
+  /// In en, this message translates to:
+  /// **'VAT 201 Return'**
+  String get navVatReturnLabel;
+
+  /// Export report to Excel button label
+  ///
+  /// In en, this message translates to:
+  /// **'Export Excel'**
+  String get exportExcel;
+
+  /// Filter label for Compare Period
+  ///
+  /// In en, this message translates to:
+  /// **'Compare Period'**
+  String get comparePeriodFieldLabel;
+
+  /// From Date filter label
+  ///
+  /// In en, this message translates to:
+  /// **'From Date'**
+  String get fromDateLabel;
+
+  /// To Date filter label
+  ///
+  /// In en, this message translates to:
+  /// **'To Date'**
+  String get toDateLabel;
+
+  /// Pipeline board page title
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Opportunity Pipeline'**
+  String get pipelineTitleLabel;
+
+  /// Pipeline board page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Track deals across stage progression from qualification to close'**
+  String get pipelineSubtitleLabel;
+
+  /// Kanban view toggle label
+  ///
+  /// In en, this message translates to:
+  /// **'Kanban'**
+  String get kanbanLabel;
+
+  /// Primary CTA button on pipeline board
+  ///
+  /// In en, this message translates to:
+  /// **'New Prospect Lead'**
+  String get newProspectLeadLabel;
+
+  /// Open Pipeline KPI hint
+  ///
+  /// In en, this message translates to:
+  /// **'Active deals in negotiation'**
+  String get activeDealsInNegotiationHint;
+
+  /// Weighted Forecast KPI hint
+  ///
+  /// In en, this message translates to:
+  /// **'Probability-adjusted revenue'**
+  String get probabilityAdjustedRevenueHint;
+
+  /// Won This Quarter KPI hint
+  ///
+  /// In en, this message translates to:
+  /// **'Closed revenue booked'**
+  String get closedRevenueBookedHint;
+
+  /// Win Rate KPI label
+  ///
+  /// In en, this message translates to:
+  /// **'Win Rate'**
+  String get winRateLabel;
+
+  /// Win Rate KPI hint
+  ///
+  /// In en, this message translates to:
+  /// **'Won vs closed ratio'**
+  String get wonVsClosedRatioHint;
+
+  /// Empty Kanban column hint
+  ///
+  /// In en, this message translates to:
+  /// **'Drag deals here'**
+  String get dragDealsHereLabel;
+
+  /// Singular word for deal
+  ///
+  /// In en, this message translates to:
+  /// **'deal'**
+  String get dealSingularLabel;
+
+  /// Plural word for deals
+  ///
+  /// In en, this message translates to:
+  /// **'deals'**
+  String get dealsPluralLabel;
+
+  /// Search input placeholder on pipeline list view
+  ///
+  /// In en, this message translates to:
+  /// **'Search deals, opportunity number, or customer...'**
+  String get searchDealsHint;
+
+  /// Stage filter default option
+  ///
+  /// In en, this message translates to:
+  /// **'All Stages'**
+  String get allStagesLabel;
+
+  /// Empty list view message
+  ///
+  /// In en, this message translates to:
+  /// **'No sales opportunities found matching current filters.'**
+  String get noOpportunitiesMatchingFilters;
+
+  /// Button to view opportunity detail
+  ///
+  /// In en, this message translates to:
+  /// **'View Detail'**
+  String get viewDetailLabel;
+
+  /// Won confirmation modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Deal Won'**
+  String get confirmDealWonTitle;
+
+  /// Won confirmation modal prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to mark \"{title}\" as WON?'**
+  String confirmDealWonPrompt(String title);
+
+  /// Won confirmation modal submit button
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, Mark as Won'**
+  String get yesMarkAsWonLabel;
+
+  /// Lost confirmation modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Deal as Lost'**
+  String get markDealLostTitle;
+
+  /// Lost confirmation modal prompt
+  ///
+  /// In en, this message translates to:
+  /// **'You are moving \"{title}\" to LOST.'**
+  String movingToLostPrompt(String title);
+
+  /// Lost reason field label
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for Lost Deal'**
+  String get reasonForLostDealLabel;
+
+  /// Lost reason field placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Competitor lower pricing, project canceled, budget cuts...'**
+  String get lostReasonInputHint;
+
+  /// Lost confirmation submit button
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Lost'**
+  String get confirmLostLabel;
+
+  /// Import leads modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Import Leads from CSV'**
+  String get importLeadsFromCsvTitle;
+
+  /// Import leads modal description
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a CSV file containing unqualified prospects. Contacts will be created and placed in the New lead queue.'**
+  String get importLeadsModalDesc;
+
+  /// Button to populate or download sample CSV
+  ///
+  /// In en, this message translates to:
+  /// **'Download Sample CSV Template'**
+  String get downloadSampleCsvTemplateLabel;
+
+  /// Submit button for CSV import
+  ///
+  /// In en, this message translates to:
+  /// **'Upload & Import'**
+  String get uploadAndImportLabel;
+
+  /// Loading label during CSV import
+  ///
+  /// In en, this message translates to:
+  /// **'Importing...'**
+  String get importingLabel;
+
+  /// Heading for CSV import result summary
+  ///
+  /// In en, this message translates to:
+  /// **'Import Summary'**
+  String get importSummaryLabel;
+
+  /// Button to navigate to leads queue after import
+  ///
+  /// In en, this message translates to:
+  /// **'View Leads Queue'**
+  String get viewLeadsQueueLabel;
+
+  /// Submit button for New Deal modal
+  ///
+  /// In en, this message translates to:
+  /// **'Save Deal'**
+  String get saveDealLabel;
+
+  /// Validation error when deal title is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Title is required'**
+  String get titleRequiredError;
+
+  /// Optional customer dropdown placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'-- Select Customer (Optional) --'**
+  String get selectCustomerOptional;
+
+  /// Value column/field label
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get valueLabel;
+
+  /// Validation error for invalid amount
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid amount'**
+  String get invalidAmount;
+
+  /// Expected close date field label
+  ///
+  /// In en, this message translates to:
+  /// **'Expected Close Date'**
+  String get expectedCloseDateLabel;
+
+  /// Title column header
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get titleLabel;
+
+  /// Stage column header
+  ///
+  /// In en, this message translates to:
+  /// **'Stage'**
+  String get stageLabel;
+
+  /// Close date column header
+  ///
+  /// In en, this message translates to:
+  /// **'Close Date'**
+  String get closeDateLabel;
+
+  /// Fallback when owner is unassigned
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get unassignedLabel;
+
+  /// Lead management page title
+  ///
+  /// In en, this message translates to:
+  /// **'Lead Management Queue'**
+  String get leadQueueTitle;
+
+  /// Lead management page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Capture, qualify, and convert prospective sales opportunities'**
+  String get leadQueueSubtitle;
+
+  /// Default option in lead status dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'All Statuses'**
+  String get allStatusesLabel;
+
+  /// Filter button label
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filterActionLabel;
+
+  /// Contact Person column header
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Person'**
+  String get contactPersonLabel;
+
+  /// Company column header
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get companyLabel;
+
+  /// Created date column header
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get createdLabel;
+
+  /// Inspect row button label
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect'**
+  String get inspectLabel;
+
+  /// Country Code field label
+  ///
+  /// In en, this message translates to:
+  /// **'Country Code'**
+  String get countryCodeLabel;
+
+  /// Submit button for New Lead modal
+  ///
+  /// In en, this message translates to:
+  /// **'Save Lead'**
+  String get saveLeadLabel;
+
+  /// Quotation form page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Draft, send, and convert formal commercial quotations'**
+  String get quotesSubtitle;
+
+  /// Button to toggle recent sales quotations
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Quotations'**
+  String get salesQuotationsTitle;
+
+  /// Quotation details card title
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation Details'**
+  String get quoteDetailsTitle;
+
+  /// Customer dropdown placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'-- Select Customer --'**
+  String get selectCustomerPlaceholder;
+
+  /// Opportunity dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Linked Sales Opportunity'**
+  String get linkedOpportunityLabel;
+
+  /// Opportunity dropdown placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'-- No Opportunity Linked --'**
+  String get noOpportunityLinked;
+
+  /// Quotation expiry date field label
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry Date'**
+  String get expiryDateLabel;
+
+  /// Line items card title
+  ///
+  /// In en, this message translates to:
+  /// **'Line Items'**
+  String get lineItemsTitle;
+
+  /// Default item dropdown option
+  ///
+  /// In en, this message translates to:
+  /// **'Custom / Non-Inventory'**
+  String get customNonInventoryLabel;
+
+  /// Description input hint on quotation line
+  ///
+  /// In en, this message translates to:
+  /// **'Line item description...'**
+  String get lineItemDescriptionHint;
+
+  /// Default VAT dropdown option
+  ///
+  /// In en, this message translates to:
+  /// **'Standard 5% VAT'**
+  String get standard5VatLabel;
+
+  /// Subtotal Net row
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal (Net)'**
+  String get subtotalNetLabel;
+
+  /// VAT label in quotation totals box
+  ///
+  /// In en, this message translates to:
+  /// **'VAT / Tax (5%):'**
+  String get vatTax5Label;
+
+  /// Grand total label in quotation totals box
+  ///
+  /// In en, this message translates to:
+  /// **'Grand Total:'**
+  String get grandTotalColonLabel;
+
+  /// Recent quotations section title
+  ///
+  /// In en, this message translates to:
+  /// **'Commercial Quotations Directory'**
+  String get commercialQuotationsDirectory;
+
+  /// New quote button label
+  ///
+  /// In en, this message translates to:
+  /// **'New Quote'**
+  String get newQuoteShortLabel;
+
+  /// Button to view converted invoice in Sales
+  ///
+  /// In en, this message translates to:
+  /// **'View in Sales'**
+  String get viewInSalesLabel;
+
+  /// Warning when trying to delete the only line
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation must contain at least one line item'**
+  String get minOneLineWarning;
+
+  /// Draft Invoices KPI subtext
+  ///
+  /// In en, this message translates to:
+  /// **'Pending dispatch & posting'**
+  String get pendingDispatchPostingHint;
+
+  /// Unpaid Receivables KPI subtext
+  ///
+  /// In en, this message translates to:
+  /// **'Open customer balances'**
+  String get openCustomerBalancesHint;
+
+  /// Overdue Balance KPI label
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue Balance'**
+  String get overdueBalanceTitle;
+
+  /// Overdue Balance KPI subtext
+  ///
+  /// In en, this message translates to:
+  /// **'Past due payment terms'**
+  String get pastDuePaymentTermsHint;
+
+  /// Paid This Month KPI label
+  ///
+  /// In en, this message translates to:
+  /// **'Paid This Month'**
+  String get paidThisMonthTitle;
+
+  /// Paid This Month KPI subtext
+  ///
+  /// In en, this message translates to:
+  /// **'Current month collections'**
+  String get currentMonthCollectionsHint;
+
+  /// Invoice # table column
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice #'**
+  String get invoiceNumberCol;
+
+  /// Type table column
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get typeCol;
+
+  /// Amount Paid table column
+  ///
+  /// In en, this message translates to:
+  /// **'Amount Paid'**
+  String get amountPaidCol;
+
+  /// Actions table column
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get actionsCol;
+
+  /// Short PDF button label
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get pdfShortLabel;
+
+  /// Short Void button label
+  ///
+  /// In en, this message translates to:
+  /// **'Void'**
+  String get voidShortLabel;
+
+  /// Short Send button label
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendShortLabel;
+
+  /// Empty state subtitle on invoices list
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first tax invoice or adjust your search filters.'**
+  String get noInvoicesHint;
+
+  /// Empty state CTA on invoices list
+  ///
+  /// In en, this message translates to:
+  /// **'Create Invoice'**
+  String get createInvoiceBtn;
+
+  /// Warning in void invoice modal
+  ///
+  /// In en, this message translates to:
+  /// **'Warning: Voiding this invoice will generate an automatic reversing journal entry in the General Ledger and invalidate any outstanding balance.'**
+  String get voidWarningText;
+
+  /// Textarea label in void invoice modal
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for Voiding'**
+  String get reasonForVoidingLabel;
+
+  /// Submit button in void invoice modal
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Void'**
+  String get confirmVoidBtn;
+
+  /// Issue warehouse field label on invoice form
+  ///
+  /// In en, this message translates to:
+  /// **'Issue Warehouse'**
+  String get issueWarehouseLabel;
+
+  /// Notes textarea label on invoice form
+  ///
+  /// In en, this message translates to:
+  /// **'Narration / Payment Terms / Notes'**
+  String get narrationNotesLabel;
+
+  /// Save draft invoice button label
+  ///
+  /// In en, this message translates to:
+  /// **'Save Invoice'**
+  String get saveInvoiceBtn;
+
+  /// Download Tax Invoice PDF button label
+  ///
+  /// In en, this message translates to:
+  /// **'Download Tax Invoice PDF'**
+  String get downloadTaxInvoicePdfBtn;
+
+  /// Post to General Ledger button label
+  ///
+  /// In en, this message translates to:
+  /// **'Post to General Ledger'**
+  String get postToGeneralLedgerBtn;
+
+  /// Warning when trying to delete the only invoice line
+  ///
+  /// In en, this message translates to:
+  /// **'An invoice must contain at least one line item.'**
+  String get minOneInvoiceLineWarning;
+
+  /// Page title for New Customer Receipt
+  ///
+  /// In en, this message translates to:
+  /// **'New Customer Receipt'**
+  String get newCustomerReceiptTitle;
+
+  /// Page subtitle for New Customer Receipt
+  ///
+  /// In en, this message translates to:
+  /// **'Record collections, bank deposits, and invoice settlements'**
+  String get receiptsSubtitle;
+
+  /// Card title for Receipt Header
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt Header'**
+  String get receiptHeaderTitle;
+
+  /// Card title for Open Invoices Allocation
+  ///
+  /// In en, this message translates to:
+  /// **'Open Invoices & Settlement Allocation'**
+  String get openInvoicesAllocationTitle;
+
+  /// Card subtitle for Open Invoices Allocation
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest-first auto-allocation enabled. You can manually adjust allocation amounts per invoice.'**
+  String get openInvoicesAllocationSubtitle;
+
+  /// Prompt when no customer is selected on receipt screen
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a customer above to view their open invoices.'**
+  String get selectCustomerPrompt;
+
+  /// GL Posting badge in journal preview
+  ///
+  /// In en, this message translates to:
+  /// **'GL Posting'**
+  String get glPostingBadge;
+
+  /// Hint below Unallocated Amount when > 0
+  ///
+  /// In en, this message translates to:
+  /// **'Unapplied amount will be recorded as Customer Advance / Credit.'**
+  String get unappliedCreditNoteHint;
+
+  /// Reference / Cheque # field label
+  ///
+  /// In en, this message translates to:
+  /// **'Reference / Cheque #'**
+  String get referenceChequeLabel;
+
+  /// Bill header card title
+  ///
+  /// In en, this message translates to:
+  /// **'Bill & Supplier Details'**
+  String get billSupplierDetailsTitle;
+
+  /// Vendor dropdown placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'-- Select Vendor --'**
+  String get selectVendorPlaceholder;
+
+  /// Destination Warehouse field label
+  ///
+  /// In en, this message translates to:
+  /// **'Destination Warehouse'**
+  String get destinationWarehouseLabel;
+
+  /// Bill line items card title
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Allocation & Line Items'**
+  String get expenseAllocationLineItemsTitle;
+
+  /// Bill notes card title
+  ///
+  /// In en, this message translates to:
+  /// **'Bill Notes & Remarks'**
+  String get billNotesRemarksTitle;
+
+  /// Save draft vendor bill button label
+  ///
+  /// In en, this message translates to:
+  /// **'Save Vendor Bill'**
+  String get saveVendorBillBtn;
+
+  /// Warning when trying to delete the only bill line
+  ///
+  /// In en, this message translates to:
+  /// **'A bill must contain at least one line item.'**
+  String get minOneBillLineWarning;
+
+  /// Page title for New Vendor Payment
+  ///
+  /// In en, this message translates to:
+  /// **'New Vendor Payment'**
+  String get newVendorPaymentTitle;
+
+  /// Page subtitle for New Vendor Payment
+  ///
+  /// In en, this message translates to:
+  /// **'Process disbursement vouchers and settle outstanding vendor bills'**
+  String get paymentsSubtitle;
+
+  /// Card title for Payment Header
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Header'**
+  String get paymentHeaderTitle;
+
+  /// Disbursing bank account field label
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Account (Bank / Cash)'**
+  String get paymentAccountLabel;
+
+  /// Payment amount field label
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Amount'**
+  String get payAmountLabel;
+
+  /// Card title for Open Bills Allocation
+  ///
+  /// In en, this message translates to:
+  /// **'Open Vendor Bills & Settlement Allocation'**
+  String get openBillsAllocationTitle;
+
+  /// Card subtitle for Open Bills Allocation
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest-first auto-allocation enabled. You can manually adjust allocation amounts per bill.'**
+  String get openBillsAllocationSubtitle;
+
+  /// Prompt when no vendor is selected on payment screen
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a vendor above to load open bills and payables.'**
+  String get selectVendorPrompt;
+
+  /// Hint below Unallocated Amount when > 0
+  ///
+  /// In en, this message translates to:
+  /// **'Unapplied amount will be posted as Vendor Advance / Credit.'**
+  String get unappliedAdvanceNoteHint;
+
+  /// Payment date field label
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Date'**
+  String get paymentDateLabel;
+
+  /// Inventory Stock Overview page title
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory Stock Overview'**
+  String get stockOverviewTitle;
+
+  /// Inventory Stock Overview page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor stock levels, reorder alerts, and warehouse distribution'**
+  String get stockOverviewSubtitle;
+
+  /// Button to create a new catalog item
+  ///
+  /// In en, this message translates to:
+  /// **'New Catalog Item'**
+  String get newCatalogItem;
+
+  /// Subtitle for Total Stock Value KPI
+  ///
+  /// In en, this message translates to:
+  /// **'Across all warehouses'**
+  String get acrossAllWarehouses;
+
+  /// Subtitle for Active SKUs KPI
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog inventory items'**
+  String get catalogInventoryItems;
+
+  /// Subtitle for Below Reorder Level KPI
+  ///
+  /// In en, this message translates to:
+  /// **'Needs replenishment'**
+  String get needsReplenishment;
+
+  /// Subtitle for Out of Stock KPI
+  ///
+  /// In en, this message translates to:
+  /// **'Zero available quantity'**
+  String get zeroAvailableQuantity;
+
+  /// Search input placeholder on Stock Overview
+  ///
+  /// In en, this message translates to:
+  /// **'Search by SKU, barcode, or item name...'**
+  String get searchBySkuBarcodeName;
+
+  /// Filter pill for all stock items
+  ///
+  /// In en, this message translates to:
+  /// **'All Stock'**
+  String get allStock;
+
+  /// SKU Code table column header
+  ///
+  /// In en, this message translates to:
+  /// **'SKU CODE'**
+  String get skuCode;
+
+  /// Warehouses table column header
+  ///
+  /// In en, this message translates to:
+  /// **'WAREHOUSES'**
+  String get warehousesCol;
+
+  /// Standard Cost table column header
+  ///
+  /// In en, this message translates to:
+  /// **'STANDARD COST'**
+  String get standardCost;
+
+  /// Stock Value table column header
+  ///
+  /// In en, this message translates to:
+  /// **'STOCK VALUE'**
+  String get stockValueCol;
+
+  /// General Ledger Enquiry table column header
+  ///
+  /// In en, this message translates to:
+  /// **'GENERAL LEDGER ENQUIRY'**
+  String get generalLedgerEnquiry;
+
+  /// Fallback category name
+  ///
+  /// In en, this message translates to:
+  /// **'Uncategorized'**
+  String get uncategorized;
+
+  /// Empty state for Stock Overview table
+  ///
+  /// In en, this message translates to:
+  /// **'No inventory items found matching your criteria.'**
+  String get noInventoryItemsMatching;
+
+  /// Stock Movement Ledger modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Movement Ledger'**
+  String get stockMovementLedger;
+
+  /// All Locations dropdown option in Stock Movement Ledger
+  ///
+  /// In en, this message translates to:
+  /// **'All Locations'**
+  String get allLocations;
+
+  /// Current On Hand label in Stock Movement Ledger
+  ///
+  /// In en, this message translates to:
+  /// **'Current On Hand'**
+  String get currentOnHand;
+
+  /// Total Value label in Stock Movement Ledger
+  ///
+  /// In en, this message translates to:
+  /// **'Total Value'**
+  String get totalValue;
+
+  /// Empty state for Stock Movement Ledger
+  ///
+  /// In en, this message translates to:
+  /// **'No stock movements recorded for this item in the selected period.'**
+  String get noStockMovementsPeriod;
+
+  /// Running Balance column header
+  ///
+  /// In en, this message translates to:
+  /// **'Running Balance'**
+  String get runningBalance;
+
+  /// Unit Cost column header
+  ///
+  /// In en, this message translates to:
+  /// **'Unit Cost'**
+  String get unitCostCol;
+
+  /// Total Cost column header
+  ///
+  /// In en, this message translates to:
+  /// **'Total Cost'**
+  String get totalCostCol;
+
+  /// Name table column header
+  ///
+  /// In en, this message translates to:
+  /// **'NAME'**
+  String get nameCol;
+
+  /// From date filter label
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get fromLabel;
+
+  /// To date filter label
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get toLabel;
+
+  /// Quantity column header
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get qtyCol;
+
+  /// Subtitle on New Stock Adjustment screen
+  ///
+  /// In en, this message translates to:
+  /// **'Record physical inventory count adjustments, write-offs, and damages'**
+  String get adjustmentsSubtitle;
+
+  /// Card title for Adjustment Details
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment Details'**
+  String get adjustmentDetails;
+
+  /// Adjustment Date field label
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment Date'**
+  String get adjustmentDateLabel;
+
+  /// Placeholder for Warehouse dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'-- Select Warehouse --'**
+  String get selectWarehousePlaceholder;
+
+  /// Reason Code field label
+  ///
+  /// In en, this message translates to:
+  /// **'Reason Code'**
+  String get reasonCodeLabel;
+
+  /// Adjustment reason Damaged
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged / Spoiled'**
+  String get reasonDamaged;
+
+  /// Adjustment reason Theft
+  ///
+  /// In en, this message translates to:
+  /// **'Theft / Shrinkage'**
+  String get reasonTheft;
+
+  /// Adjustment reason Opening Stock
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Stock'**
+  String get reasonOpening;
+
+  /// Adjustment GL Account field label
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment GL Account'**
+  String get adjustmentGlAccountLabel;
+
+  /// Placeholder for Adjustment GL Account dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'-- Select Adjustment Account --'**
+  String get selectAdjustmentAccountPlaceholder;
+
+  /// Notes textarea placeholder on Stock Adjustment
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for adjustment, physical audit notes, or discrepancy findings...'**
+  String get adjustmentNotesPlaceholder;
+
+  /// Barcode/SKU input placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcode or type exact SKU...'**
+  String get scanBarcodeExactHint;
+
+  /// Catalog item dropdown placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'-- Select item to add... --'**
+  String get selectItemToAddPlaceholder;
+
+  /// Button to load all items from selected warehouse
+  ///
+  /// In en, this message translates to:
+  /// **'Load Entire Warehouse for Count'**
+  String get loadEntireWarehouseBtn;
+
+  /// Counted Items & Discrepancies card title
+  ///
+  /// In en, this message translates to:
+  /// **'Counted Items & Discrepancies'**
+  String get countedItemsTitle;
+
+  /// Records count badge suffix
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get recordsSuffix;
+
+  /// Difference column header
+  ///
+  /// In en, this message translates to:
+  /// **'Difference'**
+  String get differenceCol;
+
+  /// Unit Price column header
+  ///
+  /// In en, this message translates to:
+  /// **'Unit Price'**
+  String get unitPriceCol;
+
+  /// Value Impact column header
+  ///
+  /// In en, this message translates to:
+  /// **'Value Impact'**
+  String get valueImpactCol;
+
+  /// Empty state for Counted Items table
+  ///
+  /// In en, this message translates to:
+  /// **'No items in this adjustment yet. Scan a barcode, search an item, or load the entire warehouse.'**
+  String get noAdjustmentItemsMsg;
+
+  /// Stock Effect Summary card title
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Effect Summary'**
+  String get stockEffectSummary;
+
+  /// Total Shortage row label
+  ///
+  /// In en, this message translates to:
+  /// **'Total Shortage'**
+  String get totalShortage;
+
+  /// Total Surplus row label
+  ///
+  /// In en, this message translates to:
+  /// **'Total Surplus'**
+  String get totalSurplus;
+
+  /// Net Impact row label
+  ///
+  /// In en, this message translates to:
+  /// **'Net Impact'**
+  String get netImpact;
+
+  /// Journal Entry Preview card title
+  ///
+  /// In en, this message translates to:
+  /// **'Journal Entry Preview'**
+  String get journalEntryPreview;
+
+  /// Message when no GL journal lines are needed
+  ///
+  /// In en, this message translates to:
+  /// **'Counted quantities match system quantities — no GL posting required.'**
+  String get countedMatchSystemMsg;
+
+  /// Validation error on Stock Adjustment
+  ///
+  /// In en, this message translates to:
+  /// **'Please complete all required fields and add at least one line.'**
+  String get completeRequiredAdjustmentMsg;
+
+  /// Success message after saving draft adjustment
+  ///
+  /// In en, this message translates to:
+  /// **'Draft stock adjustment saved successfully.'**
+  String get adjustmentSavedMsg;
+
+  /// Success message after posting adjustment
+  ///
+  /// In en, this message translates to:
+  /// **'Stock adjustment posted to General Ledger successfully.'**
+  String get adjustmentPostedMsg;
+
+  /// Add Line button label
+  ///
+  /// In en, this message translates to:
+  /// **'Add Line'**
+  String get addLineBtn;
+
+  /// Subtitle on New Stock Transfer screen
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer inventory batches between internal warehouses'**
+  String get transfersSubtitle;
+
+  /// Saving draft button state
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get savingDraft;
+
+  /// Save and Dispatch button label
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Dispatch'**
+  String get saveAndDispatch;
+
+  /// Dispatching button state
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatching...'**
+  String get dispatching;
+
+  /// Card title for Transfer Locations
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Locations'**
+  String get transferLocations;
+
+  /// Transfer Date field label
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Date'**
+  String get transferDateLabel;
+
+  /// Source Warehouse field label
+  ///
+  /// In en, this message translates to:
+  /// **'Source Warehouse'**
+  String get sourceWarehouseLabel;
+
+  /// Placeholder for Source Warehouse
+  ///
+  /// In en, this message translates to:
+  /// **'Select source warehouse'**
+  String get selectSourceWarehouse;
+
+  /// Placeholder for Destination Warehouse
+  ///
+  /// In en, this message translates to:
+  /// **'Select destination warehouse'**
+  String get selectDestinationWarehouse;
+
+  /// Suffix shown on source warehouse in destination dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'(Source)'**
+  String get sourceTag;
+
+  /// Validation error when source and destination warehouses match
+  ///
+  /// In en, this message translates to:
+  /// **'Source and Destination warehouses must be different.'**
+  String get destinationDifferentMsg;
+
+  /// Notes field label on Stock Transfer
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Notes / Shipment Reference'**
+  String get transferNotesLabel;
+
+  /// Notes placeholder on Stock Transfer
+  ///
+  /// In en, this message translates to:
+  /// **'Waybill number, driver details, or internal transfer justification...'**
+  String get transferNotesPlaceholder;
+
+  /// Card title for Items to Transfer
+  ///
+  /// In en, this message translates to:
+  /// **'Items to Transfer'**
+  String get itemsToTransferTitle;
+
+  /// Button to add a transfer line
+  ///
+  /// In en, this message translates to:
+  /// **'Add Item Line'**
+  String get addItemLine;
+
+  /// Source Available column header
+  ///
+  /// In en, this message translates to:
+  /// **'SOURCE AVAILABLE'**
+  String get sourceAvailableCol;
+
+  /// Transfer Quantity column header
+  ///
+  /// In en, this message translates to:
+  /// **'TRANSFER QUANTITY'**
+  String get transferQuantityCol;
+
+  /// Dropdown prompt for selecting transfer item
+  ///
+  /// In en, this message translates to:
+  /// **'Select item...'**
+  String get selectItemPrompt;
+
+  /// Warning when transfer qty exceeds source available
+  ///
+  /// In en, this message translates to:
+  /// **'Exceeds available stock'**
+  String get exceedsAvailableStock;
+
+  /// Total Units summary label
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL UNITS'**
+  String get totalUnitsCol;
+
+  /// Info banner at bottom of Stock Transfer summary
+  ///
+  /// In en, this message translates to:
+  /// **'Stock will be credited out of source warehouse upon dispatch (in-transit status) and added to destination warehouse upon confirmation of delivery receipt.'**
+  String get stockImpactNote;
+
+  /// Validation error when removing last transfer line
+  ///
+  /// In en, this message translates to:
+  /// **'At least one transfer line is required.'**
+  String get atLeastOneTransferLineMsg;
+
+  /// Validation error when a transfer line has no item
+  ///
+  /// In en, this message translates to:
+  /// **'Please select an item for each transfer line.'**
+  String get selectItemEachLineMsg;
+
+  /// Validation warning for duplicate items in transfer
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate items detected in transfer lines. Please consolidate quantities into a single line.'**
+  String get duplicateTransferItemMsg;
+
+  /// Validation error when transfer exceeds stock
+  ///
+  /// In en, this message translates to:
+  /// **'One or more items exceed available quantity in the source warehouse.'**
+  String get insufficientTransferStockMsg;
+
+  /// Success message after saving draft transfer
+  ///
+  /// In en, this message translates to:
+  /// **'Draft stock transfer created successfully.'**
+  String get transferDraftSavedMsg;
+
+  /// Success message after dispatching transfer
+  ///
+  /// In en, this message translates to:
+  /// **'Stock transfer dispatched successfully. Stock moved to in-transit.'**
+  String get transferDispatchedMsg;
+
+  /// Page title for Expense Reimbursement Claims
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Reimbursement Claims'**
+  String get expenseClaimsTitle;
+
+  /// Subtitle for Expense Reimbursement Claims
+  ///
+  /// In en, this message translates to:
+  /// **'Review, approve, and reimburse employee corporate expenses'**
+  String get expenseClaimsSubtitle;
+
+  /// Header button for New Expense Claim
+  ///
+  /// In en, this message translates to:
+  /// **'New Expense Claim'**
+  String get newExpenseClaimBtn;
+
+  /// KPI label Posted Spend
+  ///
+  /// In en, this message translates to:
+  /// **'POSTED SPEND'**
+  String get postedSpendLabel;
+
+  /// KPI subtext for Posted Spend
+  ///
+  /// In en, this message translates to:
+  /// **'Recognized GL expense'**
+  String get recognizedGlExpense;
+
+  /// KPI label Awaiting Approval
+  ///
+  /// In en, this message translates to:
+  /// **'AWAITING APPROVAL'**
+  String get awaitingApprovalLabel;
+
+  /// KPI subtext suffix for Awaiting Approval
+  ///
+  /// In en, this message translates to:
+  /// **'claim(s) pending review'**
+  String get claimsPendingReviewSuffix;
+
+  /// KPI label Owed to Employees
+  ///
+  /// In en, this message translates to:
+  /// **'OWED TO EMPLOYEES'**
+  String get owedToEmployeesLabel;
+
+  /// KPI subtext suffix for Owed to Employees
+  ///
+  /// In en, this message translates to:
+  /// **'approved claim(s)'**
+  String get approvedClaimsSuffix;
+
+  /// KPI label Top Expense Category
+  ///
+  /// In en, this message translates to:
+  /// **'TOP EXPENSE CATEGORY'**
+  String get topExpenseCategoryLabel;
+
+  /// Search input placeholder on Expenses list
+  ///
+  /// In en, this message translates to:
+  /// **'Search expense #, claimant, payee, description...'**
+  String get searchExpenseHint;
+
+  /// All Statuses dropdown option
+  ///
+  /// In en, this message translates to:
+  /// **'All Statuses'**
+  String get allStatuses;
+
+  /// Claimant / Payee column header
+  ///
+  /// In en, this message translates to:
+  /// **'Claimant / Payee'**
+  String get claimantPayeeCol;
+
+  /// Category / Description column header
+  ///
+  /// In en, this message translates to:
+  /// **'Category / Description'**
+  String get categoryDescriptionCol;
+
+  /// Net amount column header
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get netCol;
+
+  /// Empty state title on Expenses list
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses found'**
+  String get noExpensesFoundTitle;
+
+  /// Empty state description on Expenses list
+  ///
+  /// In en, this message translates to:
+  /// **'There are no expense claims matching your selected tab or filter criteria.'**
+  String get noExpensesFoundDesc;
+
+  /// Empty state CTA button on Expenses list
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Claim'**
+  String get createNewClaimBtn;
+
+  /// Bulk reject button label
+  ///
+  /// In en, this message translates to:
+  /// **'Reject Selected'**
+  String get rejectSelectedBtn;
+
+  /// Reimburse modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Reimburse Approved Employee Claims'**
+  String get reimburseModalTitle;
+
+  /// Reimburse modal bank account field label
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Bank / Cash Account'**
+  String get paymentBankCashAccount;
+
+  /// Reimburse modal confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm & Reimburse'**
+  String get confirmAndReimburse;
+
+  /// Expense detail modal attachments heading
+  ///
+  /// In en, this message translates to:
+  /// **'Attached Receipts & Invoices'**
+  String get attachedReceiptsTitle;
+
+  /// Expense detail modal approval history heading
+  ///
+  /// In en, this message translates to:
+  /// **'Approval History'**
+  String get approvalHistoryTitle;
+
+  /// Rejection reason field label
+  ///
+  /// In en, this message translates to:
+  /// **'Rejection Reason'**
+  String get rejectionReasonLabel;
+
+  /// Back link on New Expense Claim
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Expenses'**
+  String get backToExpenses;
+
+  /// Subtitle on New Expense Claim
+  ///
+  /// In en, this message translates to:
+  /// **'Submit expenditures for company reimbursement or record direct company spending'**
+  String get claimSubtitle;
+
+  /// Policy alert banner title
+  ///
+  /// In en, this message translates to:
+  /// **'Corporate Expense Policy Notice'**
+  String get policyNoticeTitle;
+
+  /// Policy alert prefix for missing receipt
+  ///
+  /// In en, this message translates to:
+  /// **'Missing Receipt Requirement:'**
+  String get missingReceiptNotice;
+
+  /// Policy alert prefix for limit exceeded
+  ///
+  /// In en, this message translates to:
+  /// **'Per-Claim Limit Exceeded:'**
+  String get perClaimLimitNotice;
+
+  /// Policy alert banner hint
+  ///
+  /// In en, this message translates to:
+  /// **'Please upload receipts in the right panel or adjust item amounts to comply with expense limits.'**
+  String get policyAlertHint;
+
+  /// Segmented toggle label
+  ///
+  /// In en, this message translates to:
+  /// **'EXPENSE PAYMENT TYPE:'**
+  String get expensePaymentTypeLabel;
+
+  /// Employee-Reimbursable segment title
+  ///
+  /// In en, this message translates to:
+  /// **'Employee-Reimbursable'**
+  String get employeeReimbursableTitle;
+
+  /// Employee-Reimbursable segment subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Claim for out-of-pocket spend to be paid back'**
+  String get employeeReimbursableDesc;
+
+  /// Company-Paid segment title
+  ///
+  /// In en, this message translates to:
+  /// **'Company-Paid'**
+  String get companyPaidTitle;
+
+  /// Company-Paid segment subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Paid directly from corporate bank, cash, or card'**
+  String get companyPaidDesc;
+
+  /// Employee dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Employee (Claimant)'**
+  String get employeeClaimantLabel;
+
+  /// Bank account dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Paid From (Bank / Cash / Card)'**
+  String get paidFromAccountLabel;
+
+  /// Merchant / Payee Name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Merchant / Payee Name'**
+  String get merchantPayeeLabel;
+
+  /// Merchant placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Emirates Airlines, ADNOC Fuel, Zoom...'**
+  String get merchantPlaceholder;
+
+  /// Expense Date field label
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Date'**
+  String get expenseDateLabel;
+
+  /// Expense Line Items card title
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Line Items'**
+  String get expenseLineItemsTitle;
+
+  /// Expense Line Items card subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Specify categories, descriptions, amounts, and VAT codes'**
+  String get expenseLineItemsSubtitle;
+
+  /// Billable Customer column
+  ///
+  /// In en, this message translates to:
+  /// **'Billable Customer'**
+  String get billableCustomerCol;
+
+  /// VAT Code column
+  ///
+  /// In en, this message translates to:
+  /// **'VAT Code'**
+  String get vatCodeCol;
+
+  /// Recoverable VAT row
+  ///
+  /// In en, this message translates to:
+  /// **'Recoverable Input VAT'**
+  String get recoverableVatLabel;
+
+  /// Receipt Upload card title
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt Upload'**
+  String get receiptUploadTitle;
+
+  /// Receipt Upload card subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Attach receipt photo or PDF invoice for policy validation'**
+  String get receiptUploadSubtitle;
+
+  /// Drop zone text
+  ///
+  /// In en, this message translates to:
+  /// **'Drag & drop receipt files here, or'**
+  String get dragDropReceiptText;
+
+  /// Browse Files button
+  ///
+  /// In en, this message translates to:
+  /// **'Browse Files'**
+  String get browseFilesBtn;
+
+  /// Approval Flow card title
+  ///
+  /// In en, this message translates to:
+  /// **'Approval Flow'**
+  String get approvalFlowTitle;
+
+  /// Approval Flow card subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Configured approval pathway based on spend threshold'**
+  String get approvalFlowSubtitle;
+
+  /// Step 1 title
+  ///
+  /// In en, this message translates to:
+  /// **'Line Manager Approval'**
+  String get lineManagerApprovalTitle;
+
+  /// Step 1 subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Departmental verification of expenditure'**
+  String get lineManagerApprovalDesc;
+
+  /// Step 2 title
+  ///
+  /// In en, this message translates to:
+  /// **'Finance Review'**
+  String get financeReviewTitle;
+
+  /// Step 2 required text
+  ///
+  /// In en, this message translates to:
+  /// **'Required (Claim > AED 2,000)'**
+  String get financeRequiredDesc;
+
+  /// Step 2 bypassed text
+  ///
+  /// In en, this message translates to:
+  /// **'Bypassed (Claim ≤ AED 2,000)'**
+  String get financeNotRequiredDesc;
+
+  /// Step 3 title
+  ///
+  /// In en, this message translates to:
+  /// **'Posting & Settlement'**
+  String get postingSettlementTitle;
+
+  /// Step 3 company paid desc
+  ///
+  /// In en, this message translates to:
+  /// **'Direct General Ledger posting'**
+  String get postDirectGlDesc;
+
+  /// Step 3 employee reimbursable desc
+  ///
+  /// In en, this message translates to:
+  /// **'Queued for employee reimbursement'**
+  String get batchReimbursementDesc;
+
+  /// Journal preview subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated General Ledger entries on posting'**
+  String get simulatedGlSubtitle;
+
+  /// Empty journal preview message
+  ///
+  /// In en, this message translates to:
+  /// **'Enter expense line amounts to preview journal entries.'**
+  String get enterItemsToPreview;
+
+  /// Subtitle on Chart of Accounts screen
+  ///
+  /// In en, this message translates to:
+  /// **'Create and review manual double-entry journal vouchers'**
+  String get coaSubtitle;
+
+  /// Classification table column header
+  ///
+  /// In en, this message translates to:
+  /// **'CLASSIFICATION'**
+  String get classificationCol;
+
+  /// Classification label for group accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Header Group'**
+  String get headerGroupLabel;
+
+  /// Default classification label for leaf accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Transactional'**
+  String get transactionalLabel;
+
+  /// Inactive status badge label
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get statusInactive;
+
+  /// Import Accounts button label
+  ///
+  /// In en, this message translates to:
+  /// **'Import Accounts'**
+  String get importAccountsBtn;
+
+  /// Subtitle on Journal Entries screen
+  ///
+  /// In en, this message translates to:
+  /// **'Create and review manual double-entry journal vouchers'**
+  String get journalsSubtitle;
+
+  /// Source filter label
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get sourceLabel;
+
+  /// Voucher number column header
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher #'**
+  String get voucherNumberCol;
+
+  /// Pagination summary
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {count} of {total} entries (Page {page} of {totalPages})'**
+  String showingEntriesPage(int count, int total, int page, int totalPages);
+
+  /// Previous page button
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get previousLabel;
+
+  /// Journal Entry detail modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Journal Entry'**
+  String get journalEntryTitle;
+
+  /// Exchange rate label
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get rateLabel;
+
+  /// Reversal Of label
+  ///
+  /// In en, this message translates to:
+  /// **'Reversal Of'**
+  String get reversalOfLabel;
+
+  /// Referenced entry number
+  ///
+  /// In en, this message translates to:
+  /// **'Entry #{id}'**
+  String entryNumberLabel(int id);
+
+  /// Journal Lines section heading
+  ///
+  /// In en, this message translates to:
+  /// **'Journal Lines'**
+  String get journalLinesTitle;
+
+  /// Post Entry button label
+  ///
+  /// In en, this message translates to:
+  /// **'Post Entry'**
+  String get postThisEntryLabel;
+
+  /// Reversal button label
+  ///
+  /// In en, this message translates to:
+  /// **'Reversal'**
+  String get reversalLabel;
+
+  /// Reverse Journal modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse Journal'**
+  String get reverseJournalTitle;
+
+  /// Warning shown before reversing a journal entry
+  ///
+  /// In en, this message translates to:
+  /// **'This action will mark this entry as VOID and create a linked reversing double-entry transaction.'**
+  String get reversalWarningMsg;
+
+  /// Reversal reason input label
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for Reversal (Optional):'**
+  String get reversalReasonLabel;
+
+  /// Reversal reason placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Invoicing error, customer return'**
+  String get reversalReasonPlaceholder;
+
+  /// Confirm Reversal button label
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Reversal'**
+  String get confirmReversalBtn;
+
+  /// Confirmation message before posting draft journal entry
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to post journal entry {entryNo}?'**
+  String confirmPostJournalMsg(String entryNo);
+
+  /// Success message after posting journal entry
+  ///
+  /// In en, this message translates to:
+  /// **'Journal entry {entryNo} posted successfully.'**
+  String journalEntryPostedMsg(String entryNo);
+
+  /// Success message after reversing journal entry
+  ///
+  /// In en, this message translates to:
+  /// **'Reversal entry {entryNo} created and original entry voided.'**
+  String journalEntryReversedMsg(String entryNo);
+
+  /// View lines tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'View lines'**
+  String get viewLinesTooltip;
+
+  /// Edit draft entry tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Draft Entry'**
+  String get editDraftEntryTooltip;
+
+  /// Reverse button label
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse'**
+  String get reverseBtn;
+
+  /// Post button label
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get postBtn;
+
+  /// Journal source type MANUAL
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get sourceTypeManual;
+
+  /// Journal source type INVOICE
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Invoice'**
+  String get sourceTypeInvoice;
+
+  /// Journal source type BILL
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor Bill'**
+  String get sourceTypeBill;
+
+  /// Journal source type RECEIPT
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Receipt'**
+  String get sourceTypeReceipt;
+
+  /// Journal source type PAYMENT
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor Payment'**
+  String get sourceTypePayment;
+
+  /// Journal source type CREDIT_NOTE
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Note'**
+  String get sourceTypeCreditNote;
+
+  /// Journal source type EXPENSE
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Claim'**
+  String get sourceTypeExpense;
+
+  /// Journal source type REIMBURSEMENT
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Reimbursement'**
+  String get sourceTypeReimbursement;
+
+  /// Journal source type STOCK_ADJUSTMENT
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Adjustment'**
+  String get sourceTypeStockAdjustment;
+
+  /// Journal source type STOCK_TRANSFER
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Transfer'**
+  String get sourceTypeStockTransfer;
+
+  /// Journal source type OPENING
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Balance'**
+  String get sourceTypeOpening;
+
+  /// Journal source type CLOSING
+  ///
+  /// In en, this message translates to:
+  /// **'Period Closing'**
+  String get sourceTypeClosing;
+
+  /// Voucher Header card title
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher Header'**
+  String get voucherHeaderTitle;
+
+  /// Reference input placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. INV-902, Bank Adv'**
+  String get referencePlaceholder;
+
+  /// Add Line button label
+  ///
+  /// In en, this message translates to:
+  /// **'Add Line'**
+  String get addEntryLineBtn;
+
+  /// GL Account dropdown placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'-- Select GL Account --'**
+  String get selectGlAccountPlaceholder;
+
+  /// Cost Center all option placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'-- All --'**
+  String get allOptionPlaceholder;
+
+  /// Balanced journal status badge
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced (Total: {total})'**
+  String balancedWithTotalMsg(String total);
+
+  /// Out of balance journal status badge
+  ///
+  /// In en, this message translates to:
+  /// **'Out of balance by {diff}'**
+  String outOfBalanceByMsg(String diff);
+
+  /// Empty amounts journal status badge
+  ///
+  /// In en, this message translates to:
+  /// **'Enter debit and credit amounts'**
+  String get enterDebitCreditMsg;
+
+  /// Warning when attempting to edit non-draft journal
+  ///
+  /// In en, this message translates to:
+  /// **'Only DRAFT journal entries can be edited. Current status: {status}'**
+  String onlyDraftEditableMsg(String status);
+
+  /// Success message after saving/posting journal entry
+  ///
+  /// In en, this message translates to:
+  /// **'Journal entry {entryNo} successfully {action}.'**
+  String journalEntrySavedMsg(String entryNo, String action);
+
+  /// Action verb posted
+  ///
+  /// In en, this message translates to:
+  /// **'posted'**
+  String get actionPosted;
+
+  /// Action verb updated
+  ///
+  /// In en, this message translates to:
+  /// **'updated'**
+  String get actionUpdated;
+
+  /// Action verb saved as draft
+  ///
+  /// In en, this message translates to:
+  /// **'saved as draft'**
+  String get actionSavedAsDraft;
+
+  /// Entry Date field label
+  ///
+  /// In en, this message translates to:
+  /// **'Entry Date'**
+  String get entryDateLabel;
+
+  /// General Ledger Enquiry page title
+  ///
+  /// In en, this message translates to:
+  /// **'General Ledger Enquiry'**
+  String get ledgerEnquiryTitle;
+
+  /// General Ledger Enquiry subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed transaction ledger with running balance'**
+  String get ledgerEnquirySubtitle;
+
+  /// Generate Report button label
+  ///
+  /// In en, this message translates to:
+  /// **'Generate Report'**
+  String get generateReportBtn;
+
+  /// Opening balance subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Before {date}'**
+  String beforeDateLabel(String date);
+
+  /// Closing balance subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'As of {date} ({balance})'**
+  String closingBalanceAsOfLabel(String date, String balance);
+
+  /// Period debits subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Sum of debits'**
+  String get sumOfDebitsLabel;
+
+  /// Period credits subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Sum of credits'**
+  String get sumOfCreditsLabel;
+
+  /// Ledger table Voucher / Entry No column
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher / Entry No'**
+  String get voucherEntryNoCol;
+
+  /// Loading message for ledger report
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating general ledger balances...'**
+  String get calculatingLedgerMsg;
+
+  /// Company Profile page title
+  ///
+  /// In en, this message translates to:
+  /// **'Company Identity & Legal Setup'**
+  String get companyIdentityTitle;
+
+  /// Company Profile page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Configure registered entity details, TRN, and accounting currency'**
+  String get companyIdentitySubtitle;
+
+  /// Placeholder text when no company logo is uploaded
+  ///
+  /// In en, this message translates to:
+  /// **'No Logo'**
+  String get noLogoLabel;
+
+  /// Company logo upload hint
+  ///
+  /// In en, this message translates to:
+  /// **'Upload PNG or JPEG (max 2 MB)'**
+  String get logoHintMsg;
+
+  /// Upload Logo button label
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Logo'**
+  String get uploadLogoBtn;
+
+  /// Change Logo button label
+  ///
+  /// In en, this message translates to:
+  /// **'Change Logo'**
+  String get changeLogoBtn;
+
+  /// Remove Logo button label
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Logo'**
+  String get removeLogoBtn;
+
+  /// Invalid logo file type error
+  ///
+  /// In en, this message translates to:
+  /// **'Only PNG and JPEG images are allowed.'**
+  String get logoInvalidTypeMsg;
+
+  /// Logo file too large error
+  ///
+  /// In en, this message translates to:
+  /// **'Logo file size must not exceed 2 MB.'**
+  String get logoTooLargeMsg;
+
+  /// TRN / VAT Registration No. label
+  ///
+  /// In en, this message translates to:
+  /// **'TRN / VAT Registration No.'**
+  String get trnVatLabel;
+
+  /// Base Accounting Currency field label
+  ///
+  /// In en, this message translates to:
+  /// **'Base Accounting Currency'**
+  String get baseAccountingCurrencyLabel;
+
+  /// Corporate Email field label
+  ///
+  /// In en, this message translates to:
+  /// **'Corporate Email'**
+  String get corporateEmailLabel;
+
+  /// Registered Office Address field label
+  ///
+  /// In en, this message translates to:
+  /// **'Registered Office Address'**
+  String get registeredOfficeAddressLabel;
+
+  /// Allow negative stock checkbox label
+  ///
+  /// In en, this message translates to:
+  /// **'Allow negative stock balances on outbound movements & invoices'**
+  String get allowNegativeStockDesc;
+
+  /// Save Company Profile button label
+  ///
+  /// In en, this message translates to:
+  /// **'Save Company Profile'**
+  String get saveCompanyProfileBtn;
+
+  /// Saving company profile button label
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get savingCompanyProfileBtn;
+
+  /// Success message after saving company profile
+  ///
+  /// In en, this message translates to:
+  /// **'Company profile and logo saved successfully'**
+  String get companyProfileSavedMsg;
+
+  /// Country AE
+  ///
+  /// In en, this message translates to:
+  /// **'United Arab Emirates (AE)'**
+  String get countryAE;
+
+  /// Country SA
+  ///
+  /// In en, this message translates to:
+  /// **'Saudi Arabia (SA)'**
+  String get countrySA;
+
+  /// Country US
+  ///
+  /// In en, this message translates to:
+  /// **'United States (US)'**
+  String get countryUS;
+
+  /// Country GB
+  ///
+  /// In en, this message translates to:
+  /// **'United Kingdom (GB)'**
+  String get countryGB;
+
+  /// Currency AED
+  ///
+  /// In en, this message translates to:
+  /// **'AED - UAE Dirham'**
+  String get currencyAED;
+
+  /// Currency SAR
+  ///
+  /// In en, this message translates to:
+  /// **'SAR - Saudi Riyal'**
+  String get currencySAR;
+
+  /// Currency USD
+  ///
+  /// In en, this message translates to:
+  /// **'USD - US Dollar'**
+  String get currencyUSD;
+
+  /// Currency EUR
+  ///
+  /// In en, this message translates to:
+  /// **'EUR - Euro'**
+  String get currencyEUR;
+
+  /// Currency GBP
+  ///
+  /// In en, this message translates to:
+  /// **'GBP - British Pound'**
+  String get currencyGBP;
+
+  /// January
+  ///
+  /// In en, this message translates to:
+  /// **'January'**
+  String get month1;
+
+  /// February
+  ///
+  /// In en, this message translates to:
+  /// **'February'**
+  String get month2;
+
+  /// March
+  ///
+  /// In en, this message translates to:
+  /// **'March'**
+  String get month3;
+
+  /// April
+  ///
+  /// In en, this message translates to:
+  /// **'April'**
+  String get month4;
+
+  /// May
+  ///
+  /// In en, this message translates to:
+  /// **'May'**
+  String get month5;
+
+  /// June
+  ///
+  /// In en, this message translates to:
+  /// **'June'**
+  String get month6;
+
+  /// July
+  ///
+  /// In en, this message translates to:
+  /// **'July'**
+  String get month7;
+
+  /// August
+  ///
+  /// In en, this message translates to:
+  /// **'August'**
+  String get month8;
+
+  /// September
+  ///
+  /// In en, this message translates to:
+  /// **'September'**
+  String get month9;
+
+  /// October
+  ///
+  /// In en, this message translates to:
+  /// **'October'**
+  String get month10;
+
+  /// November
+  ///
+  /// In en, this message translates to:
+  /// **'November'**
+  String get month11;
+
+  /// December
+  ///
+  /// In en, this message translates to:
+  /// **'December'**
+  String get month12;
+
+  /// Dashboard loading message
+  ///
+  /// In en, this message translates to:
+  /// **'Consolidating enterprise metrics...'**
+  String get consolidatingMetricsMsg;
+
+  /// Dashboard error fallback message
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load dashboard data.'**
+  String get failedToLoadDashboardMsg;
+
+  /// Empty state for monthly revenue vs expenses chart
+  ///
+  /// In en, this message translates to:
+  /// **'No monthly financial data available.'**
+  String get noMonthlyDataMsg;
+
+  /// P&L period subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'For the period {from} to {to}'**
+  String forThePeriodMsg(String from, String to);
+
+  /// Generating report button label
+  ///
+  /// In en, this message translates to:
+  /// **'Generating...'**
+  String get generatingBtn;
+
+  /// Report export error message
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed'**
+  String get exportFailedMsg;
+
+  /// Report export success message
+  ///
+  /// In en, this message translates to:
+  /// **'Report exported successfully as {format}'**
+  String reportExportedMsg(String format);
+
+  /// Report load error fallback
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load report data.'**
+  String get failedToLoadReportMsg;
+
+  /// Empty section message in P&L
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions in this period.'**
+  String get noReportLinesMsg;
+
+  /// VAT 201 Box # column header
+  ///
+  /// In en, this message translates to:
+  /// **'Box #'**
+  String get vatBoxNoHeader;
+
+  /// VAT 201 Taxable Amount column header
+  ///
+  /// In en, this message translates to:
+  /// **'Taxable Amount ({currency})'**
+  String vatTaxableAmountHeader(String currency);
+
+  /// VAT 201 Tax column header
+  ///
+  /// In en, this message translates to:
+  /// **'Tax ({currency})'**
+  String vatTaxHeader(String currency);
+
+  /// VAT 201 Sales section header
+  ///
+  /// In en, this message translates to:
+  /// **'VAT ON SALES AND ALL OTHER OUTPUTS'**
+  String get vatOnSalesSection;
+
+  /// VAT 201 Box 1a
+  ///
+  /// In en, this message translates to:
+  /// **'Standard Rated Supplies (5%)'**
+  String get vatStandardRatedSupplies;
+
+  /// VAT 201 Box 2
+  ///
+  /// In en, this message translates to:
+  /// **'Supplies subject to the reverse charge provisions'**
+  String get vatReverseChargeSupplies;
+
+  /// VAT 201 Box 3
+  ///
+  /// In en, this message translates to:
+  /// **'Zero Rated Supplies (0%)'**
+  String get vatZeroRatedSupplies;
+
+  /// VAT 201 Box 4
+  ///
+  /// In en, this message translates to:
+  /// **'Exempt Supplies'**
+  String get vatExemptSupplies;
+
+  /// VAT 201 Total Output VAT
+  ///
+  /// In en, this message translates to:
+  /// **'Total Output Tax Due'**
+  String get vatTotalOutputTaxDue;
+
+  /// VAT 201 Expenses section header
+  ///
+  /// In en, this message translates to:
+  /// **'VAT ON EXPENSES AND ALL OTHER INPUTS'**
+  String get vatOnExpensesSection;
+
+  /// VAT 201 Box 1g
+  ///
+  /// In en, this message translates to:
+  /// **'Standard Rated Expenses (5%)'**
+  String get vatStandardRatedExpenses;
+
+  /// VAT 201 Total Input VAT
+  ///
+  /// In en, this message translates to:
+  /// **'Total Recoverable Input Tax'**
+  String get vatTotalRecoverableInputTax;
+
+  /// VAT 201 Box 13 Net VAT
+  ///
+  /// In en, this message translates to:
+  /// **'BOX 13: NET VAT PAYABLE / (RECOVERABLE)'**
+  String get vatBox13NetVat;
+
+  /// Filter period subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Period: {from} - {to}'**
+  String filterPeriodLabel(String from, String to);
+
+  /// Stock Valuation report title
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory Stock Valuation'**
+  String get stockValuationTitle;
+
+  /// SKU Code column header
+  ///
+  /// In en, this message translates to:
+  /// **'SKU Code'**
+  String get skuCodeCol;
+
+  /// Item Name column header
+  ///
+  /// In en, this message translates to:
+  /// **'Item Name'**
+  String get itemNameCol;
+
+  /// Qty On Hand column header
+  ///
+  /// In en, this message translates to:
+  /// **'Qty On Hand'**
+  String get qtyOnHandCol;
+
+  /// Avg Cost column header
+  ///
+  /// In en, this message translates to:
+  /// **'Avg Cost'**
+  String get avgCostCol;
+
+  /// Total Stock Valuation column header
+  ///
+  /// In en, this message translates to:
+  /// **'Total Stock Valuation ({currency})'**
+  String totalValuationCol(String currency);
+
+  /// Grand total inventory valuation row
+  ///
+  /// In en, this message translates to:
+  /// **'GRAND TOTAL INVENTORY VALUATION ({count} items)'**
+  String grandTotalValuationLabel(int count);
+
+  /// Stock valuation subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse: {warehouse} | As of Date: {date}'**
+  String warehouseAsOfSubtitle(String warehouse, String date);
+
+  /// Short quantity label for mobile card
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get qtyShortLabel;
+
+  /// Stock Overview loading message
+  ///
+  /// In en, this message translates to:
+  /// **'Loading inventory stock summary...'**
+  String get loadingStockSummaryMsg;
+
+  /// Stock Overview error message
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load stock summary.'**
+  String get failedToLoadStockMsg;
+
+  /// Stock Ledger modal error message
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load stock movements.'**
+  String get failedToLoadMovementsMsg;
+
+  /// All account types filter
+  ///
+  /// In en, this message translates to:
+  /// **'All Types'**
+  String get allTypes;
+
+  /// Empty state for Chart of Accounts
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts found.'**
+  String get noAccountsFound;
+
+  /// Root level parent option in account modal
+  ///
+  /// In en, this message translates to:
+  /// **'-- Root Level (Top-level group) --'**
+  String get rootLevelOption;
+
+  /// Saving state button label
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get savingAccount;
+
+  /// Button to pick a CSV file
+  ///
+  /// In en, this message translates to:
+  /// **'Choose CSV File'**
+  String get pickCsvFile;
+
+  /// Help text for COA CSV import
+  ///
+  /// In en, this message translates to:
+  /// **'Upload or paste CSV with columns: Code, Name, AccountType, NormalBalance, SubType. Allowed types: ASSET, LIABILITY, EQUITY, INCOME, EXPENSE.'**
+  String get importCoaHelpText;
+
+  /// CSV row valid status
+  ///
+  /// In en, this message translates to:
+  /// **'Valid'**
+  String get validStatus;
+
+  /// CSV row invalid status
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid'**
+  String get invalidStatus;
+
+  /// CSV row imported status
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get importedStatus;
+
+  /// CSV row failed status
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get failedStatus;
+
+  /// CSV row ready note
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for import'**
+  String get readyForImport;
+
+  /// Asset account type label
+  ///
+  /// In en, this message translates to:
+  /// **'Asset'**
+  String get accountTypeAsset;
+
+  /// Liability account type label
+  ///
+  /// In en, this message translates to:
+  /// **'Liability'**
+  String get accountTypeLiability;
+
+  /// Equity account type label
+  ///
+  /// In en, this message translates to:
+  /// **'Equity'**
+  String get accountTypeEquity;
+
+  /// Income account type label
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get accountTypeIncome;
+
+  /// Expense account type label
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get accountTypeExpense;
 }
 
 class _AppLocalizationsDelegate

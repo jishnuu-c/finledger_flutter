@@ -33,7 +33,7 @@ import 'package:finledger/features/banking/presentation/widgets/import_statement
 import 'package:finledger/features/banking/presentation/widgets/create_bank_entry_modal.dart';
 import 'package:finledger/features/banking/data/models/banking_models.dart';
 import 'package:finledger/features/sales/presentation/widgets/invoice_pdf_preview_dialog.dart';
-import 'package:finledger/features/sales/data/services/sales_service.dart';
+import 'package:finledger/features/sales/data/models/sales_models.dart';
 import 'package:finledger/features/expenses/data/services/expense_service.dart';
 import 'package:finledger/features/accounting/presentation/widgets/new_account_dialog.dart';
 import 'package:finledger/features/crm/presentation/widgets/convert_customer_dialog.dart';
@@ -308,10 +308,34 @@ void main() {
         tester.view.resetPhysicalSize();
         tester.view.resetDevicePixelRatio();
       });
-      final salesService = SalesService();
-      final invoices = await salesService.getInvoices();
+      const sampleInvoice = Invoice(
+        id: 412,
+        invoiceNo: 'INV-2026-0412',
+        customerId: 1,
+        customerName: 'Al Noor Facilities Mgmt',
+        customerTrn: '100234567800003',
+        customerAddress: 'Dubai, UAE',
+        invoiceDate: '2026-10-29',
+        dueDate: '2026-11-28',
+        subtotal: 40500.00,
+        taxTotal: 2025.00,
+        total: 42525.00,
+        balanceDue: 42525.00,
+        status: 'SENT',
+        lines: [
+          InvoiceLine(
+            itemCode: 'BSB-AP500',
+            description: 'HEPA Air Purifier 500',
+            quantity: 10,
+            unitPrice: 3200.00,
+            discountPct: 5,
+            taxAmount: 1520.00,
+            lineTotal: 30400.00,
+          ),
+        ],
+      );
       await tester.pumpWidget(buildTestApp(
-        InvoicePdfPreviewDialog(invoice: invoices.first),
+        const InvoicePdfPreviewDialog(invoice: sampleInvoice),
       ));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

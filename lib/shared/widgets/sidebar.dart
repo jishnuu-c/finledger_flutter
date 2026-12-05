@@ -1,33 +1,51 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/theme/app_colors.dart';
+import 'package:provider/provider.dart' as legacy_provider;
+import '../../core/auth/permission_helper.dart';
 import '../../core/localization/locale_provider.dart';
+import '../../core/services/token_service.dart';
+import '../../core/theme/app_colors.dart';
+import '../../features/auth/presentation/providers/auth_provider.dart';
+import '../../features/auth/presentation/widgets/change_password_modal.dart';
+import 'has_permission.dart';
 import 'language_switcher.dart';
 
 class NavSection {
   final String? title; // If null, renders as standalone top item (e.g. Dashboard)
   final List<NavSubItem> items;
+  final List<String> requiredPermissions;
 
-  const NavSection({this.title, required this.items});
+  const NavSection({
+    this.title,
+    required this.items,
+    this.requiredPermissions = const [],
+  });
 
   String? getLocalizedTitle(BuildContext context) {
     if (title == null) return null;
     final l = context.l10n;
     switch (title) {
-      case 'CRM':
-        return l.crm;
-      case 'SALES':
-        return l.sales;
-      case 'PURCHASES':
-        return l.purchases;
-      case 'INVENTORY':
-        return l.inventory;
-      case 'EXPENSES':
-        return l.expensesSection;
-      case 'ACCOUNTING':
-        return l.accounting;
-      case 'BANKING':
-        return l.banking;
+      case 'OVERVIEW':
+        return l.navOverviewLabel;
+      case 'BANKING & TREASURY':
+        return l.navBankingTreasuryLabel;
+      case 'FINANCIAL REPORTS':
+        return l.navFinancialReportsLabel;
+      case 'CRM & PIPELINE':
+        return l.navCrmPipelineLabel;
+      case 'SALES & ACCOUNTS RECEIVABLE':
+        return l.navSalesArLabel;
+      case 'PURCHASES & ACCOUNTS PAYABLE':
+        return l.navPurchasesApLabel;
+      case 'INVENTORY & STOCK':
+        return l.navInventoryStockLabel;
+      case 'EXPENSES & APPROVALS':
+        return l.navExpensesApprovalsLabel;
+      case 'GENERAL LEDGER':
+        return l.navGeneralLedgerLabel;
+      case 'ADMINISTRATION':
+        return l.navAdministrationLabel;
       default:
         return title;
     }
@@ -39,62 +57,170 @@ class NavSubItem {
   final String label;
   final String route;
   final IconData? icon;
+  final List<String> requiredPermissions;
 
   const NavSubItem({
     required this.id,
     required this.label,
     required this.route,
     this.icon,
+    this.requiredPermissions = const [],
   });
 
   String getLocalizedLabel(BuildContext context) {
     final l = context.l10n;
     switch (id) {
       case 'dashboard':
-        return l.dashboard;
-      case 'crm_leads':
-        return l.leads;
-      case 'crm_pipeline':
-        return l.pipeline;
-      case 'crm_quotations':
-        return l.quotations;
-      case 'sales_customers':
-        return l.customers;
-      case 'sales_invoices':
-        return l.invoices;
-      case 'sales_receipts':
-        return l.receipts;
-      case 'purchases_vendors':
-        return l.vendors;
-      case 'purchases_bills':
-        return l.bills;
-      case 'purchases_payments':
-        return l.payments;
-      case 'inventory_items':
-        return l.itemsAndStock;
-      case 'inventory_adjustments':
-        return l.adjustments;
-      case 'inventory_transfers':
-        return l.transfers;
-      case 'expenses_list':
-        return l.expenses;
-      case 'expenses_approvals':
-        return l.approvals;
-      case 'accounting_coa':
-        return l.chartOfAccounts;
-      case 'accounting_journals':
-        return l.journalEntries;
-      case 'banking_accounts':
-        return l.bankAccounts;
+        return l.navExecutiveDashboardLabel;
       case 'banking_reconciliation':
-        return l.reconciliation;
-      case 'reports':
-        return l.reports;
-      case 'settings':
-        return l.settings;
+        return l.bankReconciliation;
+      case 'reports_pnl':
+        return l.navProfitLossLabel;
+      case 'reports_bs':
+        return l.balanceSheet;
+      case 'reports_vat':
+        return l.navVatReturnLabel;
+      case 'reports_stock':
+        return l.navStockValuationLabel;
+      case 'crm_pipeline':
+        return l.navSalesPipelineLabel;
+      case 'crm_leads':
+        return l.navLeadsManagementLabel;
+      case 'crm_new_quote':
+        return l.newQuotationLabel;
+      case 'sales_invoices':
+        return l.salesInvoicesTitle;
+      case 'sales_new_invoice':
+        return l.newTaxInvoice;
+      case 'sales_receipts':
+        return l.customerReceipts;
+      case 'sales_customers':
+        return l.navCustomerAccountsLabel;
+      case 'purchases_bills':
+        return l.vendorBills;
+      case 'purchases_new_bill':
+        return l.navNewVendorBillLabel;
+      case 'purchases_payments':
+        return l.vendorPayments;
+      case 'purchases_vendors':
+        return l.navVendorAccountsLabel;
+      case 'inventory_items':
+        return l.navStockOverviewLabel;
+      case 'inventory_adjustments':
+        return l.stockAdjustment;
+      case 'inventory_transfers':
+        return l.stockTransfer;
+      case 'expenses_list':
+        return l.navExpensesApprovalsLabel;
+      case 'expenses_approvals':
+        return l.navApprovalQueueLabel;
+      case 'expenses_new':
+        return l.newExpenseClaim;
+      case 'gl_coa':
+        return l.chartOfAccounts;
+      case 'gl_journals':
+        return l.journalEntries;
+      case 'gl_new_journal':
+        return l.newJournalEntry;
+      case 'gl_ledger':
+        return l.navLedgerEnquiryLabel;
+      case 'admin_company':
+        return l.companyProfile;
+      case 'admin_users':
+        return l.navUsersAccessLabel;
+      case 'admin_roles':
+        return l.navRolesPermissionsLabel;
+      case 'admin_fiscal':
+        return l.navFiscalYearsPeriodsLabel;
+      case 'admin_coa':
+        return l.chartOfAccounts;
+      case 'admin_setup':
+        return l.navMasterSetupLabel;
       default:
         return label;
     }
+  }
+}
+
+/// Checks if a given [NavSubItem] matches the current GoRouter location.
+bool isNavItemActive(NavSubItem item, String currentRoute) {
+  switch (item.id) {
+    case 'dashboard':
+      return currentRoute == '/dashboard' || currentRoute == '/';
+    case 'banking_reconciliation':
+      return currentRoute.startsWith('/banking');
+    case 'reports_pnl':
+      return currentRoute == '/reports/profit-loss' ||
+          currentRoute == '/reports/pnl' ||
+          currentRoute == '/reports';
+    case 'reports_bs':
+      return currentRoute == '/reports/balance-sheet';
+    case 'reports_vat':
+      return currentRoute == '/reports/vat-return';
+    case 'reports_stock':
+      return currentRoute == '/reports/stock-valuation';
+    case 'crm_pipeline':
+      return currentRoute == '/crm/pipeline' ||
+          currentRoute.startsWith('/crm/opportunities');
+    case 'crm_leads':
+      return currentRoute == '/crm/leads';
+    case 'crm_new_quote':
+      return currentRoute == '/crm/quotations/new' ||
+          currentRoute == '/crm/quotations';
+    case 'sales_invoices':
+      return currentRoute == '/sales/invoices' || currentRoute == '/sales';
+    case 'sales_new_invoice':
+      return currentRoute == '/sales/invoices/new';
+    case 'sales_receipts':
+      return currentRoute.startsWith('/sales/receipts');
+    case 'sales_customers':
+      return currentRoute == '/sales/customers';
+    case 'purchases_bills':
+      return currentRoute == '/purchases' || currentRoute == '/purchases/bills';
+    case 'purchases_new_bill':
+      return currentRoute == '/purchases/bills/new';
+    case 'purchases_payments':
+      return currentRoute.startsWith('/purchases/payments');
+    case 'purchases_vendors':
+      return currentRoute == '/purchases/vendors';
+    case 'inventory_items':
+      return currentRoute == '/inventory' || currentRoute == '/inventory/items';
+    case 'inventory_adjustments':
+      return currentRoute.startsWith('/inventory/adjustments');
+    case 'inventory_transfers':
+      return currentRoute.startsWith('/inventory/transfers');
+    case 'expenses_list':
+      return currentRoute == '/expenses';
+    case 'expenses_approvals':
+      return currentRoute == '/expenses/approvals';
+    case 'expenses_new':
+      return currentRoute == '/expenses/new';
+    case 'gl_coa':
+      return currentRoute == '/accounting' ||
+          currentRoute == '/accounting/accounts';
+    case 'gl_journals':
+      return currentRoute == '/accounting/journals' ||
+          (currentRoute.startsWith('/accounting/journals/') &&
+              currentRoute != '/accounting/journals/new');
+    case 'gl_new_journal':
+      return currentRoute == '/accounting/journals/new';
+    case 'gl_ledger':
+      return currentRoute == '/accounting/ledger';
+    case 'admin_company':
+      return currentRoute == '/settings/company' ||
+          currentRoute == '/settings';
+    case 'admin_users':
+      return currentRoute == '/settings/users';
+    case 'admin_roles':
+      return currentRoute == '/settings/roles';
+    case 'admin_fiscal':
+      return currentRoute == '/settings/fiscal-years';
+    case 'admin_coa':
+      return currentRoute == '/settings/accounts';
+    case 'admin_setup':
+      return currentRoute == '/settings/setup';
+    default:
+      return currentRoute == item.route;
   }
 }
 
@@ -110,136 +236,333 @@ class Sidebar extends StatelessWidget {
 
   static const List<NavSection> sections = [
     NavSection(
-      title: null,
+      title: 'OVERVIEW',
+      requiredPermissions: [],
       items: [
         NavSubItem(
           id: 'dashboard',
-          label: 'Dashboard',
+          label: 'Executive Dashboard',
           route: '/dashboard',
           icon: Icons.dashboard_outlined,
+          requiredPermissions: [],
         ),
       ],
     ),
     NavSection(
-      title: 'CRM',
-      items: [
-        NavSubItem(id: 'crm_leads', label: 'Leads', route: '/crm/leads'),
-        NavSubItem(id: 'crm_pipeline', label: 'Pipeline', route: '/crm/pipeline'),
-        NavSubItem(id: 'crm_quotations', label: 'Quotations', route: '/crm/quotations'),
-      ],
-    ),
-    NavSection(
-      title: 'SALES',
-      items: [
-        NavSubItem(id: 'sales_customers', label: 'Customers', route: '/sales/customers'),
-        NavSubItem(id: 'sales_invoices', label: 'Invoices', route: '/sales/invoices'),
-        NavSubItem(id: 'sales_receipts', label: 'Receipts', route: '/sales/receipts/new'),
-      ],
-    ),
-    NavSection(
-      title: 'PURCHASES',
-      items: [
-        NavSubItem(id: 'purchases_vendors', label: 'Vendors', route: '/purchases/vendors'),
-        NavSubItem(id: 'purchases_bills', label: 'Bills', route: '/purchases/bills'),
-        NavSubItem(id: 'purchases_payments', label: 'Payments', route: '/purchases/payments/new'),
-      ],
-    ),
-    NavSection(
-      title: 'INVENTORY',
-      items: [
-        NavSubItem(id: 'inventory_items', label: 'Items & Stock', route: '/inventory/items'),
-        NavSubItem(id: 'inventory_adjustments', label: 'Adjustments', route: '/inventory/adjustments/new'),
-        NavSubItem(id: 'inventory_transfers', label: 'Transfers', route: '/inventory/transfers/new'),
-      ],
-    ),
-    NavSection(
-      title: 'EXPENSES',
-      items: [
-        NavSubItem(id: 'expenses_list', label: 'Expenses', route: '/expenses'),
-        NavSubItem(id: 'expenses_approvals', label: 'Approvals', route: '/expenses/approvals'),
-      ],
-    ),
-    NavSection(
-      title: 'ACCOUNTING',
-      items: [
-        NavSubItem(id: 'accounting_coa', label: 'Chart of Accounts', route: '/accounting/accounts'),
-        NavSubItem(id: 'accounting_journals', label: 'Journal Entries', route: '/accounting/journals'),
-      ],
-    ),
-    NavSection(
-      title: 'BANKING',
-      items: [
-        NavSubItem(id: 'banking_accounts', label: 'Bank Accounts', route: '/banking'),
-        NavSubItem(id: 'banking_reconciliation', label: 'Reconciliation', route: '/banking/reconciliation'),
-      ],
-    ),
-    NavSection(
-      title: null,
+      title: 'BANKING & TREASURY',
+      requiredPermissions: ['BANK_RECONCILE'],
       items: [
         NavSubItem(
-          id: 'reports',
-          label: 'Reports',
-          route: '/reports',
-          icon: Icons.bar_chart_outlined,
+          id: 'banking_reconciliation',
+          label: 'Bank Reconciliation',
+          route: '/banking/reconciliation',
+          icon: Icons.account_balance_outlined,
+          requiredPermissions: ['BANK_RECONCILE'],
+        ),
+      ],
+    ),
+    NavSection(
+      title: 'FINANCIAL REPORTS',
+      requiredPermissions: ['REPORT_VIEW', 'LEDGER_VIEW'],
+      items: [
+        NavSubItem(
+          id: 'reports_pnl',
+          label: 'Profit & Loss',
+          route: '/reports/profit-loss',
+          icon: Icons.trending_up_rounded,
+          requiredPermissions: ['REPORT_VIEW', 'LEDGER_VIEW'],
         ),
         NavSubItem(
-          id: 'settings',
-          label: 'Settings',
-          route: '/settings',
+          id: 'reports_bs',
+          label: 'Balance Sheet',
+          route: '/reports/balance-sheet',
+          icon: Icons.balance_outlined,
+          requiredPermissions: ['REPORT_VIEW', 'LEDGER_VIEW'],
+        ),
+        NavSubItem(
+          id: 'reports_vat',
+          label: 'VAT 201 Return',
+          route: '/reports/vat-return',
+          icon: Icons.receipt_long_outlined,
+          requiredPermissions: ['REPORT_VIEW', 'LEDGER_VIEW'],
+        ),
+        NavSubItem(
+          id: 'reports_stock',
+          label: 'Stock Valuation',
+          route: '/reports/stock-valuation',
+          icon: Icons.inventory_2_outlined,
+          requiredPermissions: ['REPORT_VIEW', 'LEDGER_VIEW'],
+        ),
+      ],
+    ),
+    NavSection(
+      title: 'CRM & PIPELINE',
+      requiredPermissions: [
+        'OPPORTUNITY_VIEW',
+        'LEAD_VIEW',
+        'QUOTATION_VIEW',
+        'CRM_VIEW_ALL',
+      ],
+      items: [
+        NavSubItem(
+          id: 'crm_pipeline',
+          label: 'Sales Pipeline',
+          route: '/crm/pipeline',
+          icon: Icons.view_kanban_outlined,
+          requiredPermissions: ['OPPORTUNITY_VIEW', 'CRM_VIEW_ALL'],
+        ),
+        NavSubItem(
+          id: 'crm_leads',
+          label: 'Leads Management',
+          route: '/crm/leads',
+          icon: Icons.track_changes_outlined,
+          requiredPermissions: ['LEAD_VIEW', 'CRM_VIEW_ALL'],
+        ),
+        NavSubItem(
+          id: 'crm_new_quote',
+          label: 'New Quotation',
+          route: '/crm/quotations/new',
+          icon: Icons.note_add_outlined,
+          requiredPermissions: [
+            'QUOTATION_CREATE',
+            'QUOTATION_VIEW',
+            'CRM_VIEW_ALL',
+          ],
+        ),
+      ],
+    ),
+    NavSection(
+      title: 'SALES & ACCOUNTS RECEIVABLE',
+      requiredPermissions: [
+        'INVOICE_VIEW',
+        'INVOICE_CREATE',
+        'RECEIPT_VIEW',
+        'CUSTOMER_VIEW',
+      ],
+      items: [
+        NavSubItem(
+          id: 'sales_invoices',
+          label: 'Sales Invoices',
+          route: '/sales/invoices',
+          icon: Icons.receipt_outlined,
+          requiredPermissions: ['INVOICE_VIEW'],
+        ),
+        NavSubItem(
+          id: 'sales_new_invoice',
+          label: 'New Tax Invoice',
+          route: '/sales/invoices/new',
+          icon: Icons.add_circle_outline_rounded,
+          requiredPermissions: ['INVOICE_CREATE'],
+        ),
+        NavSubItem(
+          id: 'sales_receipts',
+          label: 'Customer Receipts',
+          route: '/sales/receipts/new',
+          icon: Icons.credit_card_outlined,
+          requiredPermissions: ['RECEIPT_CREATE', 'RECEIPT_VIEW'],
+        ),
+        NavSubItem(
+          id: 'sales_customers',
+          label: 'Customer Accounts',
+          route: '/sales/customers',
+          icon: Icons.people_outline_rounded,
+          requiredPermissions: ['CUSTOMER_VIEW'],
+        ),
+      ],
+    ),
+    NavSection(
+      title: 'PURCHASES & ACCOUNTS PAYABLE',
+      requiredPermissions: [
+        'BILL_VIEW',
+        'BILL_CREATE',
+        'PAYMENT_VIEW',
+        'VENDOR_VIEW',
+      ],
+      items: [
+        NavSubItem(
+          id: 'purchases_bills',
+          label: 'Vendor Bills',
+          route: '/purchases/bills',
+          icon: Icons.move_to_inbox_outlined,
+          requiredPermissions: ['BILL_VIEW'],
+        ),
+        NavSubItem(
+          id: 'purchases_new_bill',
+          label: 'New Vendor Bill',
+          route: '/purchases/bills/new',
+          icon: Icons.add_circle_outline_rounded,
+          requiredPermissions: ['BILL_CREATE'],
+        ),
+        NavSubItem(
+          id: 'purchases_payments',
+          label: 'Vendor Payments',
+          route: '/purchases/payments/new',
+          icon: Icons.payments_outlined,
+          requiredPermissions: ['PAYMENT_CREATE', 'PAYMENT_VIEW'],
+        ),
+        NavSubItem(
+          id: 'purchases_vendors',
+          label: 'Vendor Accounts',
+          route: '/purchases/vendors',
+          icon: Icons.business_outlined,
+          requiredPermissions: ['VENDOR_VIEW'],
+        ),
+      ],
+    ),
+    NavSection(
+      title: 'INVENTORY & STOCK',
+      requiredPermissions: ['ITEM_VIEW', 'STOCK_ADJUST', 'STOCK_TRANSFER'],
+      items: [
+        NavSubItem(
+          id: 'inventory_items',
+          label: 'Stock Overview',
+          route: '/inventory/items',
+          icon: Icons.inventory_2_outlined,
+          requiredPermissions: ['ITEM_VIEW'],
+        ),
+        NavSubItem(
+          id: 'inventory_adjustments',
+          label: 'Stock Adjustment',
+          route: '/inventory/adjustments/new',
+          icon: Icons.balance_outlined,
+          requiredPermissions: ['STOCK_ADJUST'],
+        ),
+        NavSubItem(
+          id: 'inventory_transfers',
+          label: 'Stock Transfer',
+          route: '/inventory/transfers/new',
+          icon: Icons.swap_horiz_rounded,
+          requiredPermissions: ['STOCK_TRANSFER'],
+        ),
+      ],
+    ),
+    NavSection(
+      title: 'EXPENSES & APPROVALS',
+      requiredPermissions: [
+        'EXPENSE_VIEW',
+        'EXPENSE_CREATE',
+        'EXPENSE_APPROVE',
+        'EXPENSE_REIMBURSE',
+      ],
+      items: [
+        NavSubItem(
+          id: 'expenses_list',
+          label: 'Expenses & Approvals',
+          route: '/expenses',
+          icon: Icons.receipt_long_outlined,
+          requiredPermissions: [],
+        ),
+        NavSubItem(
+          id: 'expenses_approvals',
+          label: 'Approval Queue',
+          route: '/expenses/approvals',
+          icon: Icons.check_circle_outline_rounded,
+          requiredPermissions: ['EXPENSE_APPROVE'],
+        ),
+        NavSubItem(
+          id: 'expenses_new',
+          label: 'New Expense Claim',
+          route: '/expenses/new',
+          icon: Icons.add_circle_outline_rounded,
+          requiredPermissions: ['EXPENSE_CREATE'],
+        ),
+      ],
+    ),
+    NavSection(
+      title: 'GENERAL LEDGER',
+      requiredPermissions: [
+        'JOURNAL_VIEW',
+        'JOURNAL_CREATE',
+        'LEDGER_VIEW',
+        'ACCOUNT_VIEW',
+      ],
+      items: [
+        NavSubItem(
+          id: 'gl_coa',
+          label: 'Chart of Accounts',
+          route: '/accounting/accounts',
+          icon: Icons.account_tree_outlined,
+          requiredPermissions: ['ACCOUNT_VIEW'],
+        ),
+        NavSubItem(
+          id: 'gl_journals',
+          label: 'Journal Entries',
+          route: '/accounting/journals',
+          icon: Icons.menu_book_outlined,
+          requiredPermissions: ['JOURNAL_VIEW'],
+        ),
+        NavSubItem(
+          id: 'gl_new_journal',
+          label: 'New Journal Entry',
+          route: '/accounting/journals/new',
+          icon: Icons.edit_note_rounded,
+          requiredPermissions: ['JOURNAL_CREATE'],
+        ),
+        NavSubItem(
+          id: 'gl_ledger',
+          label: 'General Ledger Enquiry',
+          route: '/accounting/ledger',
+          icon: Icons.query_stats_rounded,
+          requiredPermissions: ['LEDGER_VIEW'],
+        ),
+      ],
+    ),
+    NavSection(
+      title: 'ADMINISTRATION',
+      requiredPermissions: [
+        'COMPANY_VIEW',
+        'SETTINGS_VIEW',
+        'SETTINGS_EDIT',
+        'USER_VIEW',
+        'ROLE_VIEW',
+        'ACCOUNT_VIEW',
+      ],
+      items: [
+        NavSubItem(
+          id: 'admin_company',
+          label: 'Company Profile',
+          route: '/settings/company',
+          icon: Icons.account_balance_outlined,
+          requiredPermissions: ['COMPANY_VIEW', 'SETTINGS_EDIT'],
+        ),
+        NavSubItem(
+          id: 'admin_users',
+          label: 'Users & Access',
+          route: '/settings/users',
+          icon: Icons.person_outline_rounded,
+          requiredPermissions: ['USER_VIEW', 'SETTINGS_EDIT'],
+        ),
+        NavSubItem(
+          id: 'admin_roles',
+          label: 'Roles & Permissions',
+          route: '/settings/roles',
+          icon: Icons.vpn_key_outlined,
+          requiredPermissions: ['ROLE_VIEW', 'SETTINGS_EDIT'],
+        ),
+        NavSubItem(
+          id: 'admin_fiscal',
+          label: 'Fiscal Years & Periods',
+          route: '/settings/fiscal-years',
+          icon: Icons.calendar_today_outlined,
+          requiredPermissions: ['SETTINGS_VIEW', 'SETTINGS_EDIT', 'ACCOUNT_VIEW'],
+        ),
+        NavSubItem(
+          id: 'admin_coa',
+          label: 'Chart of Accounts',
+          route: '/settings/accounts',
+          icon: Icons.account_tree_outlined,
+          requiredPermissions: ['ACCOUNT_VIEW', 'SETTINGS_EDIT'],
+        ),
+        NavSubItem(
+          id: 'admin_setup',
+          label: 'Banks, Tax & Master Setup',
+          route: '/settings/setup',
           icon: Icons.settings_outlined,
+          requiredPermissions: ['SETTINGS_EDIT', 'COMPANY_VIEW'],
         ),
       ],
     ),
   ];
-
-  bool _isItemActive(NavSubItem item, String currentRoute) {
-    switch (item.id) {
-      case 'dashboard':
-        return currentRoute == '/dashboard' || currentRoute == '/';
-      case 'crm_leads':
-        return currentRoute == '/crm/leads';
-      case 'crm_pipeline':
-        return currentRoute == '/crm/pipeline' || currentRoute.startsWith('/crm/opportunities');
-      case 'crm_quotations':
-        return currentRoute == '/crm/quotations';
-      case 'sales_customers':
-        return currentRoute == '/sales/customers';
-      case 'sales_invoices':
-        return currentRoute == '/sales/invoices' || currentRoute == '/sales/invoices/new';
-      case 'sales_receipts':
-        return currentRoute.startsWith('/sales/receipts');
-      case 'purchases_vendors':
-        return currentRoute == '/purchases/vendors';
-      case 'purchases_bills':
-        return currentRoute == '/purchases' || currentRoute == '/purchases/bills';
-      case 'purchases_payments':
-        return currentRoute.startsWith('/purchases/payments');
-      case 'inventory_items':
-        return currentRoute == '/inventory' || currentRoute == '/inventory/items';
-      case 'inventory_adjustments':
-        return currentRoute.startsWith('/inventory/adjustments');
-      case 'inventory_transfers':
-        return currentRoute.startsWith('/inventory/transfers');
-      case 'expenses_list':
-        return currentRoute == '/expenses' || currentRoute == '/expenses/new';
-      case 'expenses_approvals':
-        return currentRoute == '/expenses/approvals';
-      case 'accounting_coa':
-        return currentRoute == '/accounting' || currentRoute == '/accounting/accounts';
-      case 'accounting_journals':
-        return currentRoute.startsWith('/accounting/journals');
-      case 'banking_accounts':
-        return currentRoute == '/banking' || currentRoute == '/banking/accounts';
-      case 'banking_reconciliation':
-        return currentRoute.startsWith('/banking/reconciliation');
-      case 'reports':
-        return currentRoute.startsWith('/reports');
-      case 'settings':
-        return currentRoute.startsWith('/settings');
-      default:
-        return currentRoute == item.route;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -263,36 +586,54 @@ class Sidebar extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Logo & Collapse header
           _buildHeader(context),
-
-          // Scrollable Navigation Items
           Expanded(
             child: ListView(
               padding: const EdgeInsetsDirectional.symmetric(vertical: 8),
               children: [
-                for (final section in sections) ...[
-                  if (section.title != null && !isCollapsed)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 5),
-                      child: Text(
-                        section.getLocalizedTitle(context) ?? section.title!,
-                        style: const TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.sidebarGroupLabel,
-                          letterSpacing: 0.9,
-                        ),
-                      ),
+                for (final section in sections)
+                  HasPermission.any(
+                    permissions: section.requiredPermissions,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (section.title != null && !isCollapsed)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              16,
+                              14,
+                              16,
+                              5,
+                            ),
+                            child: Text(
+                              (section.getLocalizedTitle(context) ??
+                                      section.title!)
+                                  .toUpperCase(),
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.sidebarGroupLabel,
+                                letterSpacing: 0.9,
+                              ),
+                            ),
+                          ),
+                        for (final item in section.items)
+                          HasPermission.any(
+                            permissions: item.requiredPermissions,
+                            child: _buildNavItem(
+                              context,
+                              item,
+                              currentRoute,
+                              section.title != null,
+                            ),
+                          ),
+                      ],
                     ),
-                  for (final item in section.items)
-                    _buildNavItem(context, item, currentRoute, section.title != null),
-                ],
+                  ),
               ],
             ),
           ),
-
-          // Bottom Collapse Toggle & Language Selector
           _buildFooter(context),
         ],
       ),
@@ -311,8 +652,9 @@ class Sidebar extends StatelessWidget {
         ),
       ),
       child: Row(
-        mainAxisAlignment:
-            isCollapsed ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: isCollapsed
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.spaceBetween,
         children: [
           if (!isCollapsed) ...[
             Flexible(
@@ -320,29 +662,33 @@ class Sidebar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 26,
-                    height: 26,
-                    margin: const EdgeInsetsDirectional.only(end: 8),
+                    width: 32,
+                    height: 32,
+                    margin: const EdgeInsetsDirectional.only(end: 10),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
-                      borderRadius: BorderRadius.circular(6),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF2563EB), Color(0xFF38BDF8)],
+                      ),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Center(
                       child: Text(
-                        'F',
+                        'FL',
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
-                          fontSize: 15,
+                          fontSize: 13.5,
                         ),
                       ),
                     ),
                   ),
-                  const Flexible(
+                  Flexible(
                     child: Text(
-                      'FinLedger',
-                      style: TextStyle(
-                        fontSize: 17,
+                      context.l10n.appTitle,
+                      style: const TextStyle(
+                        fontSize: 16.5,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
                         letterSpacing: -0.3,
@@ -350,13 +696,20 @@ class Sidebar extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 6),
                   Container(
-                    width: 5,
-                    height: 5,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF38BDF8),
-                      shape: BoxShape.circle,
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E293B),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      context.l10n.erpVersionTag,
+                      style: const TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF94A3B8),
+                      ),
                     ),
                   ),
                 ],
@@ -411,8 +764,13 @@ class Sidebar extends StatelessWidget {
     );
   }
 
-  Widget _buildNavItem(BuildContext context, NavSubItem item, String currentRoute, bool isSubItem) {
-    final isSelected = _isItemActive(item, currentRoute);
+  Widget _buildNavItem(
+    BuildContext context,
+    NavSubItem item,
+    String currentRoute,
+    bool isSubItem,
+  ) {
+    final isSelected = isNavItemActive(item, currentRoute);
     final displayLabel = item.getLocalizedLabel(context);
     final isDashboard = item.id == 'dashboard';
 
@@ -426,7 +784,6 @@ class Sidebar extends StatelessWidget {
         waitDuration: const Duration(milliseconds: 300),
         child: InkWell(
           onTap: () {
-            // Dismiss drawer on mobile if open
             if (Scaffold.maybeOf(context)?.isDrawerOpen ?? false) {
               Navigator.of(context).pop();
             }
@@ -447,8 +804,9 @@ class Sidebar extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Row(
-              mainAxisAlignment:
-                  isCollapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
+              mainAxisAlignment: isCollapsed
+                  ? MainAxisAlignment.center
+                  : MainAxisAlignment.start,
               children: [
                 if (item.icon != null) ...[
                   Icon(
@@ -507,16 +865,18 @@ class Sidebar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Segmented language switcher inside navigation drawer
           LanguageSwitcher.drawerToggle(),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Flexible(
+              Flexible(
                 child: Text(
-                  'FinLedger v2.0',
-                  style: TextStyle(fontSize: 10, color: AppColors.sidebarGroupLabel),
+                  context.l10n.finLedgerVersion,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppColors.sidebarGroupLabel,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -536,6 +896,258 @@ class Sidebar extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Mobile-First Material 3 [NavigationDrawer] housing all ERP modules,
+/// secondary workflows, Settings, Language Switcher, and Sign Out.
+class AppNavigationDrawer extends ConsumerWidget {
+  const AppNavigationDrawer({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    String currentRoute = '/';
+    try {
+      currentRoute = GoRouterState.of(context).matchedLocation;
+    } catch (_) {
+      currentRoute = '/';
+    }
+
+    TokenService? tokenService;
+    try {
+      tokenService = legacy_provider.Provider.of<TokenService>(context, listen: true);
+    } on legacy_provider.ProviderNotFoundException {
+      try {
+        tokenService = ref.read(tokenServiceProvider);
+      } catch (_) {
+        tokenService = null;
+      }
+    } catch (_) {
+      tokenService = null;
+    }
+
+    final granted = ref.watch(permissionsProvider);
+    final effectivePerms = (tokenService?.currentUser != null)
+        ? tokenService!.permissionSet
+        : granted;
+
+    bool hasAny(List<String> req) =>
+        req.isEmpty || req.any(effectivePerms.contains);
+
+    final user = tokenService?.currentUser;
+    final company = user?.company;
+    final l = context.l10n;
+
+    // Build flat ordered destination list aligned with NavigationDrawer indices
+    final visibleDestinations = <NavSubItem>[];
+    final drawerChildren = <Widget>[
+      // Dark navy Brand & User Summary Header
+      Container(
+        margin: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 10),
+        padding: const EdgeInsetsDirectional.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.sidebarBackground,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: AppColors.primaryLight,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Center(
+                child: Text(
+                  'F',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    company?.name ?? l.appTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    user != null
+                        ? '${user.fullName} • ${user.role}'
+                        : l.tagline,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.sidebarText,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ];
+
+    int? selectedIndex;
+    int runningIndex = 0;
+
+    for (final section in Sidebar.sections) {
+      if (!hasAny(section.requiredPermissions)) continue;
+
+      final visibleItems = section.items
+          .where((item) => hasAny(item.requiredPermissions))
+          .toList();
+
+      if (visibleItems.isEmpty) continue;
+
+      final sectionTitle = section.getLocalizedTitle(context);
+      if (sectionTitle != null) {
+        drawerChildren.add(
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 12, 20, 6),
+            child: Text(
+              sectionTitle.toUpperCase(),
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textMuted,
+                letterSpacing: 0.7,
+              ),
+            ),
+          ),
+        );
+      } else {
+        drawerChildren.add(const Divider(indent: 20, endIndent: 20));
+      }
+
+      for (final item in visibleItems) {
+        if (isNavItemActive(item, currentRoute)) {
+          selectedIndex = runningIndex;
+        }
+        visibleDestinations.add(item);
+        drawerChildren.add(
+          NavigationDrawerDestination(
+            icon: Icon(item.icon ?? Icons.circle_outlined, size: 20),
+            selectedIcon: Icon(
+              item.icon ?? Icons.circle,
+              size: 20,
+              color: AppColors.primary,
+            ),
+            label: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 196),
+              child: Text(
+                item.getLocalizedLabel(context),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+        );
+        runningIndex++;
+      }
+    }
+
+    // Language Switcher Section + Sign Out Footer inside Drawer
+    drawerChildren.addAll([
+      const SizedBox(height: 8),
+      const Divider(indent: 20, endIndent: 20),
+      Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 20, 6),
+        child: Text(
+          l.languageLabel,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textMuted,
+            letterSpacing: 0.7,
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 16, vertical: 4),
+        child: LanguageSwitcher.drawerToggle(),
+      ),
+      const SizedBox(height: 8),
+      if (tokenService != null && tokenService.isAuthenticated) ...[
+        Padding(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
+          child: OutlinedButton.icon(
+            onPressed: () {
+              final nav = Navigator.of(context);
+              final parentContext = nav.context;
+              nav.pop();
+              ChangePasswordModal.show(parentContext);
+            },
+            icon: const Icon(
+              Icons.key_rounded,
+              size: 17,
+              color: AppColors.textPrimary,
+            ),
+            label: Text(l.changePassword),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
+          child: OutlinedButton.icon(
+            onPressed: () async {
+              Navigator.of(context).pop();
+              await tokenService!.clearTokens();
+              if (context.mounted) {
+                context.go('/login');
+              }
+            },
+            icon: const Icon(Icons.logout_rounded, size: 17, color: AppColors.error),
+            label: Text(
+              l.signOut,
+              style: const TextStyle(color: AppColors.error),
+            ),
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: AppColors.error.withValues(alpha: 0.35)),
+            ),
+          ),
+        ),
+      ],
+      Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 16),
+        child: Text(
+          l.finLedgerVersion,
+          style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+        ),
+      ),
+    ]);
+
+    return NavigationDrawer(
+      backgroundColor: AppColors.cardBackground,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: AppColors.primarySurface,
+      selectedIndex: selectedIndex,
+      onDestinationSelected: (index) {
+        if (index < 0 || index >= visibleDestinations.length) return;
+        final target = visibleDestinations[index];
+        Navigator.of(context).pop();
+        if (currentRoute != target.route) {
+          context.go(target.route);
+        }
+      },
+      children: drawerChildren,
     );
   }
 }

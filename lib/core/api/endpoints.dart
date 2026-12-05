@@ -2,6 +2,8 @@ class Endpoints {
   static const String defaultBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'http://192.168.1.201:8080/api/v1',
+    // defaultValue: 'http://192.168.1.142:8080/api/v1',
+    // defaultValue: 'http://103.199.210.172:8080/api/v1',
   );
 
   // Auth
@@ -9,12 +11,15 @@ class Endpoints {
   static const String refresh = '/auth/refresh';
   static const String logout = '/auth/logout';
   static const String me = '/auth/me';
+  static const String changePassword = '/auth/change-password';
 
   // Dashboard
   static const String dashboardSummary = '/dashboard/summary';
 
   // CRM
   static const String leads = '/leads';
+  static const String crmStages = '/crm/stages';
+  static const String contacts = '/contacts';
   static const String opportunities = '/opportunities';
   static const String opportunityBoard = '/opportunities/board';
   static const String activities = '/activities';
@@ -32,6 +37,7 @@ class Endpoints {
 
   // Inventory
   static const String items = '/items';
+  static const String itemCategories = '/item-categories';
   static const String itemStockSummary = '/items/stock-summary';
   static const String warehouses = '/warehouses';
   static const String stockBalances = '/stock-balances';
@@ -42,10 +48,12 @@ class Endpoints {
   static const String expenses = '/expenses';
   static const String expenseApprovals = '/expenses/approvals';
   static const String expenseCategories = '/expense-categories';
+  static const String billableExpenses = '/expenses/billable';
 
   // Accounting
   static const String accounts = '/accounts';
   static const String accountTree = '/accounts/tree';
+  static const String costCenters = '/cost-centers';
   static const String journalEntries = '/journal-entries';
   static const String generalLedger = '/reports/general-ledger';
 
@@ -70,12 +78,17 @@ class Endpoints {
 
   // Settings
   static const String companies = '/companies';
-  static const String companyProfile = '/companies/profile';
+  static const String companyCurrent = '/companies/current';
+  static const String companyCurrentLogo = '/companies/current/logo';
   static const String users = '/users';
   static const String roles = '/roles';
+  static const String rolePermissions = '/roles/permissions';
   static const String taxRates = '/tax-rates';
-  static const String fiscalYears = '/companies/fiscal-years';
-  static const String currencies = '/companies/currencies';
-  static const String numberSeries = '/companies/number-series';
-  static const String auditLogs = '/companies/audit-log';
+  static const String fiscalYears = '/fiscal-years';
+  static const String fiscalPeriods = '/fiscal-periods';
+  static const String currencies = '/currencies';
+  static const String exchangeRates = '/currencies/exchange-rates';
+  static const String expenseCategoriesAll = '/expense-categories/all';
+  static const String numberSeries = '/number-series';
+  static const String auditLogs = '/audit-logs';
 }

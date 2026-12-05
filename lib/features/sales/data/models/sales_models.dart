@@ -1,19 +1,339 @@
+class SalesPage<T> {
+  final List<T> content;
+  final int page;
+  final int size;
+  final int totalElements;
+  final int totalPages;
+
+  const SalesPage({
+    required this.content,
+    required this.page,
+    required this.size,
+    required this.totalElements,
+    required this.totalPages,
+  });
+
+  factory SalesPage.fromDynamic(
+    dynamic raw,
+    T Function(Map<String, dynamic> json) itemParser, {
+    int defaultPageSize = 15,
+  }) {
+    if (raw is Map<String, dynamic>) {
+      final list = raw['content'] as List? ?? const [];
+      final parsed = list
+          .whereType<Map<String, dynamic>>()
+          .map(itemParser)
+          .toList();
+      return SalesPage<T>(
+        content: parsed,
+        page: (raw['page'] as num?)?.toInt() ?? 0,
+        size: (raw['size'] as num?)?.toInt() ?? defaultPageSize,
+        totalElements: (raw['totalElements'] as num?)?.toInt() ?? parsed.length,
+        totalPages:
+            (raw['totalPages'] as num?)?.toInt() ?? (parsed.isEmpty ? 0 : 1),
+      );
+    }
+    if (raw is List) {
+      final parsed = raw
+          .whereType<Map<String, dynamic>>()
+          .map(itemParser)
+          .toList();
+      return SalesPage<T>(
+        content: parsed,
+        page: 0,
+        size: parsed.isEmpty ? defaultPageSize : parsed.length,
+        totalElements: parsed.length,
+        totalPages: parsed.isEmpty ? 0 : 1,
+      );
+    }
+    return SalesPage<T>(
+      content: const [],
+      page: 0,
+      size: defaultPageSize,
+      totalElements: 0,
+      totalPages: 0,
+    );
+  }
+}
+
+class SalesLineCalculationResult {
+  final double grossAmount;
+  final double discountAmount;
+  final double netAmount;
+  final double taxAmount;
+  final double lineTotal;
+
+  const SalesLineCalculationResult({
+    required this.grossAmount,
+    required this.discountAmount,
+    required this.netAmount,
+    required this.taxAmount,
+    required this.lineTotal,
+  });
+}
+
+class InvoiceCalculationSummary {
+  final double subtotal;
+  final double discountTotal;
+  final double taxTotal;
+  final double total;
+
+  const InvoiceCalculationSummary({
+    required this.subtotal,
+    required this.discountTotal,
+    required this.taxTotal,
+    required this.total,
+  });
+}
+
+/// Exact Dart port of Angular `LineTotalsCalculator` (`line-totals.calculator.ts`).
+class SalesLineCalculator {
+  const SalesLineCalculator._();
+
+  static double _round2(double value) => (value * 100).roundToDouble() / 100;
+
+  static SalesLineCalculationResult calculateLine({
+    required double quantity,
+    required double unitPrice,
+    double discountPct = 0.0,
+    double taxRatePct = 0.0,
+  }) {
+    final qty = quantity < 0 ? 0.0 : quantity;
+    final price = unitPrice < 0 ? 0.0 : unitPrice;
+    final discPct = discountPct.clamp(0.0, 100.0);
+    final taxPct = taxRatePct < 0 ? 0.0 : taxRatePct;
+
+    final gross = _round2(qty * price);
+    final discount = _round2(gross * (discPct / 100));
+    final net = _round2(gross - discount);
+    final tax = _round2(net * (taxPct / 100));
+    final total = _round2(net + tax);
+
+    return SalesLineCalculationResult(
+      grossAmount: gross,
+      discountAmount: discount,
+      netAmount: net,
+      taxAmount: tax,
+      lineTotal: total,
+    );
+  }
+
+  static InvoiceCalculationSummary calculateInvoiceTotals(
+    Iterable<
+        ({
+          double quantity,
+          double unitPrice,
+          double discountPct,
+          double taxRatePct,
+        })> lines,
+  ) {
+    double subtotal = 0.0;
+    double discountTotal = 0.0;
+    double taxTotal = 0.0;
+    double total = 0.0;
+
+    for (final l in lines) {
+      final res = calculateLine(
+        quantity: l.quantity,
+        unitPrice: l.unitPrice,
+        discountPct: l.discountPct,
+        taxRatePct: l.taxRatePct,
+      );
+      subtotal += res.netAmount;
+      discountTotal += res.discountAmount;
+      taxTotal += res.taxAmount;
+      total += res.lineTotal;
+    }
+
+    return InvoiceCalculationSummary(
+      subtotal: _round2(subtotal),
+      discountTotal: _round2(discountTotal),
+      taxTotal: _round2(taxTotal),
+      total: _round2(total),
+    );
+  }
+}
+
+class SalesAccountOption {
+  final int id;
+  final String code;
+  final String name;
+  final String accountType; // ASSET, LIABILITY, EQUITY, INCOME, EXPENSE
+  final String? subType;
+  final bool isGroup;
+  final bool isActive;
+
+  const SalesAccountOption({
+    required this.id,
+    required this.code,
+    required this.name,
+    required this.accountType,
+    this.subType,
+    this.isGroup = false,
+    this.isActive = true,
+  });
+
+  bool get isIncomeAccount =>
+      !isGroup &&
+      isActive &&
+      (accountType.toUpperCase() == 'INCOME' || code.startsWith('4'));
+
+  bool get isReceivableAccount =>
+      !isGroup &&
+      isActive &&
+      (code == '1200' ||
+          subType?.toUpperCase() == 'RECEIVABLE' ||
+          name.toLowerCase().contains('receivable') ||
+          accountType.toUpperCase() == 'ASSET');
+
+  String get displayLabel => '$code - $name';
+
+  factory SalesAccountOption.fromJson(Map<String, dynamic> json) {
+    return SalesAccountOption(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      code: json['code']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      accountType: json['accountType']?.toString() ??
+          json['type']?.toString() ??
+          'INCOME',
+      subType: json['subType']?.toString(),
+      isGroup: json['isGroup'] as bool? ?? false,
+      isActive: json['isActive'] as bool? ?? true,
+    );
+  }
+}
+
+class SalesTaxRateOption {
+  final int id;
+  final String code;
+  final String name;
+  final double rate;
+  final bool isActive;
+
+  const SalesTaxRateOption({
+    required this.id,
+    required this.code,
+    required this.name,
+    required this.rate,
+    this.isActive = true,
+  });
+
+  factory SalesTaxRateOption.fromJson(Map<String, dynamic> json) {
+    return SalesTaxRateOption(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      code: json['code']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      rate: (json['rate'] as num?)?.toDouble() ?? 0.0,
+      isActive: json['isActive'] as bool? ?? true,
+    );
+  }
+}
+
+class SalesWarehouseOption {
+  final int id;
+  final String code;
+  final String name;
+  final bool isDefault;
+  final bool isActive;
+
+  const SalesWarehouseOption({
+    required this.id,
+    required this.code,
+    required this.name,
+    this.isDefault = false,
+    this.isActive = true,
+  });
+
+  factory SalesWarehouseOption.fromJson(Map<String, dynamic> json) {
+    return SalesWarehouseOption(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      code: json['code']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      isDefault: json['isDefault'] as bool? ?? false,
+      isActive: json['isActive'] as bool? ?? true,
+    );
+  }
+}
+
+class SalesBankAccountOption {
+  final int id;
+  final String name;
+  final String accountNumber;
+  final String currencyCode;
+  final bool isActive;
+
+  const SalesBankAccountOption({
+    required this.id,
+    required this.name,
+    required this.accountNumber,
+    this.currencyCode = 'AED',
+    this.isActive = true,
+  });
+
+  factory SalesBankAccountOption.fromJson(Map<String, dynamic> json) {
+    return SalesBankAccountOption(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      name: json['name']?.toString() ?? '',
+      accountNumber: json['accountNumber']?.toString() ?? '',
+      currencyCode: json['currencyCode']?.toString() ?? 'AED',
+      isActive: json['isActive'] as bool? ?? true,
+    );
+  }
+}
+
+class BillableExpenseOption {
+  final int id;
+  final String expenseNo;
+  final String? categoryName;
+  final String description;
+  final double amount;
+  final int? taxRateId;
+  final String expenseDate;
+
+  const BillableExpenseOption({
+    required this.id,
+    this.expenseNo = '',
+    this.categoryName,
+    required this.description,
+    required this.amount,
+    this.taxRateId,
+    this.expenseDate = '',
+  });
+
+  factory BillableExpenseOption.fromJson(Map<String, dynamic> json) {
+    return BillableExpenseOption(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      expenseNo: json['expenseNo']?.toString() ?? '',
+      categoryName: json['categoryName']?.toString(),
+      description: json['description']?.toString() ?? 'Billable Expense',
+      amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+      taxRateId: (json['taxRateId'] as num?)?.toInt(),
+      expenseDate: json['expenseDate']?.toString() ?? '',
+    );
+  }
+}
+
 class Customer {
   final int id;
-  final String code; // e.g. CUST-001
-  final String name; // e.g. Al Noor Facilities Mgmt
-  final String? trn; // e.g. 100234567800003
+  final int companyId;
+  final String code;
+  final String name;
+  final String? trn;
   final String? email;
   final String? phone;
-  final String? billingAddress; // e.g. Dubai, UAE
+  final String? billingAddress;
   final String countryCode;
   final String currencyCode;
   final int paymentTermsDays;
   final double? creditLimit;
   final int arAccountId;
+  final int? accountManagerId;
+  final int? sourceLeadId;
+  final bool isActive;
 
   const Customer({
     required this.id,
+    this.companyId = 1,
     required this.code,
     required this.name,
     this.trn,
@@ -24,216 +344,410 @@ class Customer {
     this.currencyCode = 'AED',
     this.paymentTermsDays = 30,
     this.creditLimit,
-    this.arAccountId = 5, // 1200 Accounts Receivable
+    this.arAccountId = 0,
+    this.accountManagerId,
+    this.sourceLeadId,
+    this.isActive = true,
   });
 
   factory Customer.fromJson(Map<String, dynamic> json) {
     return Customer(
-      id: json['id'] as int? ?? 0,
-      code: json['code'] as String? ?? '',
-      name: json['name'] as String? ?? '',
-      trn: json['trn'] as String?,
-      email: json['email'] as String?,
-      phone: json['phone'] as String?,
-      billingAddress: json['billing_address'] as String? ?? json['billingAddress'] as String?,
-      countryCode: json['country_code'] as String? ?? json['countryCode'] as String? ?? 'AE',
-      currencyCode: json['currency_code'] as String? ?? json['currencyCode'] as String? ?? 'AED',
-      paymentTermsDays: json['payment_terms_days'] as int? ?? json['paymentTermsDays'] as int? ?? 30,
-      creditLimit: (json['credit_limit'] as num? ?? json['creditLimit'] as num?)?.toDouble(),
-      arAccountId: json['ar_account_id'] as int? ?? json['arAccountId'] as int? ?? 5,
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      companyId: (json['companyId'] as num?)?.toInt() ?? 1,
+      code: json['code']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      trn: json['trn']?.toString(),
+      email: json['email']?.toString(),
+      phone: json['phone']?.toString(),
+      billingAddress:
+          json['billingAddress']?.toString() ?? json['billing_address']?.toString(),
+      countryCode:
+          json['countryCode']?.toString() ?? json['country_code']?.toString() ?? 'AE',
+      currencyCode:
+          json['currencyCode']?.toString() ?? json['currency_code']?.toString() ?? 'AED',
+      paymentTermsDays: (json['paymentTermsDays'] as num?)?.toInt() ??
+          (json['payment_terms_days'] as num?)?.toInt() ??
+          30,
+      creditLimit: (json['creditLimit'] as num?)?.toDouble() ??
+          (json['credit_limit'] as num?)?.toDouble(),
+      arAccountId: (json['arAccountId'] as num?)?.toInt() ??
+          (json['ar_account_id'] as num?)?.toInt() ??
+          0,
+      accountManagerId: (json['accountManagerId'] as num?)?.toInt(),
+      sourceLeadId: (json['sourceLeadId'] as num?)?.toInt(),
+      isActive: json['isActive'] as bool? ?? true,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'companyId': companyId,
       'code': code,
       'name': name,
       'trn': trn,
       'email': email,
       'phone': phone,
-      'billing_address': billingAddress,
-      'country_code': countryCode,
-      'currency_code': currencyCode,
-      'payment_terms_days': paymentTermsDays,
-      'credit_limit': creditLimit,
-      'ar_account_id': arAccountId,
+      'billingAddress': billingAddress,
+      'countryCode': countryCode,
+      'currencyCode': currencyCode,
+      'paymentTermsDays': paymentTermsDays,
+      'creditLimit': creditLimit,
+      'arAccountId': arAccountId,
+      'accountManagerId': accountManagerId,
+      'sourceLeadId': sourceLeadId,
+      'isActive': isActive,
+    };
+  }
+}
+
+class CustomerRequest {
+  final String code;
+  final String name;
+  final String? trn;
+  final String? email;
+  final String? phone;
+  final String? billingAddress;
+  final String? countryCode;
+  final String currencyCode;
+  final int? paymentTermsDays;
+  final double? creditLimit;
+  final int arAccountId;
+  final bool isActive;
+
+  const CustomerRequest({
+    required this.code,
+    required this.name,
+    this.trn,
+    this.email,
+    this.phone,
+    this.billingAddress,
+    this.countryCode = 'AE',
+    this.currencyCode = 'AED',
+    this.paymentTermsDays = 30,
+    this.creditLimit,
+    required this.arAccountId,
+    this.isActive = true,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'code': code.trim().toUpperCase(),
+      'name': name.trim(),
+      if (trn != null && trn!.trim().isNotEmpty) 'trn': trn!.trim(),
+      if (email != null && email!.trim().isNotEmpty) 'email': email!.trim(),
+      if (phone != null && phone!.trim().isNotEmpty) 'phone': phone!.trim(),
+      if (billingAddress != null && billingAddress!.trim().isNotEmpty)
+        'billingAddress': billingAddress!.trim(),
+      if (countryCode != null && countryCode!.trim().isNotEmpty)
+        'countryCode': countryCode!.trim().toUpperCase(),
+      'currencyCode': currencyCode,
+      if (paymentTermsDays != null) 'paymentTermsDays': paymentTermsDays,
+      if (creditLimit != null) 'creditLimit': creditLimit,
+      'arAccountId': arAccountId,
+      'isActive': isActive,
     };
   }
 }
 
 class SalesItem {
   final int id;
-  final String code; // e.g. BSB-AP500
-  final String name; // e.g. HEPA Air Purifier 500
+  final String code;
+  final String name;
   final String itemType; // INVENTORY, SERVICE, NON_INVENTORY
-  final double unitPrice; // e.g. 3200.00
+  final String unit;
+  final double unitPrice;
   final double defaultDiscountPct;
-  final double defaultTaxRate; // 5.0
-  final double? stockAvailable; // e.g. 12.0
-  final String warehouseName; // e.g. Dubai WH
+  final double defaultTaxRate;
+  final int? taxRateId;
+  final int? incomeAccountId;
+  final int? cogsAccountId;
+  final double? stockAvailable;
+  final String warehouseName;
 
   const SalesItem({
     required this.id,
     required this.code,
     required this.name,
     this.itemType = 'INVENTORY',
+    this.unit = 'PCS',
     required this.unitPrice,
     this.defaultDiscountPct = 0.0,
     this.defaultTaxRate = 5.0,
+    this.taxRateId,
+    this.incomeAccountId,
+    this.cogsAccountId,
     this.stockAvailable,
-    this.warehouseName = 'Dubai WH',
+    this.warehouseName = '',
   });
 
-  bool get isInventory => itemType == 'INVENTORY';
+  bool get isInventory => itemType.toUpperCase() == 'INVENTORY';
+  String get sku => code;
 
   factory SalesItem.fromJson(Map<String, dynamic> json) {
     return SalesItem(
-      id: json['id'] as int? ?? 0,
-      code: json['code'] as String? ?? '',
-      name: json['name'] as String? ?? '',
-      itemType: json['item_type'] as String? ?? json['itemType'] as String? ?? 'INVENTORY',
-      unitPrice: (json['unit_price'] as num? ?? json['unitPrice'] as num? ?? 0.0).toDouble(),
-      defaultDiscountPct: (json['default_discount_pct'] as num? ?? json['defaultDiscountPct'] as num? ?? 0.0).toDouble(),
-      defaultTaxRate: (json['default_tax_rate'] as num? ?? json['defaultTaxRate'] as num? ?? 5.0).toDouble(),
-      stockAvailable: (json['stock_available'] as num? ?? json['stockAvailable'] as num?)?.toDouble(),
-      warehouseName: json['warehouse_name'] as String? ?? json['warehouseName'] as String? ?? 'Dubai WH',
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      code: json['sku']?.toString() ??
+          json['code']?.toString() ??
+          '',
+      name: json['name']?.toString() ?? '',
+      itemType: json['itemType']?.toString() ??
+          json['item_type']?.toString() ??
+          'INVENTORY',
+      unit: json['unit']?.toString() ?? 'PCS',
+      unitPrice: (json['salesPrice'] as num?)?.toDouble() ??
+          (json['unitPrice'] as num?)?.toDouble() ??
+          (json['unit_price'] as num?)?.toDouble() ??
+          0.0,
+      defaultDiscountPct: (json['defaultDiscountPct'] as num?)?.toDouble() ??
+          (json['default_discount_pct'] as num?)?.toDouble() ??
+          0.0,
+      defaultTaxRate: (json['defaultTaxRate'] as num?)?.toDouble() ??
+          (json['default_tax_rate'] as num?)?.toDouble() ??
+          5.0,
+      taxRateId: (json['taxRateId'] as num?)?.toInt(),
+      incomeAccountId: (json['incomeAccountId'] as num?)?.toInt(),
+      cogsAccountId: (json['cogsAccountId'] as num?)?.toInt(),
+      stockAvailable: (json['stockAvailable'] as num?)?.toDouble() ??
+          (json['stock_available'] as num?)?.toDouble(),
+      warehouseName: json['warehouseName']?.toString() ??
+          json['warehouse_name']?.toString() ??
+          '',
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'code': code,
+      'sku': code,
       'name': name,
-      'item_type': itemType,
-      'unit_price': unitPrice,
-      'default_discount_pct': defaultDiscountPct,
-      'default_tax_rate': defaultTaxRate,
-      'stock_available': stockAvailable,
-      'warehouse_name': warehouseName,
+      'itemType': itemType,
+      'unit': unit,
+      'salesPrice': unitPrice,
+      'defaultDiscountPct': defaultDiscountPct,
+      'defaultTaxRate': defaultTaxRate,
+      'taxRateId': taxRateId,
+      'incomeAccountId': incomeAccountId,
+      'cogsAccountId': cogsAccountId,
     };
   }
 }
 
 class InvoiceLine {
   final int? id;
+  final int? lineNo;
   final int? itemId;
-  final String itemCode; // e.g. BSB-AP500
-  final String description; // e.g. HEPA Air Purifier 500
-  final double quantity; // e.g. 10
-  final double unitPrice; // e.g. 3200.00
-  final double discountPct; // e.g. 5
-  final double taxRatePct; // e.g. 5.0
+  final String itemCode;
+  final String description;
+  final double quantity;
+  final double unitPrice;
+  final double discountPct;
+  final int? taxRateId;
+  final double taxRatePct;
   final double taxAmount;
-  final double lineTotal; // Net excl. tax
+  final double lineTotal;
+  final int accountId;
+  final int? warehouseId;
+  final int? costCenterId;
 
   const InvoiceLine({
     this.id,
+    this.lineNo,
     this.itemId,
-    required this.itemCode,
+    this.itemCode = '',
     required this.description,
     required this.quantity,
     required this.unitPrice,
     this.discountPct = 0.0,
+    this.taxRateId,
     this.taxRatePct = 5.0,
-    required this.taxAmount,
-    required this.lineTotal,
+    this.taxAmount = 0.0,
+    this.lineTotal = 0.0,
+    this.accountId = 0,
+    this.warehouseId,
+    this.costCenterId,
   });
 
   double get grossTotal => lineTotal + taxAmount;
 
-  InvoiceLine copyWith({
-    int? id,
-    int? itemId,
-    String? itemCode,
-    String? description,
-    double? quantity,
-    double? unitPrice,
-    double? discountPct,
-    double? taxRatePct,
-    double? taxAmount,
-    double? lineTotal,
-  }) {
-    return InvoiceLine(
-      id: id ?? this.id,
-      itemId: itemId ?? this.itemId,
-      itemCode: itemCode ?? this.itemCode,
-      description: description ?? this.description,
-      quantity: quantity ?? this.quantity,
-      unitPrice: unitPrice ?? this.unitPrice,
-      discountPct: discountPct ?? this.discountPct,
-      taxRatePct: taxRatePct ?? this.taxRatePct,
-      taxAmount: taxAmount ?? this.taxAmount,
-      lineTotal: lineTotal ?? this.lineTotal,
-    );
-  }
-
   factory InvoiceLine.fromJson(Map<String, dynamic> json) {
     return InvoiceLine(
-      id: json['id'] as int?,
-      itemId: json['item_id'] as int? ?? json['itemId'] as int?,
-      itemCode: json['item_code'] as String? ?? json['itemCode'] as String? ?? '',
-      description: json['description'] as String? ?? '',
-      quantity: (json['quantity'] as num? ?? 1.0).toDouble(),
-      unitPrice: (json['unit_price'] as num? ?? json['unitPrice'] as num? ?? 0.0).toDouble(),
-      discountPct: (json['discount_pct'] as num? ?? json['discountPct'] as num? ?? 0.0).toDouble(),
-      taxRatePct: (json['tax_rate_pct'] as num? ?? json['taxRatePct'] as num? ?? 5.0).toDouble(),
-      taxAmount: (json['tax_amount'] as num? ?? json['taxAmount'] as num? ?? 0.0).toDouble(),
-      lineTotal: (json['line_total'] as num? ?? json['lineTotal'] as num? ?? 0.0).toDouble(),
+      id: (json['id'] as num?)?.toInt(),
+      lineNo: (json['lineNo'] as num?)?.toInt(),
+      itemId: (json['itemId'] as num?)?.toInt() ??
+          (json['item_id'] as num?)?.toInt(),
+      itemCode:
+          json['itemCode']?.toString() ?? json['item_code']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      quantity: (json['quantity'] as num?)?.toDouble() ?? 0.0,
+      unitPrice: (json['unitPrice'] as num?)?.toDouble() ??
+          (json['unit_price'] as num?)?.toDouble() ??
+          0.0,
+      discountPct: (json['discountPct'] as num?)?.toDouble() ??
+          (json['discount_pct'] as num?)?.toDouble() ??
+          0.0,
+      taxRateId: (json['taxRateId'] as num?)?.toInt(),
+      taxRatePct: (json['taxRatePct'] as num?)?.toDouble() ??
+          (json['tax_rate_pct'] as num?)?.toDouble() ??
+          5.0,
+      taxAmount: (json['taxAmount'] as num?)?.toDouble() ??
+          (json['tax_amount'] as num?)?.toDouble() ??
+          0.0,
+      lineTotal: (json['lineTotal'] as num?)?.toDouble() ??
+          (json['line_total'] as num?)?.toDouble() ??
+          0.0,
+      accountId: (json['accountId'] as num?)?.toInt() ?? 0,
+      warehouseId: (json['warehouseId'] as num?)?.toInt(),
+      costCenterId: (json['costCenterId'] as num?)?.toInt(),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
-      'item_id': itemId,
-      'item_code': itemCode,
+      if (id != null) 'id': id,
+      if (lineNo != null) 'lineNo': lineNo,
+      if (itemId != null) 'itemId': itemId,
       'description': description,
       'quantity': quantity,
-      'unit_price': unitPrice,
-      'discount_pct': discountPct,
-      'tax_rate_pct': taxRatePct,
-      'tax_amount': taxAmount,
-      'line_total': lineTotal,
+      'unitPrice': unitPrice,
+      'discountPct': discountPct,
+      if (taxRateId != null) 'taxRateId': taxRateId,
+      'accountId': accountId,
+      if (warehouseId != null) 'warehouseId': warehouseId,
+      if (costCenterId != null) 'costCenterId': costCenterId,
+    };
+  }
+}
+
+class InvoiceLineRequest {
+  final int? lineNo;
+  final int? itemId;
+  final int? warehouseId;
+  final String description;
+  final double quantity;
+  final double unitPrice;
+  final double discountPct;
+  final int? taxRateId;
+  final int accountId;
+  final int? costCenterId;
+
+  const InvoiceLineRequest({
+    this.lineNo,
+    this.itemId,
+    this.warehouseId,
+    required this.description,
+    required this.quantity,
+    required this.unitPrice,
+    this.discountPct = 0.0,
+    this.taxRateId,
+    required this.accountId,
+    this.costCenterId,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      if (lineNo != null) 'lineNo': lineNo,
+      if (itemId != null) 'itemId': itemId,
+      if (warehouseId != null) 'warehouseId': warehouseId,
+      'description': description.trim(),
+      'quantity': quantity,
+      'unitPrice': unitPrice,
+      'discountPct': discountPct,
+      if (taxRateId != null) 'taxRateId': taxRateId,
+      'accountId': accountId,
+      if (costCenterId != null) 'costCenterId': costCenterId,
+    };
+  }
+}
+
+class InvoiceRequest {
+  final String docType; // INVOICE | CREDIT_NOTE
+  final int customerId;
+  final String invoiceDate;
+  final String? dueDate;
+  final String? currencyCode;
+  final double? exchangeRate;
+  final String? notes;
+  final int? quotationId;
+  final int? salespersonUserId;
+  final bool? send;
+  final List<InvoiceLineRequest> lines;
+
+  const InvoiceRequest({
+    this.docType = 'INVOICE',
+    required this.customerId,
+    required this.invoiceDate,
+    this.dueDate,
+    this.currencyCode = 'AED',
+    this.exchangeRate = 1.0,
+    this.notes,
+    this.quotationId,
+    this.salespersonUserId,
+    this.send,
+    required this.lines,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'docType': docType,
+      'customerId': customerId,
+      'invoiceDate': invoiceDate,
+      if (dueDate != null && dueDate!.isNotEmpty) 'dueDate': dueDate,
+      if (currencyCode != null && currencyCode!.isNotEmpty)
+        'currencyCode': currencyCode,
+      if (exchangeRate != null) 'exchangeRate': exchangeRate,
+      if (notes != null && notes!.trim().isNotEmpty) 'notes': notes!.trim(),
+      if (quotationId != null) 'quotationId': quotationId,
+      if (salespersonUserId != null) 'salespersonUserId': salespersonUserId,
+      if (send != null) 'send': send,
+      'lines': lines.map((l) => l.toJson()).toList(),
     };
   }
 }
 
 class Invoice {
   final int id;
-  final String invoiceNo; // e.g. INV-2026-0412
-  final String docType; // INVOICE, CREDIT_NOTE
+  final int companyId;
+  final String invoiceNo;
+  final String docType;
   final int customerId;
-  final String customerName; // e.g. Al Noor Facilities Mgmt
+  final String customerName;
+  final String customerCode;
   final String? customerTrn;
   final String? customerAddress;
-  final String invoiceDate; // e.g. 29-Oct-2026
-  final String paymentTerms; // e.g. Net 30
-  final String dueDate; // e.g. 28-Nov-2026 or —
-  final String currencyCode; // AED
-  final double subtotal; // e.g. 40500.00
+  final String invoiceDate;
+  final String paymentTerms;
+  final String dueDate;
+  final String currencyCode;
+  final double exchangeRate;
+  final double subtotal;
   final double discountTotal;
-  final double taxTotal; // e.g. 2025.00
-  final double total; // e.g. 42525.00
+  final double taxTotal;
+  final double total;
   final double amountPaid;
-  final double balanceDue; // e.g. 42525.00
-  final String status; // DRAFT, SENT, PARTIAL, PAID, OVERDUE, VOID
+  final double balanceDue;
+  final String status;
   final String? notes;
+  final int? quotationId;
+  final int? salespersonUserId;
+  final int? journalEntryId;
   final List<InvoiceLine> lines;
 
   const Invoice({
     required this.id,
+    this.companyId = 1,
     required this.invoiceNo,
     this.docType = 'INVOICE',
     required this.customerId,
     required this.customerName,
+    this.customerCode = '',
     this.customerTrn,
     this.customerAddress,
     required this.invoiceDate,
     this.paymentTerms = 'Net 30',
     required this.dueDate,
     this.currencyCode = 'AED',
+    this.exchangeRate = 1.0,
     required this.subtotal,
     this.discountTotal = 0.0,
     required this.taxTotal,
@@ -242,165 +756,184 @@ class Invoice {
     required this.balanceDue,
     required this.status,
     this.notes,
+    this.quotationId,
+    this.salespersonUserId,
+    this.journalEntryId,
     this.lines = const [],
   });
 
-  Invoice copyWith({
-    int? id,
-    String? invoiceNo,
-    String? docType,
-    int? customerId,
-    String? customerName,
-    String? customerTrn,
-    String? customerAddress,
-    String? invoiceDate,
-    String? paymentTerms,
-    String? dueDate,
-    String? currencyCode,
-    double? subtotal,
-    double? discountTotal,
-    double? taxTotal,
-    double? total,
-    double? amountPaid,
-    double? balanceDue,
-    String? status,
-    String? notes,
-    List<InvoiceLine>? lines,
-  }) {
-    return Invoice(
-      id: id ?? this.id,
-      invoiceNo: invoiceNo ?? this.invoiceNo,
-      docType: docType ?? this.docType,
-      customerId: customerId ?? this.customerId,
-      customerName: customerName ?? this.customerName,
-      customerTrn: customerTrn ?? this.customerTrn,
-      customerAddress: customerAddress ?? this.customerAddress,
-      invoiceDate: invoiceDate ?? this.invoiceDate,
-      paymentTerms: paymentTerms ?? this.paymentTerms,
-      dueDate: dueDate ?? this.dueDate,
-      currencyCode: currencyCode ?? this.currencyCode,
-      subtotal: subtotal ?? this.subtotal,
-      discountTotal: discountTotal ?? this.discountTotal,
-      taxTotal: taxTotal ?? this.taxTotal,
-      total: total ?? this.total,
-      amountPaid: amountPaid ?? this.amountPaid,
-      balanceDue: balanceDue ?? this.balanceDue,
-      status: status ?? this.status,
-      notes: notes ?? this.notes,
-      lines: lines ?? this.lines,
-    );
+  bool isOverdue([String? todayIso]) {
+    if (status == 'PAID' || status == 'VOID') return false;
+    final today = todayIso ?? DateTime.now().toIso8601String().substring(0, 10);
+    return dueDate.isNotEmpty &&
+        dueDate != '—' &&
+        dueDate.compareTo(today) < 0 &&
+        balanceDue > 0;
   }
 
   factory Invoice.fromJson(Map<String, dynamic> json) {
     return Invoice(
-      id: json['id'] as int? ?? 0,
-      invoiceNo: json['invoice_no'] as String? ?? json['invoiceNo'] as String? ?? '',
-      docType: json['doc_type'] as String? ?? json['docType'] as String? ?? 'INVOICE',
-      customerId: json['customer_id'] as int? ?? json['customerId'] as int? ?? 0,
-      customerName: json['customer_name'] as String? ?? json['customerName'] as String? ?? '',
-      customerTrn: json['customer_trn'] as String? ?? json['customerTrn'] as String?,
-      customerAddress: json['customer_address'] as String? ?? json['customerAddress'] as String?,
-      invoiceDate: json['invoice_date'] as String? ?? json['invoiceDate'] as String? ?? '',
-      paymentTerms: json['payment_terms'] as String? ?? json['paymentTerms'] as String? ?? 'Net 30',
-      dueDate: json['due_date'] as String? ?? json['dueDate'] as String? ?? '—',
-      currencyCode: json['currency_code'] as String? ?? json['currencyCode'] as String? ?? 'AED',
-      subtotal: (json['subtotal'] as num? ?? 0.0).toDouble(),
-      discountTotal: (json['discount_total'] as num? ?? json['discountTotal'] as num? ?? 0.0).toDouble(),
-      taxTotal: (json['tax_total'] as num? ?? json['taxTotal'] as num? ?? 0.0).toDouble(),
-      total: (json['total'] as num? ?? 0.0).toDouble(),
-      amountPaid: (json['amount_paid'] as num? ?? json['amountPaid'] as num? ?? 0.0).toDouble(),
-      balanceDue: (json['balance_due'] as num? ?? json['balanceDue'] as num? ?? 0.0).toDouble(),
-      status: json['status'] as String? ?? 'DRAFT',
-      notes: json['notes'] as String?,
-      lines: ((json['lines'] as List?) ?? [])
-          .map((l) => InvoiceLine.fromJson(l as Map<String, dynamic>))
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      companyId: (json['companyId'] as num?)?.toInt() ?? 1,
+      invoiceNo: json['invoiceNo']?.toString() ??
+          json['invoice_no']?.toString() ??
+          '',
+      docType: json['docType']?.toString() ??
+          json['doc_type']?.toString() ??
+          'INVOICE',
+      customerId: (json['customerId'] as num?)?.toInt() ??
+          (json['customer_id'] as num?)?.toInt() ??
+          0,
+      customerName: json['customerName']?.toString() ??
+          json['customer_name']?.toString() ??
+          '',
+      customerCode: json['customerCode']?.toString() ?? '',
+      customerTrn: json['customerTrn']?.toString() ??
+          json['customer_trn']?.toString(),
+      customerAddress: json['customerAddress']?.toString() ??
+          json['customer_address']?.toString(),
+      invoiceDate: json['invoiceDate']?.toString() ??
+          json['invoice_date']?.toString() ??
+          '',
+      paymentTerms: json['paymentTerms']?.toString() ??
+          json['payment_terms']?.toString() ??
+          'Net 30',
+      dueDate:
+          json['dueDate']?.toString() ?? json['due_date']?.toString() ?? '',
+      currencyCode: json['currencyCode']?.toString() ??
+          json['currency_code']?.toString() ??
+          'AED',
+      exchangeRate: (json['exchangeRate'] as num?)?.toDouble() ?? 1.0,
+      subtotal: (json['subtotal'] as num?)?.toDouble() ?? 0.0,
+      discountTotal: (json['discountTotal'] as num?)?.toDouble() ??
+          (json['discount_total'] as num?)?.toDouble() ??
+          0.0,
+      taxTotal: (json['taxTotal'] as num?)?.toDouble() ??
+          (json['tax_total'] as num?)?.toDouble() ??
+          0.0,
+      total: (json['total'] as num?)?.toDouble() ?? 0.0,
+      amountPaid: (json['amountPaid'] as num?)?.toDouble() ??
+          (json['amount_paid'] as num?)?.toDouble() ??
+          0.0,
+      balanceDue: (json['balanceDue'] as num?)?.toDouble() ??
+          (json['balance_due'] as num?)?.toDouble() ??
+          0.0,
+      status: json['status']?.toString() ?? 'DRAFT',
+      notes: json['notes']?.toString(),
+      quotationId: (json['quotationId'] as num?)?.toInt(),
+      salespersonUserId: (json['salespersonUserId'] as num?)?.toInt(),
+      journalEntryId: (json['journalEntryId'] as num?)?.toInt(),
+      lines: ((json['lines'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(InvoiceLine.fromJson)
           .toList(),
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'invoice_no': invoiceNo,
-      'doc_type': docType,
-      'customer_id': customerId,
-      'customer_name': customerName,
-      'customer_trn': customerTrn,
-      'customer_address': customerAddress,
-      'invoice_date': invoiceDate,
-      'payment_terms': paymentTerms,
-      'due_date': dueDate,
-      'currency_code': currencyCode,
-      'subtotal': subtotal,
-      'discount_total': discountTotal,
-      'tax_total': taxTotal,
-      'total': total,
-      'amount_paid': amountPaid,
-      'balance_due': balanceDue,
-      'status': status,
-      'notes': notes,
-      'lines': lines.map((l) => l.toJson()).toList(),
-    };
   }
 }
 
 class InvoiceKpis {
-  final int draftCount; // 6
-  final double unpaidAmount; // AED 271,320
-  final double overdueAmount; // AED 113,600
-  final double paidThisMonthAmount; // AED 196,450
+  final int draftCount;
+  final double unpaidAmount;
+  final double overdueAmount;
+  final double paidThisMonthAmount;
 
   const InvoiceKpis({
-    required this.draftCount,
-    required this.unpaidAmount,
-    required this.overdueAmount,
-    required this.paidThisMonthAmount,
+    this.draftCount = 0,
+    this.unpaidAmount = 0.0,
+    this.overdueAmount = 0.0,
+    this.paidThisMonthAmount = 0.0,
   });
 
-  factory InvoiceKpis.fromJson(Map<String, dynamic> json) {
+  /// Exact port of Angular `InvoiceListComponent.calculateSummary`.
+  factory InvoiceKpis.fromInvoices(
+    List<Invoice> invoices, {
+    String? todayIso,
+  }) {
+    final today = todayIso ?? DateTime.now().toIso8601String().substring(0, 10);
+    final currentYearMonth = today.substring(0, 7);
+
+    int draftCount = 0;
+    double unpaidTotal = 0.0;
+    double overdueTotal = 0.0;
+    double paidThisMonthTotal = 0.0;
+
+    for (final inv in invoices) {
+      if (inv.status == 'DRAFT') {
+        draftCount++;
+      }
+      if (inv.status != 'VOID' && inv.status != 'PAID') {
+        unpaidTotal += inv.balanceDue;
+      }
+      if (inv.status == 'OVERDUE' || inv.isOverdue(today)) {
+        overdueTotal += inv.balanceDue;
+      }
+      if (inv.invoiceDate.startsWith(currentYearMonth)) {
+        paidThisMonthTotal += inv.amountPaid;
+      }
+    }
+
     return InvoiceKpis(
-      draftCount: json['draft_count'] as int? ?? json['draftCount'] as int? ?? 0,
-      unpaidAmount: (json['unpaid_amount'] as num? ?? json['unpaidAmount'] as num? ?? 0.0).toDouble(),
-      overdueAmount: (json['overdue_amount'] as num? ?? json['overdueAmount'] as num? ?? 0.0).toDouble(),
-      paidThisMonthAmount: (json['paid_this_month_amount'] as num? ?? json['paidThisMonthAmount'] as num? ?? 0.0).toDouble(),
+      draftCount: draftCount,
+      unpaidAmount: unpaidTotal,
+      overdueAmount: overdueTotal,
+      paidThisMonthAmount: paidThisMonthTotal,
     );
   }
 }
 
 class CustomerOpenInvoice {
-  final int invoiceId;
-  final String invoiceNo; // e.g. INV-2026-0410
-  final String invoiceDate; // e.g. 25-Oct-2026
-  final double total; // e.g. 63000.00
-  final double outstanding; // e.g. 30000.00
-  final double appliedPayment; // e.g. 30000.00
+  final int id;
+  final String invoiceNo;
+  final String docType;
+  final String invoiceDate;
+  final String dueDate;
+  final String currencyCode;
+  final double total;
+  final double amountPaid;
+  final double balanceDue;
+  final double appliedPayment;
   final bool isSelected;
 
   const CustomerOpenInvoice({
-    required this.invoiceId,
+    required this.id,
     required this.invoiceNo,
+    this.docType = 'INVOICE',
     required this.invoiceDate,
+    this.dueDate = '',
+    this.currencyCode = 'AED',
     required this.total,
-    required this.outstanding,
+    this.amountPaid = 0.0,
+    required this.balanceDue,
     this.appliedPayment = 0.0,
     this.isSelected = false,
   });
 
+  int get invoiceId => id;
+  double get outstanding => balanceDue;
+
   CustomerOpenInvoice copyWith({
-    int? invoiceId,
+    int? id,
     String? invoiceNo,
+    String? docType,
     String? invoiceDate,
+    String? dueDate,
+    String? currencyCode,
     double? total,
-    double? outstanding,
+    double? amountPaid,
+    double? balanceDue,
     double? appliedPayment,
     bool? isSelected,
   }) {
     return CustomerOpenInvoice(
-      invoiceId: invoiceId ?? this.invoiceId,
+      id: id ?? this.id,
       invoiceNo: invoiceNo ?? this.invoiceNo,
+      docType: docType ?? this.docType,
       invoiceDate: invoiceDate ?? this.invoiceDate,
+      dueDate: dueDate ?? this.dueDate,
+      currencyCode: currencyCode ?? this.currencyCode,
       total: total ?? this.total,
-      outstanding: outstanding ?? this.outstanding,
+      amountPaid: amountPaid ?? this.amountPaid,
+      balanceDue: balanceDue ?? this.balanceDue,
       appliedPayment: appliedPayment ?? this.appliedPayment,
       isSelected: isSelected ?? this.isSelected,
     );
@@ -408,131 +941,186 @@ class CustomerOpenInvoice {
 
   factory CustomerOpenInvoice.fromJson(Map<String, dynamic> json) {
     return CustomerOpenInvoice(
-      invoiceId: json['invoice_id'] as int? ?? json['invoiceId'] as int? ?? 0,
-      invoiceNo: json['invoice_no'] as String? ?? json['invoiceNo'] as String? ?? '',
-      invoiceDate: json['invoice_date'] as String? ?? json['invoiceDate'] as String? ?? '',
-      total: (json['total'] as num? ?? 0.0).toDouble(),
-      outstanding: (json['outstanding'] as num? ?? 0.0).toDouble(),
-      appliedPayment: (json['applied_payment'] as num? ?? json['appliedPayment'] as num? ?? 0.0).toDouble(),
-      isSelected: json['is_selected'] as bool? ?? json['isSelected'] as bool? ?? false,
+      id: (json['id'] as num?)?.toInt() ??
+          (json['invoiceId'] as num?)?.toInt() ??
+          (json['invoice_id'] as num?)?.toInt() ??
+          0,
+      invoiceNo: json['invoiceNo']?.toString() ??
+          json['invoice_no']?.toString() ??
+          '',
+      docType: json['docType']?.toString() ?? 'INVOICE',
+      invoiceDate: json['invoiceDate']?.toString() ??
+          json['invoice_date']?.toString() ??
+          '',
+      dueDate: json['dueDate']?.toString() ??
+          json['due_date']?.toString() ??
+          '',
+      currencyCode: json['currencyCode']?.toString() ?? 'AED',
+      total: (json['total'] as num?)?.toDouble() ?? 0.0,
+      amountPaid: (json['amountPaid'] as num?)?.toDouble() ?? 0.0,
+      balanceDue: (json['balanceDue'] as num?)?.toDouble() ??
+          (json['outstanding'] as num?)?.toDouble() ??
+          0.0,
+      appliedPayment: (json['appliedPayment'] as num?)?.toDouble() ?? 0.0,
+      isSelected: json['isSelected'] as bool? ?? false,
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'invoice_id': invoiceId,
-      'invoice_no': invoiceNo,
-      'invoice_date': invoiceDate,
-      'total': total,
-      'outstanding': outstanding,
-      'applied_payment': appliedPayment,
-      'is_selected': isSelected,
-    };
-  }
-}
-
-class CustomerReceipt {
-  final int id;
-  final String receiptNo; // e.g. RCT-2026-0220
-  final int customerId;
-  final String customerName; // e.g. Riyadh Medical Centre
-  final String receiptDate; // e.g. 30-Oct-2026
-  final int depositToAccountId; // e.g. 3 (1110)
-  final String depositToAccountName; // e.g. 1110 – Emirates NBD Current
-  final String paymentMethod; // Bank Transfer, Cheque, Cash, Card
-  final String? reference; // e.g. TT-889123
-  final String currencyCode; // AED
-  final double amount; // e.g. 33000.00
-  final double appliedAmount; // e.g. 33000.00
-  final double unappliedAmount; // e.g. 0.00
-  final String status; // DRAFT, POSTED, VOID
-  final List<ReceiptAllocation> allocations;
-
-  const CustomerReceipt({
-    required this.id,
-    required this.receiptNo,
-    required this.customerId,
-    required this.customerName,
-    required this.receiptDate,
-    required this.depositToAccountId,
-    required this.depositToAccountName,
-    required this.paymentMethod,
-    this.reference,
-    this.currencyCode = 'AED',
-    required this.amount,
-    required this.appliedAmount,
-    this.unappliedAmount = 0.0,
-    this.status = 'POSTED',
-    this.allocations = const [],
-  });
-
-  factory CustomerReceipt.fromJson(Map<String, dynamic> json) {
-    return CustomerReceipt(
-      id: json['id'] as int? ?? 0,
-      receiptNo: json['receipt_no'] as String? ?? json['receiptNo'] as String? ?? '',
-      customerId: json['customer_id'] as int? ?? json['customerId'] as int? ?? 0,
-      customerName: json['customer_name'] as String? ?? json['customerName'] as String? ?? '',
-      receiptDate: json['receipt_date'] as String? ?? json['receiptDate'] as String? ?? '',
-      depositToAccountId: json['deposit_to_account_id'] as int? ?? json['depositToAccountId'] as int? ?? 3,
-      depositToAccountName: json['deposit_to_account_name'] as String? ?? json['depositToAccountName'] as String? ?? '',
-      paymentMethod: json['payment_method'] as String? ?? json['paymentMethod'] as String? ?? 'Bank Transfer',
-      reference: json['reference'] as String?,
-      currencyCode: json['currency_code'] as String? ?? json['currencyCode'] as String? ?? 'AED',
-      amount: (json['amount'] as num? ?? 0.0).toDouble(),
-      appliedAmount: (json['applied_amount'] as num? ?? json['appliedAmount'] as num? ?? 0.0).toDouble(),
-      unappliedAmount: (json['unapplied_amount'] as num? ?? json['unappliedAmount'] as num? ?? 0.0).toDouble(),
-      status: json['status'] as String? ?? 'POSTED',
-      allocations: ((json['allocations'] as List?) ?? [])
-          .map((a) => ReceiptAllocation.fromJson(a as Map<String, dynamic>))
-          .toList(),
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'receipt_no': receiptNo,
-      'customer_id': customerId,
-      'customer_name': customerName,
-      'receipt_date': receiptDate,
-      'deposit_to_account_id': depositToAccountId,
-      'deposit_to_account_name': depositToAccountName,
-      'payment_method': paymentMethod,
-      'reference': reference,
-      'currency_code': currencyCode,
-      'amount': amount,
-      'applied_amount': appliedAmount,
-      'unapplied_amount': unappliedAmount,
-      'status': status,
-      'allocations': allocations.map((a) => a.toJson()).toList(),
-    };
   }
 }
 
 class ReceiptAllocation {
+  final int? id;
   final int invoiceId;
-  final String invoiceNo;
+  final String? invoiceNo;
   final double amount;
 
   const ReceiptAllocation({
+    this.id,
     required this.invoiceId,
-    required this.invoiceNo,
+    this.invoiceNo,
     required this.amount,
   });
 
   factory ReceiptAllocation.fromJson(Map<String, dynamic> json) {
     return ReceiptAllocation(
-      invoiceId: json['invoice_id'] as int? ?? json['invoiceId'] as int? ?? 0,
-      invoiceNo: json['invoice_no'] as String? ?? json['invoiceNo'] as String? ?? '',
-      amount: (json['amount'] as num? ?? 0.0).toDouble(),
+      id: (json['id'] as num?)?.toInt(),
+      invoiceId: (json['invoiceId'] as num?)?.toInt() ??
+          (json['invoice_id'] as num?)?.toInt() ??
+          0,
+      invoiceNo:
+          json['invoiceNo']?.toString() ?? json['invoice_no']?.toString(),
+      amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
     );
   }
+}
 
-  Map<String, dynamic> toJson() {
-    return {
-      'invoice_id': invoiceId,
-      'invoice_no': invoiceNo,
-      'amount': amount,
-    };
+class ReceiptAllocationRequest {
+  final int invoiceId;
+  final double amount;
+
+  const ReceiptAllocationRequest({
+    required this.invoiceId,
+    required this.amount,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'invoiceId': invoiceId,
+        'amount': amount,
+      };
+}
+
+class ReceiptRequest {
+  final int customerId;
+  final String receiptDate;
+  final int bankAccountId;
+  final String paymentMethod; // BANK_TRANSFER | CHEQUE | CASH | CARD
+  final String? reference;
+  final String? currencyCode;
+  final double amount;
+  final double? exchangeRate;
+  final List<ReceiptAllocationRequest> allocations;
+
+  const ReceiptRequest({
+    required this.customerId,
+    required this.receiptDate,
+    required this.bankAccountId,
+    required this.paymentMethod,
+    this.reference,
+    this.currencyCode = 'AED',
+    required this.amount,
+    this.exchangeRate,
+    required this.allocations,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'customerId': customerId,
+        'receiptDate': receiptDate,
+        'bankAccountId': bankAccountId,
+        'paymentMethod': paymentMethod,
+        if (reference != null && reference!.trim().isNotEmpty)
+          'reference': reference!.trim(),
+        if (currencyCode != null && currencyCode!.isNotEmpty)
+          'currencyCode': currencyCode,
+        'amount': amount,
+        if (exchangeRate != null) 'exchangeRate': exchangeRate,
+        'allocations': allocations.map((a) => a.toJson()).toList(),
+      };
+}
+
+class CustomerReceipt {
+  final int id;
+  final int companyId;
+  final String receiptNo;
+  final int customerId;
+  final String customerName;
+  final String customerCode;
+  final String receiptDate;
+  final int bankAccountId;
+  final String bankAccountName;
+  final String paymentMethod;
+  final String? reference;
+  final String currencyCode;
+  final double amount;
+  final double unappliedAmount;
+  final String status;
+  final int? journalEntryId;
+  final List<ReceiptAllocation> allocations;
+
+  const CustomerReceipt({
+    required this.id,
+    this.companyId = 1,
+    required this.receiptNo,
+    required this.customerId,
+    required this.customerName,
+    this.customerCode = '',
+    required this.receiptDate,
+    required this.bankAccountId,
+    required this.bankAccountName,
+    required this.paymentMethod,
+    this.reference,
+    this.currencyCode = 'AED',
+    required this.amount,
+    this.unappliedAmount = 0.0,
+    this.status = 'POSTED',
+    this.journalEntryId,
+    this.allocations = const [],
+  });
+
+  double get appliedAmount => (amount - unappliedAmount).clamp(0.0, amount);
+
+  factory CustomerReceipt.fromJson(Map<String, dynamic> json) {
+    return CustomerReceipt(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      companyId: (json['companyId'] as num?)?.toInt() ?? 1,
+      receiptNo: json['receiptNo']?.toString() ??
+          json['receipt_no']?.toString() ??
+          '',
+      customerId: (json['customerId'] as num?)?.toInt() ??
+          (json['customer_id'] as num?)?.toInt() ??
+          0,
+      customerName: json['customerName']?.toString() ??
+          json['customer_name']?.toString() ??
+          '',
+      customerCode: json['customerCode']?.toString() ?? '',
+      receiptDate: json['receiptDate']?.toString() ??
+          json['receipt_date']?.toString() ??
+          '',
+      bankAccountId: (json['bankAccountId'] as num?)?.toInt() ??
+          (json['depositToAccountId'] as num?)?.toInt() ??
+          0,
+      bankAccountName: json['bankAccountName']?.toString() ??
+          json['depositToAccountName']?.toString() ??
+          '',
+      paymentMethod: json['paymentMethod']?.toString() ?? 'BANK_TRANSFER',
+      reference: json['reference']?.toString(),
+      currencyCode: json['currencyCode']?.toString() ?? 'AED',
+      amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+      unappliedAmount: (json['unappliedAmount'] as num?)?.toDouble() ?? 0.0,
+      status: json['status']?.toString() ?? 'POSTED',
+      journalEntryId: (json['journalEntryId'] as num?)?.toInt(),
+      allocations: ((json['allocations'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(ReceiptAllocation.fromJson)
+          .toList(),
+    );
   }
 }

@@ -1,6 +1,6 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../data/models/inventory_models.dart';
 import '../../data/services/inventory_service.dart';
@@ -8,17 +8,20 @@ import '../../data/services/inventory_service.dart';
 class StockLedgerModal extends StatefulWidget {
   final StockSummaryItem item;
   final InventoryService inventoryService;
+  final List<Warehouse>? warehouses;
 
   const StockLedgerModal({
     super.key,
     required this.item,
     required this.inventoryService,
+    this.warehouses,
   });
 
   static Future<void> show(
     BuildContext context, {
     required StockSummaryItem item,
     required InventoryService inventoryService,
+    List<Warehouse>? warehouses,
   }) {
     return showDialog<void>(
       context: context,
@@ -26,6 +29,7 @@ class StockLedgerModal extends StatefulWidget {
       builder: (context) => StockLedgerModal(
         item: item,
         inventoryService: inventoryService,
+        warehouses: warehouses,
       ),
     );
   }
@@ -36,12 +40,28 @@ class StockLedgerModal extends StatefulWidget {
 
 class _StockLedgerModalState extends State<StockLedgerModal> {
   late Future<List<StockMovement>> _movementsFuture;
-  String _selectedWarehouse = 'All';
-  final NumberFormat _currencyFormat = NumberFormat('#,##0.00', 'en_US');
+  List<Warehouse> _warehouses = [];
+  int? _selectedWarehouseId;
+  DateTime? _fromDate;
+  DateTime? _toDate;
+
+  final NumberFormat _currency2Format = NumberFormat('#,##0.00', 'en_US');
+  final NumberFormat _currency4Format = NumberFormat('#,##0.00##', 'en_US');
+  final NumberFormat _qtyFormat = NumberFormat('#,##0.##', 'en_US');
+  final DateFormat _apiDateFormat = DateFormat('yyyy-MM-dd');
+  final DateFormat _displayDateTimeFormat = DateFormat('dd MMM yyyy, HH:mm');
 
   @override
   void initState() {
     super.initState();
+    _warehouses = widget.warehouses ?? [];
+    if (_warehouses.isEmpty) {
+      widget.inventoryService.getWarehouses().then((list) {
+        if (mounted) {
+          setState(() => _warehouses = list);
+        }
+      });
+    }
     _loadMovements();
   }
 
@@ -49,387 +69,625 @@ class _StockLedgerModalState extends State<StockLedgerModal> {
     setState(() {
       _movementsFuture = widget.inventoryService.getItemMovements(
         widget.item.id,
-        warehouseCode: _selectedWarehouse == 'All' ? null : _selectedWarehouse,
+        warehouseId: _selectedWarehouseId,
+        fromDate: _fromDate != null ? _apiDateFormat.format(_fromDate!) : null,
+        toDate: _toDate != null ? _apiDateFormat.format(_toDate!) : null,
       );
     });
   }
 
-  Color _getMovementColor(String type) {
-    if (type.contains('IN') || type == 'PURCHASE' || type == 'OPENING') {
-      return const Color(0xFF16A34A);
+  Future<void> _pickDate({required bool isFrom}) async {
+    final initial = isFrom
+        ? (_fromDate ?? DateTime.now().subtract(const Duration(days: 30)))
+        : (_toDate ?? DateTime.now());
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        if (isFrom) {
+          _fromDate = picked;
+        } else {
+          _toDate = picked;
+        }
+      });
+      _loadMovements();
     }
-    if (type.contains('OUT') || type == 'SALE') {
-      return const Color(0xFFDC2626);
-    }
-    return const Color(0xFF2563EB);
+  }
+
+  String _formatDate(String raw) {
+    final dt = DateTime.tryParse(raw);
+    if (dt == null) return raw;
+    return _displayDateTimeFormat.format(dt.toLocal());
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final isMobile = screenWidth < 768;
 
     return Dialog(
+      backgroundColor: Colors.white,
       insetPadding: EdgeInsets.symmetric(
         horizontal: isMobile ? 12 : 32,
         vertical: isMobile ? 16 : 24,
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Container(
-        width: isMobile ? screenWidth - 24 : 960,
-        height: isMobile ? screenHeight * 0.85 : 600,
-        padding: EdgeInsets.all(isMobile ? 16 : 24),
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: isMobile ? screenWidth - 24 : 950,
+          maxHeight: screenHeight * 0.85,
+        ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-              // Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            // Modal Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 16, 16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEFF6FF),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: const Color(0xFFBFDBFE)),
-                              ),
-                              child: Text(
-                                widget.item.sku,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF2563EB),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Flexible(
-                              child: Text(
-                                widget.item.name,
-                                style: TextStyle(
-                                  fontSize: isMobile ? 15 : 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
+                        Text(
+                          l.stockMovementLedger,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF0F172A),
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Category: ${widget.item.category}  ·  Reorder Level: ${widget.item.reorderLevel} ${widget.item.unit}  ·  Avg Cost: AED ${_currencyFormat.format(widget.item.avgCost)}',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          '${widget.item.sku} \u2014 ${widget.item.name}',
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            color: Color(0xFF64748B),
+                          ),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 20),
-                    tooltip: context.l10n.close,
+                    icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8), size: 22),
+                    tooltip: l.close,
                     visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              const Divider(height: 1, color: AppColors.borderSubtle),
-              const SizedBox(height: 14),
+            ),
+            const Divider(height: 1, color: Color(0xFFE2E8F0)),
 
-              // Summary Stats + Warehouse Filter
-              if (isMobile) ...[
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
+            // Modal Filters Bar
+            Container(
+              color: const Color(0xFFF8FAFC),
+              padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24, vertical: 14),
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 10,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      _buildMiniBadge('Total On Hand', '${widget.item.onHand} ${widget.item.unit}', const Color(0xFF1E293B)),
-                      const SizedBox(width: 8),
-                      _buildMiniBadge('Dubai WH', '${widget.item.getStockForWarehouse('DXB-WH')} ${widget.item.unit}', const Color(0xFF2563EB)),
-                      const SizedBox(width: 8),
-                      _buildMiniBadge('Riyadh WH', '${widget.item.getStockForWarehouse('RUH-WH')} ${widget.item.unit}', const Color(0xFF0D9488)),
-                      const SizedBox(width: 8),
-                      _buildMiniBadge('Total Value', 'AED ${_currencyFormat.format(widget.item.stockValue)}', const Color(0xFF16A34A)),
+                      // Warehouse Dropdown
+                      Container(
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFCBD5E1)),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<int?>(
+                            value: _selectedWarehouseId,
+                            icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: Color(0xFF64748B)),
+                            style: const TextStyle(fontSize: 13, color: Color(0xFF334155)),
+                            items: [
+                              DropdownMenuItem<int?>(
+                                value: null,
+                                child: Text(l.allLocations),
+                              ),
+                              ..._warehouses.map(
+                                (w) => DropdownMenuItem<int?>(
+                                  value: w.id,
+                                  child: Text(w.name),
+                                ),
+                              ),
+                            ],
+                            onChanged: (val) {
+                              setState(() => _selectedWarehouseId = val);
+                              _loadMovements();
+                            },
+                          ),
+                        ),
+                      ),
+
+                      // From Date
+                      _DateFilterChip(
+                        label: '${l.fromLabel}:',
+                        date: _fromDate,
+                        format: _apiDateFormat,
+                        onTap: () => _pickDate(isFrom: true),
+                        onClear: _fromDate != null
+                            ? () {
+                                setState(() => _fromDate = null);
+                                _loadMovements();
+                              }
+                            : null,
+                      ),
+
+                      // To Date
+                      _DateFilterChip(
+                        label: '${l.toLabel}:',
+                        date: _toDate,
+                        format: _apiDateFormat,
+                        onTap: () => _pickDate(isFrom: false),
+                        onClear: _toDate != null
+                            ? () {
+                                setState(() => _toDate = null);
+                                _loadMovements();
+                              }
+                            : null,
+                      ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 10),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: AppColors.border),
-                      borderRadius: BorderRadius.circular(6),
-                      color: Colors.white,
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: _selectedWarehouse,
-                        icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: Color(0xFF64748B)),
-                        items: const [
-                          DropdownMenuItem(value: 'All', child: Text('All Warehouses', style: TextStyle(fontSize: 12.5))),
-                          DropdownMenuItem(value: 'DXB-WH', child: Text('Dubai WH (DXB-WH)', style: TextStyle(fontSize: 12.5))),
-                          DropdownMenuItem(value: 'RUH-WH', child: Text('Riyadh WH (RUH-WH)', style: TextStyle(fontSize: 12.5))),
-                        ],
-                        onChanged: (val) {
-                          if (val != null) {
-                            setState(() => _selectedWarehouse = val);
-                            _loadMovements();
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ] else ...[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            _buildMiniBadge('Total On Hand', '${widget.item.onHand} ${widget.item.unit}', const Color(0xFF1E293B)),
-                            const SizedBox(width: 12),
-                            _buildMiniBadge('Dubai WH', '${widget.item.getStockForWarehouse('DXB-WH')} ${widget.item.unit}', const Color(0xFF2563EB)),
-                            const SizedBox(width: 12),
-                            _buildMiniBadge('Riyadh WH', '${widget.item.getStockForWarehouse('RUH-WH')} ${widget.item.unit}', const Color(0xFF0D9488)),
-                            const SizedBox(width: 12),
-                            _buildMiniBadge('Total Value', 'AED ${_currencyFormat.format(widget.item.stockValue)}', const Color(0xFF16A34A)),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Container(
-                      height: 36,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.border),
-                        borderRadius: BorderRadius.circular(6),
-                        color: Colors.white,
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          value: _selectedWarehouse,
-                          icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: Color(0xFF64748B)),
-                          items: const [
-                            DropdownMenuItem(value: 'All', child: Text('All Warehouses', style: TextStyle(fontSize: 12.5))),
-                            DropdownMenuItem(value: 'DXB-WH', child: Text('Dubai WH (DXB-WH)', style: TextStyle(fontSize: 12.5))),
-                            DropdownMenuItem(value: 'RUH-WH', child: Text('Riyadh WH (RUH-WH)', style: TextStyle(fontSize: 12.5))),
-                          ],
-                          onChanged: (val) {
-                            if (val != null) {
-                              setState(() => _selectedWarehouse = val);
-                              _loadMovements();
-                            }
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-              const SizedBox(height: 16),
 
-              // Ledger Table
-              Expanded(
-                child: FutureBuilder<List<StockMovement>>(
-                  future: _movementsFuture,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final movements = snapshot.data ?? [];
-                    if (movements.isEmpty) {
-                      return Center(
+                  // Balance Summary
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 6,
+                    children: [
+                      RichText(
+                        text: TextSpan(
+                          style: const TextStyle(fontSize: 13, color: Color(0xFF334155)),
+                          children: [
+                            TextSpan(text: '${l.currentOnHand}: '),
+                            TextSpan(
+                              text: '${_qtyFormat.format(widget.item.onHand)} ${widget.item.unit}',
+                              style: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        ),
+                      ),
+                      RichText(
+                        text: TextSpan(
+                          style: const TextStyle(fontSize: 13, color: Color(0xFF334155)),
+                          children: [
+                            TextSpan(text: '${l.avgCostCol}: '),
+                            TextSpan(
+                              text: 'AED ${_currency4Format.format(widget.item.avgCost)}',
+                              style: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: Color(0xFFE2E8F0)),
+
+            // Modal Body
+            Flexible(
+              child: FutureBuilder<List<StockMovement>>(
+                future: _movementsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Padding(
+                      padding: EdgeInsets.all(40),
+                      child: Center(child: CircularProgressIndicator(color: Color(0xFF2563EB))),
+                    );
+                  }
+
+                  if (snapshot.hasError) {
+                    final err = snapshot.error;
+                    final msg = (err is DioException &&
+                            err.response?.data is Map &&
+                            (err.response!.data as Map)['message'] != null)
+                        ? (err.response!.data as Map)['message'].toString()
+                        : l.failedToLoadMovementsMsg;
+                    return Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.history_outlined, size: 48, color: Colors.grey.shade400),
+                            const Icon(Icons.error_outline, size: 32, color: Color(0xFFDC2626)),
                             const SizedBox(height: 8),
-                            Text(context.l10n.noStockMovementsRecorded, style: const TextStyle(color: AppColors.textSecondary)),
+                            Text(
+                              msg,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: 13, color: Color(0xFF475569)),
+                            ),
+                            const SizedBox(height: 12),
+                            OutlinedButton.icon(
+                              onPressed: _loadMovements,
+                              icon: const Icon(Icons.refresh, size: 16),
+                              label: Text(l.retryLabel),
+                            ),
                           ],
                         ),
-                      );
-                    }
-
-                    return Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.border),
-                        borderRadius: BorderRadius.circular(8),
                       ),
-                      clipBehavior: Clip.antiAlias,
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          const minTableWidth = 840.0;
-                          final effectiveWidth = constraints.maxWidth < minTableWidth
-                              ? minTableWidth
-                              : constraints.maxWidth;
+                    );
+                  }
 
-                          return SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: SizedBox(
-                              width: effectiveWidth,
-                              child: Column(
+                  final movements = snapshot.data ?? [];
+                  if (movements.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.all(40),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('📜', style: TextStyle(fontSize: 32)),
+                            const SizedBox(height: 8),
+                            Text(
+                              l.noStockMovementsPeriod,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: 13.5, color: Color(0xFF64748B)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+
+                  if (isMobile) {
+                    return ListView.separated(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: movements.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) {
+                        final m = movements[index];
+                        final isIn = m.quantity > 0;
+                        return Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  // Header Row
-                                  Container(
-                                    color: const Color(0xFFF8FAFC),
-                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                    child: const Row(
-                                      children: [
-                                        Expanded(flex: 2, child: Text('Date', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                                        Expanded(flex: 2, child: Text('Type', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                                        Expanded(flex: 3, child: Text('Reference #', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                                        Expanded(flex: 2, child: Text('Warehouse', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                                        Expanded(flex: 2, child: Text('Qty In/Out', textAlign: TextAlign.right, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                                        Expanded(flex: 2, child: Text('Balance Qty', textAlign: TextAlign.right, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                                        Expanded(flex: 2, child: Text('Unit Cost', textAlign: TextAlign.right, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                                        Expanded(flex: 3, child: Text('Total Cost (AED)', textAlign: TextAlign.right, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                                      ],
+                                  Expanded(
+                                    child: Text(
+                                      _formatDate(m.movementDate),
+                                      style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                                     ),
                                   ),
-                                  const Divider(height: 1, color: AppColors.borderSubtle),
-
-                                  // Rows
+                                  _MovementTypeBadge(type: m.movementType, isIn: isIn),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  _WarehouseTag(label: m.warehouseName.isNotEmpty ? m.warehouseName : m.warehouseCode),
+                                  const SizedBox(width: 8),
                                   Expanded(
-                                    child: ListView.separated(
-                                      itemCount: movements.length,
-                                      separatorBuilder: (context, _) => const Divider(height: 1, color: AppColors.borderSubtle),
-                                      itemBuilder: (context, index) {
-                                        final mov = movements[index];
-                                        final isPositive = mov.quantity > 0;
-                                        final color = _getMovementColor(mov.movementType);
-
-                                        return Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                          child: Row(
-                                            children: [
-                                              Expanded(flex: 2, child: Text(mov.movementDate, style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary))),
-                                              Expanded(
-                                                flex: 2,
-                                                child: Align(
-                                                  alignment: Alignment.centerLeft,
-                                                  child: Container(
-                                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                                    decoration: BoxDecoration(
-                                                      color: color.withValues(alpha: 0.1),
-                                                      borderRadius: BorderRadius.circular(4),
-                                                    ),
-                                                    child: Text(
-                                                      mov.movementType,
-                                                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: color),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              Expanded(flex: 3, child: Text(mov.sourceRef, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Color(0xFF2563EB)))),
-                                              Expanded(flex: 2, child: Text(mov.warehouseCode, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
-                                              Expanded(
-                                                flex: 2,
-                                                child: Text(
-                                                  '${isPositive ? '+' : ''}${mov.quantity.toStringAsFixed(0)}',
-                                                  textAlign: TextAlign.right,
-                                                  style: TextStyle(
-                                                    fontSize: 12.5,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: isPositive ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
-                                                  ),
-                                                ),
-                                              ),
-                                              Expanded(
-                                                flex: 2,
-                                                child: Text(
-                                                  mov.balanceQty.toStringAsFixed(0),
-                                                  textAlign: TextAlign.right,
-                                                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                                                ),
-                                              ),
-                                              Expanded(
-                                                flex: 2,
-                                                child: Text(
-                                                  _currencyFormat.format(mov.unitCost),
-                                                  textAlign: TextAlign.right,
-                                                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                                                ),
-                                              ),
-                                              Expanded(
-                                                flex: 3,
-                                                child: Text(
-                                                  _currencyFormat.format(mov.totalCost.abs()),
-                                                  textAlign: TextAlign.right,
-                                                  style: TextStyle(
-                                                    fontSize: 12.5,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: mov.totalCost < 0 ? const Color(0xFFDC2626) : const Color(0xFF16A34A),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      },
+                                    child: Text(
+                                      '${m.sourceType} ${m.sourceRef}'.trim(),
+                                      style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                          );
-                        },
-                      ),
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    '${isIn ? '+' : ''}${_qtyFormat.format(m.quantity)} ${widget.item.unit}',
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: isIn ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
+                                    ),
+                                  ),
+                                  Text(
+                                    '${l.runningBalance}: ${_qtyFormat.format(m.balanceQty)}',
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF0F172A),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     );
-                  },
-                ),
-              ),
+                  }
 
-              const SizedBox(height: 16),
-              Align(
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        const minW = 820.0;
+                        final tableW = constraints.maxWidth < minW ? minW : constraints.maxWidth;
+                        return SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: SizedBox(
+                            width: tableW,
+                            child: Column(
+                              children: [
+                                Container(
+                                  color: const Color(0xFFF8FAFC),
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                  child: Row(
+                                    children: [
+                                      Expanded(flex: 3, child: Text(l.date, style: _thStyle)),
+                                      Expanded(flex: 2, child: Text(l.warehouse, style: _thStyle)),
+                                      Expanded(flex: 2, child: Text(l.type, style: _thStyle)),
+                                      Expanded(flex: 2, child: Text(l.reference, style: _thStyle)),
+                                      Expanded(flex: 2, child: Text(l.qtyCol, textAlign: TextAlign.right, style: _thStyle)),
+                                      Expanded(flex: 2, child: Text(l.unitCostCol, textAlign: TextAlign.right, style: _thStyle)),
+                                      Expanded(flex: 2, child: Text(l.totalCostCol, textAlign: TextAlign.right, style: _thStyle)),
+                                      Expanded(flex: 2, child: Text(l.runningBalance, textAlign: TextAlign.right, style: _thStyle)),
+                                    ],
+                                  ),
+                                ),
+                                const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                                ListView.separated(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: movements.length,
+                                  separatorBuilder: (_, _) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                                  itemBuilder: (context, index) {
+                                    final m = movements[index];
+                                    final isIn = m.quantity > 0;
+                                    return Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            flex: 3,
+                                            child: Text(
+                                              _formatDate(m.movementDate),
+                                              style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 2,
+                                            child: Align(
+                                              alignment: Alignment.centerLeft,
+                                              child: _WarehouseTag(
+                                                label: m.warehouseName.isNotEmpty ? m.warehouseName : m.warehouseCode,
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 2,
+                                            child: Align(
+                                              alignment: Alignment.centerLeft,
+                                              child: _MovementTypeBadge(type: m.movementType, isIn: isIn),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 2,
+                                            child: Text(
+                                              '${m.sourceType} ${m.sourceRef}'.trim(),
+                                              style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 2,
+                                            child: Text(
+                                              '${isIn ? '+' : ''}${_qtyFormat.format(m.quantity)}',
+                                              textAlign: TextAlign.right,
+                                              style: TextStyle(
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w600,
+                                                color: isIn ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 2,
+                                            child: Text(
+                                              'AED ${_currency4Format.format(m.unitCost)}',
+                                              textAlign: TextAlign.right,
+                                              style: const TextStyle(fontSize: 12.5, color: Color(0xFF334155)),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 2,
+                                            child: Text(
+                                              'AED ${_currency2Format.format(m.totalCost)}',
+                                              textAlign: TextAlign.right,
+                                              style: const TextStyle(fontSize: 12.5, color: Color(0xFF334155)),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 2,
+                                            child: Text(
+                                              _qtyFormat.format(m.balanceQty),
+                                              textAlign: TextAlign.right,
+                                              style: const TextStyle(
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: Color(0xFF0F172A),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            const Divider(height: 1, color: Color(0xFFE2E8F0)),
+            // Modal Footer
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              child: Align(
                 alignment: Alignment.centerRight,
                 child: OutlinedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.border),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                    backgroundColor: Colors.white,
+                    side: const BorderSide(color: Color(0xFFCBD5E1)),
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
-                  child: Text(context.l10n.close, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                  child: Text(
+                    l.close,
+                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                  ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      );
+      ),
+    );
   }
 
-  Widget _buildMiniBadge(String title, String value, Color color) {
+  static const TextStyle _thStyle = TextStyle(
+    fontSize: 11.5,
+    fontWeight: FontWeight.w600,
+    color: Color(0xFF64748B),
+  );
+}
+
+class _DateFilterChip extends StatelessWidget {
+  final String label;
+  final DateTime? date;
+  final DateFormat format;
+  final VoidCallback onTap;
+  final VoidCallback? onClear;
+
+  const _DateFilterChip({
+    required this.label,
+    required this.date,
+    required this.format,
+    required this.onTap,
+    this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: const TextStyle(fontSize: 12.5, color: Color(0xFF475569))),
+        const SizedBox(width: 6),
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(6),
+          child: Container(
+            height: 34,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: const Color(0xFFCBD5E1)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  date != null ? format.format(date!) : 'dd-mm-yyyy',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: date != null ? const Color(0xFF0F172A) : const Color(0xFF94A3B8),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                if (onClear != null)
+                  GestureDetector(
+                    onTap: onClear,
+                    child: const Icon(Icons.close, size: 14, color: Color(0xFF64748B)),
+                  )
+                else
+                  const Icon(Icons.calendar_today_outlined, size: 13, color: Color(0xFF64748B)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _WarehouseTag extends StatelessWidget {
+  final String label;
+  const _WarehouseTag({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppColors.borderSubtle),
+        color: const Color(0xFFEFF6FF),
+        borderRadius: BorderRadius.circular(4),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: const TextStyle(fontSize: 10.5, color: AppColors.textMuted)),
-          const SizedBox(height: 2),
-          Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: color)),
-        ],
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFF3B82F6),
+        ),
+      ),
+    );
+  }
+}
+
+class _MovementTypeBadge extends StatelessWidget {
+  final String type;
+  final bool isIn;
+
+  const _MovementTypeBadge({required this.type, required this.isIn});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: isIn ? const Color(0xFFDCFCE7) : const Color(0xFFFEE2E2),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        type.replaceAll('_', ' '),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: isIn ? const Color(0xFF166534) : const Color(0xFF991B1B),
+        ),
       ),
     );
   }

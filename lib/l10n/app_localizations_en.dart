@@ -927,7 +927,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get purchasesSubtitle =>
-      'Manage vendor bills, debit notes, three-way matching, and disbursements';
+      'Track vendor payables, input tax, and settlement deadlines';
 
   @override
   String get openPayables => 'Open Payables';
@@ -1216,7 +1216,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusUnpaid => 'Unpaid';
 
   @override
-  String get paidThisMonth => 'Paid (this month)';
+  String get paidThisMonth => 'Paid This Month';
 
   @override
   String get activeSkus => 'Active SKUs';
@@ -1662,7 +1662,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reasonLabel => 'Reason';
 
   @override
-  String get reasonStockCount => 'Stock count';
+  String get reasonStockCount => 'Stock Count Variance';
 
   @override
   String get reasonDamagedGoods => 'Damaged goods';
@@ -2203,4 +2203,2596 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stockStatus => 'Stock status';
+
+  @override
+  String get globalSearchPlaceholder =>
+      'Search invoices, customers, items, leads...';
+
+  @override
+  String get globalSearchTitle => 'Global Search';
+
+  @override
+  String get searchMinCharsHint =>
+      'Type at least 2 characters to search across ERP modules';
+
+  @override
+  String searchNoResultsFor(String query) {
+    return 'No matching records found for \"$query\"';
+  }
+
+  @override
+  String get clearSearchTooltip => 'Clear search';
+
+  @override
+  String get customerInvoice => 'Customer Invoice';
+
+  @override
+  String get leadLabel => 'Lead';
+
+  @override
+  String get skuPrefix => 'SKU';
+
+  @override
+  String get onHandLabel => 'On Hand';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get allModules => 'All Modules';
+
+  @override
+  String get finLedgerVersion => 'FinLedger ERP v2.0';
+
+  @override
+  String get changePassword => 'Change Password';
+
+  @override
+  String get currentPassword => 'Current Password';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get confirmPassword => 'Confirm New Password';
+
+  @override
+  String get currentPasswordRequired => 'Current password is required';
+
+  @override
+  String get newPasswordMinChars =>
+      'New password must be at least 8 characters';
+
+  @override
+  String get passwordsDoNotMatch => 'New passwords do not match';
+
+  @override
+  String get passwordUpdatedSuccess => 'Password updated successfully';
+
+  @override
+  String get accessRestricted => 'Access Restricted';
+
+  @override
+  String get accessRestrictedDesc =>
+      'Your current user role does not include the required permissions to open this page. Please contact your FinLedger Administrator if you need access.';
+
+  @override
+  String get returnToDashboard => 'Return to Dashboard';
+
+  @override
+  String get switchAccount => 'Switch Account';
+
+  @override
+  String get passwordResetNotice =>
+      'Password reset instructions sent to registered administrator.';
+
+  @override
+  String get enterpriseErpBadge => 'Enterprise ERP & Financial Ledger';
+
+  @override
+  String get accountingMadeSimple => 'Accounting made simple.';
+
+  @override
+  String get loginHeroDesc =>
+      'Double-entry bookkeeping, VAT-ready invoicing, bank reconciliation and real-time financial reports in one place.';
+
+  @override
+  String get vendorsTitle => 'Vendors & Suppliers';
+
+  @override
+  String get vendorsSubtitle =>
+      'Manage vendor profiles, tax registration, bank IBAN, and AP accounts';
+
+  @override
+  String get newVendor => 'New Vendor';
+
+  @override
+  String get editVendor => 'Edit Vendor';
+
+  @override
+  String get vendorCode => 'Vendor Code';
+
+  @override
+  String get vendorNameLabel => 'Vendor Legal / Trade Name';
+
+  @override
+  String get trnLabel => 'TRN';
+
+  @override
+  String get bankIbanLabel => 'Bank IBAN';
+
+  @override
+  String get apAccountLabel => 'AP GL Account';
+
+  @override
+  String get paymentTermsDays => 'Payment Terms (Days)';
+
+  @override
+  String get daysSuffix => 'Days';
+
+  @override
+  String get nonRegistered => 'Non-registered';
+
+  @override
+  String get searchVendorsHint =>
+      'Search by code, vendor name, TRN, or IBAN...';
+
+  @override
+  String get noVendorsFound => 'No Vendors Found';
+
+  @override
+  String get vendorSavedSuccess => 'Vendor saved successfully';
+
+  @override
+  String get viewOpenBills => 'Open Bills';
+
+  @override
+  String get noOpenBillsForVendor =>
+      'No open bills for this vendor. All bills are settled!';
+
+  @override
+  String get activeVendorSwitch =>
+      'Vendor is active and available for purchasing';
+
+  @override
+  String get draftBills => 'Draft Bills';
+
+  @override
+  String get unpaidPayables => 'Unpaid Payables';
+
+  @override
+  String get overdueBills => 'Overdue Bills';
+
+  @override
+  String get newBillTitle => 'New Vendor Bill';
+
+  @override
+  String get vendorInvNoLabel => 'Vendor Invoice #';
+
+  @override
+  String get debitNoteLabel => 'Debit Note';
+
+  @override
+  String get postAndApproveBill => 'Post & Approve Bill';
+
+  @override
+  String get voidBillLabel => 'Void Bill';
+
+  @override
+  String get voidReasonHint => 'Reason for voiding (e.g. duplicate invoice)...';
+
+  @override
+  String get billApprovedMsg => 'Bill approved and posted to General Ledger';
+
+  @override
+  String get billVoidedMsg => 'Bill voided and reversing entry created';
+
+  @override
+  String get selectVendorLabel => 'Select Vendor';
+
+  @override
+  String get selectExpenseAccount => 'Select Expense Account';
+
+  @override
+  String get expenseAccountsFilter => 'Expense Accounts';
+
+  @override
+  String get allLeafAccountsFilter => 'All Posting Accounts';
+
+  @override
+  String get selectCatalogItem => 'Select Catalog Item (Optional)';
+
+  @override
+  String get outOfScopeTax => 'Out of Scope (0%)';
+
+  @override
+  String get payableSummary => 'Payable Summary';
+
+  @override
+  String get openBillsAllocation => 'Open Bills Allocation';
+
+  @override
+  String get autoAllocateOldest => 'Auto-Allocate';
+
+  @override
+  String get clearAllocations => 'Clear';
+
+  @override
+  String get applyFull => 'Apply Full';
+
+  @override
+  String get allocatedLabel => 'Allocated';
+
+  @override
+  String get unappliedAmountLabel => 'Unapplied Advance';
+
+  @override
+  String get totalDisbursedLabel => 'Total Disbursed';
+
+  @override
+  String get appliedToBillsLabel => 'Applied to Bills';
+
+  @override
+  String get overAllocatedMsg => 'Total allocated exceeds payment amount';
+
+  @override
+  String get journalPreviewTitle => 'Auto Journal Preview';
+
+  @override
+  String get paymentPostedSuccess => 'Vendor payment posted successfully';
+
+  @override
+  String get paymentVoidedMsg => 'Payment voucher voided';
+
+  @override
+  String get noBillsFound => 'No Vendor Bills Found';
+
+  @override
+  String get noPaymentsFound => 'No Vendor Payments Found';
+
+  @override
+  String get retryLabel => 'Retry';
+
+  @override
+  String get customersTitle => 'Customers & Receivables';
+
+  @override
+  String get customersSubtitle =>
+      'Manage customer profiles, tax registration, credit limits, and AR accounts';
+
+  @override
+  String get newCustomer => 'New Customer';
+
+  @override
+  String get editCustomer => 'Edit Customer';
+
+  @override
+  String get customerCode => 'Customer Code';
+
+  @override
+  String get customerNameLabel => 'Customer Legal / Trade Name';
+
+  @override
+  String get billingAddressLabel => 'Billing Address';
+
+  @override
+  String get countryLabel => 'Country';
+
+  @override
+  String get creditLimitLabel => 'Credit Limit';
+
+  @override
+  String get arAccountLabel => 'AR GL Account';
+
+  @override
+  String get searchCustomersHint => 'Search by code, customer name, or TRN...';
+
+  @override
+  String get noCustomersFound => 'No Customers Found';
+
+  @override
+  String get customerSavedSuccess => 'Customer saved successfully';
+
+  @override
+  String get activeCustomerSwitch =>
+      'Customer is active and available for billing';
+
+  @override
+  String get viewOpenInvoices => 'Open Invoices';
+
+  @override
+  String get noOpenInvoicesForCustomer =>
+      'No unpaid or open invoices for this customer. All invoices are settled!';
+
+  @override
+  String get creditNoteLabel => 'Credit Note';
+
+  @override
+  String get incomeAccountsFilter => 'Revenue Accounts';
+
+  @override
+  String get selectRevenueAccount => 'Select Revenue Account';
+
+  @override
+  String get billableExpensesTitle => 'Billable Expenses';
+
+  @override
+  String get addAllLabel => 'Add All';
+
+  @override
+  String get invoiceSentMsg =>
+      'Invoice posted to General Ledger and marked Sent';
+
+  @override
+  String get invoiceVoidedMsg => 'Invoice voided and reversing entry created';
+
+  @override
+  String get voidInvoiceLabel => 'Void Invoice';
+
+  @override
+  String get draftInvoices => 'Draft Invoices';
+
+  @override
+  String get unpaidReceivables => 'Unpaid Receivables';
+
+  @override
+  String get overdueInvoices => 'Overdue Invoices';
+
+  @override
+  String get collectedThisMonth => 'Collected This Month';
+
+  @override
+  String get receiptVoidedMsg => 'Customer receipt voided';
+
+  @override
+  String get noReceiptsFound => 'No Customer Receipts Found';
+
+  @override
+  String get totalReceivedLabel => 'Total Received';
+
+  @override
+  String get appliedToInvoicesLabel => 'Applied to Invoices';
+
+  @override
+  String get overAppliedMsg => 'Total allocated exceeds received amount';
+
+  @override
+  String get insufficientStockWarn => 'Insufficient warehouse stock';
+
+  @override
+  String get ledgerTitle => 'General Ledger';
+
+  @override
+  String get ledgerSubtitle =>
+      'Account-by-account transaction statement with running balances';
+
+  @override
+  String get selectGlAccountLabel => 'Select GL Account';
+
+  @override
+  String get openingBalanceLabel => 'Opening Balance';
+
+  @override
+  String get openingBalanceBfLabel => 'Opening Balance Brought Forward';
+
+  @override
+  String get periodDebitsLabel => 'Period Debits';
+
+  @override
+  String get periodCreditsLabel => 'Period Credits';
+
+  @override
+  String get closingBalanceLabel => 'Closing Balance';
+
+  @override
+  String get runningBalanceLabel => 'Running Balance';
+
+  @override
+  String get periodTotalsClosingLabel => 'Period Totals & Closing Balance';
+
+  @override
+  String get noTransactionsPeriod =>
+      'No posted transactions found for this account in the selected date range.';
+
+  @override
+  String get editJournalEntry => 'Edit Journal Entry';
+
+  @override
+  String get invalidLineAmountsMsg =>
+      'Each line must have either a positive debit or credit (never both, and not both zero).';
+
+  @override
+  String get negativeAmountsMsg =>
+      'Debit and credit amounts cannot be negative.';
+
+  @override
+  String get journalPostedSuccess => 'Journal entry posted to General Ledger';
+
+  @override
+  String get journalDraftSaved => 'Journal entry saved as draft';
+
+  @override
+  String get journalReversedMsg =>
+      'Reversal journal entry created and original entry voided';
+
+  @override
+  String get reverseEntryLabel => 'Reverse Entry';
+
+  @override
+  String get reversalReasonHint => 'Reason for reversal (optional)...';
+
+  @override
+  String get sourceTypeLabel => 'Source Type';
+
+  @override
+  String get allSourcesLabel => 'All Sources';
+
+  @override
+  String get noJournalsFound => 'No Journal Entries Found';
+
+  @override
+  String get noCostCenterLabel => 'No Cost Center';
+
+  @override
+  String get exchangeRateLabel => 'Exchange Rate';
+
+  @override
+  String get totalDebitLabel => 'Total Debit';
+
+  @override
+  String get totalCreditLabel => 'Total Credit';
+
+  @override
+  String get leadDirectorySubtitle =>
+      'Capture, qualify, and convert prospects into active customers';
+
+  @override
+  String get newLead => 'New Lead';
+
+  @override
+  String get editLead => 'Edit Lead';
+
+  @override
+  String get contactNameLabel => 'Contact Name';
+
+  @override
+  String get leadCompanyName => 'Company Name';
+
+  @override
+  String get leadSourceLabel => 'Lead Source';
+
+  @override
+  String get industryLabel => 'Industry';
+
+  @override
+  String get cityLabel => 'City';
+
+  @override
+  String get qualifyLeadLabel => 'Qualify to Deal';
+
+  @override
+  String get viewDealLabel => 'Open Opportunity';
+
+  @override
+  String get leadStatusNew => 'New';
+
+  @override
+  String get leadStatusContacted => 'Contacted';
+
+  @override
+  String get leadStatusQualified => 'Qualified';
+
+  @override
+  String get leadStatusDisqualified => 'Disqualified';
+
+  @override
+  String get leadStatusConverted => 'Converted';
+
+  @override
+  String get leadSourceWebsite => 'Website';
+
+  @override
+  String get leadSourceReferral => 'Referral';
+
+  @override
+  String get leadSourceExhibition => 'Exhibition';
+
+  @override
+  String get leadSourceSocial => 'Social Media';
+
+  @override
+  String get leadSourceColdCall => 'Cold Call';
+
+  @override
+  String get leadSourceImport => 'CSV Import';
+
+  @override
+  String get leadSourceOther => 'Other';
+
+  @override
+  String get searchLeadsHint => 'Search leads by contact, company, email...';
+
+  @override
+  String get noLeadsFound => 'No Leads Found';
+
+  @override
+  String get leadSavedSuccess => 'Lead saved successfully';
+
+  @override
+  String get leadQualifiedSuccess => 'Lead qualified and opportunity created';
+
+  @override
+  String get leadConvertedSuccess => 'Lead converted to customer';
+
+  @override
+  String get updateLeadStatusLabel => 'Update Status';
+
+  @override
+  String get importLeadsCsvLabel => 'Import CSV';
+
+  @override
+  String get importCsvHint =>
+      'Select a .csv file matching company, contactName, email, phone columns';
+
+  @override
+  String get quotationFormTitle => 'Sales Quotation';
+
+  @override
+  String get editQuotationTitle => 'Edit Quotation';
+
+  @override
+  String get newQuotationLabel => 'New Quotation';
+
+  @override
+  String get quoteDateLabel => 'Quote Date';
+
+  @override
+  String get validUntilLabel => 'Valid Until';
+
+  @override
+  String get recentQuotationsLabel => 'Recent Quotations';
+
+  @override
+  String get noQuotationsFound => 'No Quotations Found';
+
+  @override
+  String get quotationSavedSuccess => 'Quotation saved successfully';
+
+  @override
+  String get quotationSentSuccess => 'Quotation marked as Sent';
+
+  @override
+  String get quotationAcceptedSuccess => 'Quotation accepted';
+
+  @override
+  String get quotationConvertedSuccess =>
+      'Quotation converted to Sales Invoice';
+
+  @override
+  String get sendQuotationLabel => 'Send Quote';
+
+  @override
+  String get acceptQuotationLabel => 'Accept';
+
+  @override
+  String get convertToInvoiceLabel => 'Convert to Invoice';
+
+  @override
+  String get downloadPdfLabel => 'Download PDF';
+
+  @override
+  String get addQuotationLineLabel => 'Add Line Item';
+
+  @override
+  String get selectItemOptionalLabel => 'Catalog Item (Optional)';
+
+  @override
+  String get taxRateLabel => 'Tax Rate';
+
+  @override
+  String get taxTotalLabel => 'Tax Total';
+
+  @override
+  String get grandTotalLabel => 'Grand Total';
+
+  @override
+  String get moveStageLabel => 'Move Stage';
+
+  @override
+  String get confirmWonTitle => 'Mark Deal as Won';
+
+  @override
+  String get confirmWonMessage =>
+      'Confirm marking this opportunity as Won? This will close the deal and lock win metrics.';
+
+  @override
+  String get dealMovedSuccess => 'Opportunity moved to new stage';
+
+  @override
+  String get pipelineEmptyStage => 'No opportunities in this stage';
+
+  @override
+  String get noActivitiesYet => 'No activities recorded yet';
+
+  @override
+  String get completeTaskLabel => 'Mark Complete';
+
+  @override
+  String get subjectLabel => 'Subject';
+
+  @override
+  String get dueDateOptionalLabel => 'Due Date (Optional)';
+
+  @override
+  String get logCallLabel => 'Log Call';
+
+  @override
+  String get logMeetingLabel => 'Meeting';
+
+  @override
+  String get logEmailLabel => 'Email';
+
+  @override
+  String get logWhatsappLabel => 'WhatsApp';
+
+  @override
+  String get logNoteLabel => 'Add Note';
+
+  @override
+  String get logTaskLabel => 'New Task';
+
+  @override
+  String get failedToLoadCrm =>
+      'Unable to load CRM data. Check connection and retry.';
+
+  @override
+  String get openTasksLabel => 'Open Tasks';
+
+  @override
+  String get noneLabel => 'None';
+
+  @override
+  String get companyCurrentTitle => 'Company Profile & Legal Details';
+
+  @override
+  String get companyCurrentSubtitle =>
+      'Manage legal entity details, tax registration, base currency, and stock rules';
+
+  @override
+  String get fiscalYearStartMonthLabel => 'Fiscal Year Start Month';
+
+  @override
+  String get allowNegativeStockLabel =>
+      'Allow negative stock quantities on sales and transfers';
+
+  @override
+  String get companySavedSuccess => 'Company profile saved successfully';
+
+  @override
+  String get fiscalPeriodLabel => 'Period';
+
+  @override
+  String get newFiscalYearLabel => 'New Fiscal Year';
+
+  @override
+  String get autoGeneratePeriodsLabel => 'Auto-generate 12 monthly periods';
+
+  @override
+  String get closePeriodLabel => 'Close Period';
+
+  @override
+  String get lockPeriodLabel => 'Lock Period';
+
+  @override
+  String get closePeriodConfirmMsg =>
+      'Close this fiscal period? No further postings will be permitted in this date range.';
+
+  @override
+  String get fiscalYearCreatedSuccess => 'Fiscal year created successfully';
+
+  @override
+  String get periodClosedSuccess => 'Fiscal period closed';
+
+  @override
+  String get masterSetupTitle => 'Master Data & System Setup';
+
+  @override
+  String get masterSetupSubtitle =>
+      'Configure bank accounts, tax rates, currencies, categories, warehouses, CRM stages, number series, and audit logs';
+
+  @override
+  String get tabBanksLabel => 'Banks';
+
+  @override
+  String get tabTaxesLabel => 'Tax Rates';
+
+  @override
+  String get tabCurrenciesLabel => 'Currencies & FX';
+
+  @override
+  String get tabCategoriesLabel => 'Expense Categories';
+
+  @override
+  String get tabWarehousesLabel => 'Warehouses';
+
+  @override
+  String get tabStagesLabel => 'CRM Stages';
+
+  @override
+  String get tabSeriesLabel => 'Number Series';
+
+  @override
+  String get tabAuditLabel => 'Audit Logs';
+
+  @override
+  String get addBankAccountLabel => 'Add Bank Account';
+
+  @override
+  String get linkedGlAccountLabel => 'Linked GL Account';
+
+  @override
+  String get accountKindLabel => 'Account Kind';
+
+  @override
+  String get addTaxRateLabel => 'Add Tax Rate';
+
+  @override
+  String get taxTypeLabel => 'Tax Type';
+
+  @override
+  String get taxRatePctLabel => 'Rate (%)';
+
+  @override
+  String get recordExchangeRateLabel => 'Record Exchange Rate';
+
+  @override
+  String get fromCurrencyLabel => 'From Currency';
+
+  @override
+  String get toCurrencyLabel => 'To Currency';
+
+  @override
+  String get effectiveDateLabel => 'Effective Date';
+
+  @override
+  String get noCustomRatesMsg => 'No custom exchange rates recorded yet.';
+
+  @override
+  String get addExpenseCategoryLabel => 'Add Expense Category';
+
+  @override
+  String get expenseGlAccountLabel => 'Expense GL Account';
+
+  @override
+  String get perClaimLimitLabel => 'Per-Claim Limit (Optional)';
+
+  @override
+  String get requireReceiptLabel => 'Require receipt attachment';
+
+  @override
+  String get policyNoLimitLabel => 'No limit';
+
+  @override
+  String get addWarehouseLabel => 'Add Warehouse';
+
+  @override
+  String get warehouseCodeLabel => 'Warehouse Code';
+
+  @override
+  String get warehouseNameLabel => 'Warehouse Name';
+
+  @override
+  String get defaultWarehouseLabel => 'Set as default warehouse';
+
+  @override
+  String get addPipelineStageLabel => 'Add Pipeline Stage';
+
+  @override
+  String get sortOrderLabel => 'Sort Order';
+
+  @override
+  String get stageTypeLabel => 'Stage Type';
+
+  @override
+  String get updateSeriesLabel => 'Update Series';
+
+  @override
+  String get nextSequenceLabel => 'Next Number';
+
+  @override
+  String get zeroPaddingLabel => 'Zero Padding';
+
+  @override
+  String get auditFilterEntityHint =>
+      'Filter by entity (e.g. INVOICE, USER)...';
+
+  @override
+  String get noAuditEntriesMsg => 'No audit log entries found.';
+
+  @override
+  String get rolesTitle => 'Role & Permission Matrix';
+
+  @override
+  String get rolesSubtitle =>
+      'Define RBAC roles and toggle granular module permissions';
+
+  @override
+  String get newRoleLabel => 'New Role';
+
+  @override
+  String get editRoleLabel => 'Configure Role';
+
+  @override
+  String get permissionsByModuleLabel => 'Permissions by Module';
+
+  @override
+  String get saveRolePermissionsLabel => 'Save Role & Permissions';
+
+  @override
+  String get usersTitle => 'User Management';
+
+  @override
+  String get usersSubtitle =>
+      'Create users, assign RBAC roles, and unlock or disable accounts';
+
+  @override
+  String get newUserLabel => 'New User';
+
+  @override
+  String get editUserLabel => 'Edit User';
+
+  @override
+  String get tempPasswordLabel => 'Temporary Password (min 8 chars)';
+
+  @override
+  String get assignedRolesLabel => 'Assigned Roles';
+
+  @override
+  String get unlockUserLabel => 'Unlock';
+
+  @override
+  String get userStatusLocked => 'Locked';
+
+  @override
+  String get userStatusDisabled => 'Disabled';
+
+  @override
+  String get editAccountTitle => 'Edit Account';
+
+  @override
+  String get importAccountsCsvLabel => 'Import CSV';
+
+  @override
+  String get exportCoaCsvLabel => 'Export CSV';
+
+  @override
+  String get coaExportedMsg => 'Chart of Accounts CSV generated';
+
+  @override
+  String get coaImportedMsg => 'Accounts imported to Chart of Accounts';
+
+  @override
+  String get viewLedgerLabel => 'Ledger';
+
+  @override
+  String get normalBalanceLabel => 'Normal Balance';
+
+  @override
+  String get parentGroupLabel => 'Parent Group Account';
+
+  @override
+  String get isGroupLabel => 'Header / Group Account (cannot post directly)';
+
+  @override
+  String get failedToLoadSettings =>
+      'Unable to load settings data. Check connection and retry.';
+
+  @override
+  String get settingsSavedSuccess => 'Settings saved successfully';
+
+  @override
+  String get editItemTitle => 'Edit Item';
+
+  @override
+  String get skuCodeLabel => 'SKU Code';
+
+  @override
+  String get barcodeLabel => 'Barcode';
+
+  @override
+  String get itemTypeLabel => 'Item Type';
+
+  @override
+  String get unitOfMeasureLabel => 'Unit';
+
+  @override
+  String get costingMethodLabel => 'Costing Method';
+
+  @override
+  String get salesPriceLabel => 'Sales Price';
+
+  @override
+  String get purchasePriceLabel => 'Purchase Price';
+
+  @override
+  String get reorderQtyLabel => 'Reorder Qty';
+
+  @override
+  String get incomeAccountLabel => 'Income GL Account';
+
+  @override
+  String get cogsAccountLabel => 'COGS GL Account';
+
+  @override
+  String get inventoryAccountLabel => 'Inventory Asset Account';
+
+  @override
+  String get itemSavedSuccess => 'Item saved successfully';
+
+  @override
+  String get asOfDateLabel => 'As Of Date';
+
+  @override
+  String get selectItemFilterLabel => 'Item';
+
+  @override
+  String get selectWarehouseFilterLabel => 'Warehouse';
+
+  @override
+  String get allWarehousesLabel => 'All Warehouses';
+
+  @override
+  String get groupByFilterLabel => 'Group By';
+
+  @override
+  String get groupByCategory => 'Category';
+
+  @override
+  String get groupByEmployee => 'Employee';
+
+  @override
+  String get groupByCostCenter => 'Cost Center';
+
+  @override
+  String get allOwnersLabel => 'All Owners';
+
+  @override
+  String get openGlReportLabel => 'Open General Ledger';
+
+  @override
+  String get quickActionsLabel => 'Quick Actions';
+
+  @override
+  String get searchActivityHint => 'Search reference or description...';
+
+  @override
+  String get searchExpensesHint => 'Search claim, employee, or category...';
+
+  @override
+  String get approveClaimLabel => 'Approve';
+
+  @override
+  String get rejectClaimLabel => 'Reject';
+
+  @override
+  String get executiveDashboardTitle => 'Executive Financial Dashboard';
+
+  @override
+  String get executiveDashboardSubtitle =>
+      'Real-time overview of key financial and operational indicators';
+
+  @override
+  String get viewAllLabel => 'View All';
+
+  @override
+  String get financialPerformanceYtd => 'Financial Performance (YTD)';
+
+  @override
+  String get operationalEfficiencyPipeline =>
+      'Operational Efficiency & Pipeline';
+
+  @override
+  String get operatingExpensesLabel => 'Operating Expenses';
+
+  @override
+  String get operatingRevenueLabel => 'Operating Revenue';
+
+  @override
+  String get cashAtBankLabel => 'Cash at Bank';
+
+  @override
+  String get openCrmPipelineLabel => 'Open CRM Pipeline';
+
+  @override
+  String get activeOpportunitiesCount => 'active opportunities';
+
+  @override
+  String get inventoryValuationLabel => 'Inventory Valuation';
+
+  @override
+  String get stockHealthyLabel => 'Stock levels healthy';
+
+  @override
+  String get itemsBelowReorderLabel => 'items below reorder';
+
+  @override
+  String get overdueTasksLabel => 'Overdue Tasks';
+
+  @override
+  String get requireFollowUpLabel => 'Require follow-up';
+
+  @override
+  String get monthlyRevenueVsExpenses => 'Monthly Revenue vs. Expenses';
+
+  @override
+  String get last6MonthsLabel => 'Last 6 Months';
+
+  @override
+  String get receivablesAgeingBuckets => 'Receivables Ageing Buckets';
+
+  @override
+  String get viewReportLabel => 'View Report';
+
+  @override
+  String get totalOutstandingArLabel => 'Total Outstanding AR';
+
+  @override
+  String get currentNotOverdueLabel => 'Current (Not Overdue)';
+
+  @override
+  String get days1To30OverdueLabel => '1 — 30 Days Overdue';
+
+  @override
+  String get days31To60OverdueLabel => '31 — 60 Days Overdue';
+
+  @override
+  String get days61To90OverdueLabel => '61 — 90 Days Overdue';
+
+  @override
+  String get over90DaysLabel => 'Over 90 Days';
+
+  @override
+  String get recentTransactionsLabel => 'Recent Transactions';
+
+  @override
+  String get noRecentTransactionsLabel => 'No recent transactions recorded';
+
+  @override
+  String get erpVersionTag => 'ERP v2.0';
+
+  @override
+  String get navOverviewLabel => 'OVERVIEW';
+
+  @override
+  String get navExecutiveDashboardLabel => 'Executive Dashboard';
+
+  @override
+  String get navBankingTreasuryLabel => 'BANKING & TREASURY';
+
+  @override
+  String get navFinancialReportsLabel => 'FINANCIAL REPORTS';
+
+  @override
+  String get navCrmPipelineLabel => 'CRM & PIPELINE';
+
+  @override
+  String get navSalesPipelineLabel => 'Sales Pipeline';
+
+  @override
+  String get navLeadsManagementLabel => 'Leads Management';
+
+  @override
+  String get navSalesArLabel => 'SALES & ACCOUNTS RECEIVABLE';
+
+  @override
+  String get navCustomerAccountsLabel => 'Customer Accounts';
+
+  @override
+  String get navPurchasesApLabel => 'PURCHASES & ACCOUNTS PAYABLE';
+
+  @override
+  String get navNewVendorBillLabel => 'New Vendor Bill';
+
+  @override
+  String get navVendorAccountsLabel => 'Vendor Accounts';
+
+  @override
+  String get navInventoryStockLabel => 'INVENTORY & STOCK';
+
+  @override
+  String get navStockOverviewLabel => 'Stock Overview';
+
+  @override
+  String get navExpensesApprovalsLabel => 'Expenses & Approvals';
+
+  @override
+  String get navApprovalQueueLabel => 'Approval Queue';
+
+  @override
+  String get navGeneralLedgerLabel => 'GENERAL LEDGER';
+
+  @override
+  String get navLedgerEnquiryLabel => 'General Ledger Enquiry';
+
+  @override
+  String get navAdministrationLabel => 'ADMINISTRATION';
+
+  @override
+  String get navUsersAccessLabel => 'Users & Access';
+
+  @override
+  String get navRolesPermissionsLabel => 'Roles & Permissions';
+
+  @override
+  String get navFiscalYearsPeriodsLabel => 'Fiscal Years & Periods';
+
+  @override
+  String get navMasterSetupLabel => 'Banks, Tax & Master Setup';
+
+  @override
+  String get reconSubtitle =>
+      'Match bank statement lines with ledger transactions to ensure zero variance';
+
+  @override
+  String get autoMatchTransactionsLabel => 'Auto-Match Transactions';
+
+  @override
+  String get finalizeLockReconLabel => 'Finalize & Lock Reconciliation';
+
+  @override
+  String get bankAccountLabel => 'BANK ACCOUNT';
+
+  @override
+  String get statementCutOffDateLabel => 'STATEMENT CUT-OFF DATE';
+
+  @override
+  String get endingStatementBalanceLabel => 'ENDING STATEMENT BALANCE';
+
+  @override
+  String get refreshReconciliationLabel => 'Refresh Reconciliation';
+
+  @override
+  String get startReconciliationLabel => 'Start Reconciliation';
+
+  @override
+  String get statementBalanceLabel => 'STATEMENT BALANCE';
+
+  @override
+  String get perImportedStatementLabel => 'Per imported bank statement';
+
+  @override
+  String get clearedBookBalanceLabel => 'CLEARED BOOK BALANCE';
+
+  @override
+  String get clearedLedgerBalanceLabel => 'Cleared ledger balance';
+
+  @override
+  String get reconciliationDifferenceLabel => 'RECONCILIATION DIFFERENCE';
+
+  @override
+  String get strictlyBalancedLabel => 'STRICTLY BALANCED (0.00)';
+
+  @override
+  String get unreconciledDifferenceLabel => 'UNRECONCILED DIFFERENCE';
+
+  @override
+  String get reconciliationStatusLabel => 'RECONCILIATION STATUS';
+
+  @override
+  String get statementTransactionsLabel => 'Statement Transactions';
+
+  @override
+  String get bookTransactionsLabel => 'Book Transactions';
+
+  @override
+  String get recordsCountLabel => 'Records';
+
+  @override
+  String get confirmMatchLabel => 'Confirm Match';
+
+  @override
+  String get clearMatchLabel => 'Clear Match';
+
+  @override
+  String get bankFeeLabel => 'Bank Fee';
+
+  @override
+  String get quickBankFeeTitle => 'Quick Bank Fee / Charge Entry';
+
+  @override
+  String get createEntryAndMatchLabel => 'Create Entry & Match';
+
+  @override
+  String get voucherEntryNoRefLabel => 'Voucher / Entry No / Reference';
+
+  @override
+  String get navStockValuationLabel => 'Stock Valuation';
+
+  @override
+  String get navProfitLossLabel => 'Profit & Loss';
+
+  @override
+  String get navVatReturnLabel => 'VAT 201 Return';
+
+  @override
+  String get exportExcel => 'Export Excel';
+
+  @override
+  String get comparePeriodFieldLabel => 'Compare Period';
+
+  @override
+  String get fromDateLabel => 'From Date';
+
+  @override
+  String get toDateLabel => 'To Date';
+
+  @override
+  String get pipelineTitleLabel => 'Sales Opportunity Pipeline';
+
+  @override
+  String get pipelineSubtitleLabel =>
+      'Track deals across stage progression from qualification to close';
+
+  @override
+  String get kanbanLabel => 'Kanban';
+
+  @override
+  String get newProspectLeadLabel => 'New Prospect Lead';
+
+  @override
+  String get activeDealsInNegotiationHint => 'Active deals in negotiation';
+
+  @override
+  String get probabilityAdjustedRevenueHint => 'Probability-adjusted revenue';
+
+  @override
+  String get closedRevenueBookedHint => 'Closed revenue booked';
+
+  @override
+  String get winRateLabel => 'Win Rate';
+
+  @override
+  String get wonVsClosedRatioHint => 'Won vs closed ratio';
+
+  @override
+  String get dragDealsHereLabel => 'Drag deals here';
+
+  @override
+  String get dealSingularLabel => 'deal';
+
+  @override
+  String get dealsPluralLabel => 'deals';
+
+  @override
+  String get searchDealsHint =>
+      'Search deals, opportunity number, or customer...';
+
+  @override
+  String get allStagesLabel => 'All Stages';
+
+  @override
+  String get noOpportunitiesMatchingFilters =>
+      'No sales opportunities found matching current filters.';
+
+  @override
+  String get viewDetailLabel => 'View Detail';
+
+  @override
+  String get confirmDealWonTitle => 'Confirm Deal Won';
+
+  @override
+  String confirmDealWonPrompt(String title) {
+    return 'Are you sure you want to mark \"$title\" as WON?';
+  }
+
+  @override
+  String get yesMarkAsWonLabel => 'Yes, Mark as Won';
+
+  @override
+  String get markDealLostTitle => 'Mark Deal as Lost';
+
+  @override
+  String movingToLostPrompt(String title) {
+    return 'You are moving \"$title\" to LOST.';
+  }
+
+  @override
+  String get reasonForLostDealLabel => 'Reason for Lost Deal';
+
+  @override
+  String get lostReasonInputHint =>
+      'e.g. Competitor lower pricing, project canceled, budget cuts...';
+
+  @override
+  String get confirmLostLabel => 'Confirm Lost';
+
+  @override
+  String get importLeadsFromCsvTitle => 'Import Leads from CSV';
+
+  @override
+  String get importLeadsModalDesc =>
+      'Upload a CSV file containing unqualified prospects. Contacts will be created and placed in the New lead queue.';
+
+  @override
+  String get downloadSampleCsvTemplateLabel => 'Download Sample CSV Template';
+
+  @override
+  String get uploadAndImportLabel => 'Upload & Import';
+
+  @override
+  String get importingLabel => 'Importing...';
+
+  @override
+  String get importSummaryLabel => 'Import Summary';
+
+  @override
+  String get viewLeadsQueueLabel => 'View Leads Queue';
+
+  @override
+  String get saveDealLabel => 'Save Deal';
+
+  @override
+  String get titleRequiredError => 'Title is required';
+
+  @override
+  String get selectCustomerOptional => '-- Select Customer (Optional) --';
+
+  @override
+  String get valueLabel => 'Value';
+
+  @override
+  String get invalidAmount => 'Invalid amount';
+
+  @override
+  String get expectedCloseDateLabel => 'Expected Close Date';
+
+  @override
+  String get titleLabel => 'Title';
+
+  @override
+  String get stageLabel => 'Stage';
+
+  @override
+  String get closeDateLabel => 'Close Date';
+
+  @override
+  String get unassignedLabel => 'Unassigned';
+
+  @override
+  String get leadQueueTitle => 'Lead Management Queue';
+
+  @override
+  String get leadQueueSubtitle =>
+      'Capture, qualify, and convert prospective sales opportunities';
+
+  @override
+  String get allStatusesLabel => 'All Statuses';
+
+  @override
+  String get filterActionLabel => 'Filter';
+
+  @override
+  String get contactPersonLabel => 'Contact Person';
+
+  @override
+  String get companyLabel => 'Company';
+
+  @override
+  String get createdLabel => 'Created';
+
+  @override
+  String get inspectLabel => 'Inspect';
+
+  @override
+  String get countryCodeLabel => 'Country Code';
+
+  @override
+  String get saveLeadLabel => 'Save Lead';
+
+  @override
+  String get quotesSubtitle =>
+      'Draft, send, and convert formal commercial quotations';
+
+  @override
+  String get salesQuotationsTitle => 'Sales Quotations';
+
+  @override
+  String get quoteDetailsTitle => 'Quotation Details';
+
+  @override
+  String get selectCustomerPlaceholder => '-- Select Customer --';
+
+  @override
+  String get linkedOpportunityLabel => 'Linked Sales Opportunity';
+
+  @override
+  String get noOpportunityLinked => '-- No Opportunity Linked --';
+
+  @override
+  String get expiryDateLabel => 'Expiry Date';
+
+  @override
+  String get lineItemsTitle => 'Line Items';
+
+  @override
+  String get customNonInventoryLabel => 'Custom / Non-Inventory';
+
+  @override
+  String get lineItemDescriptionHint => 'Line item description...';
+
+  @override
+  String get standard5VatLabel => 'Standard 5% VAT';
+
+  @override
+  String get subtotalNetLabel => 'Subtotal (Net)';
+
+  @override
+  String get vatTax5Label => 'VAT / Tax (5%):';
+
+  @override
+  String get grandTotalColonLabel => 'Grand Total:';
+
+  @override
+  String get commercialQuotationsDirectory => 'Commercial Quotations Directory';
+
+  @override
+  String get newQuoteShortLabel => 'New Quote';
+
+  @override
+  String get viewInSalesLabel => 'View in Sales';
+
+  @override
+  String get minOneLineWarning =>
+      'Quotation must contain at least one line item';
+
+  @override
+  String get pendingDispatchPostingHint => 'Pending dispatch & posting';
+
+  @override
+  String get openCustomerBalancesHint => 'Open customer balances';
+
+  @override
+  String get overdueBalanceTitle => 'Overdue Balance';
+
+  @override
+  String get pastDuePaymentTermsHint => 'Past due payment terms';
+
+  @override
+  String get paidThisMonthTitle => 'Paid This Month';
+
+  @override
+  String get currentMonthCollectionsHint => 'Current month collections';
+
+  @override
+  String get invoiceNumberCol => 'Invoice #';
+
+  @override
+  String get typeCol => 'Type';
+
+  @override
+  String get amountPaidCol => 'Amount Paid';
+
+  @override
+  String get actionsCol => 'Actions';
+
+  @override
+  String get pdfShortLabel => 'PDF';
+
+  @override
+  String get voidShortLabel => 'Void';
+
+  @override
+  String get sendShortLabel => 'Send';
+
+  @override
+  String get noInvoicesHint =>
+      'Create your first tax invoice or adjust your search filters.';
+
+  @override
+  String get createInvoiceBtn => 'Create Invoice';
+
+  @override
+  String get voidWarningText =>
+      'Warning: Voiding this invoice will generate an automatic reversing journal entry in the General Ledger and invalidate any outstanding balance.';
+
+  @override
+  String get reasonForVoidingLabel => 'Reason for Voiding';
+
+  @override
+  String get confirmVoidBtn => 'Confirm Void';
+
+  @override
+  String get issueWarehouseLabel => 'Issue Warehouse';
+
+  @override
+  String get narrationNotesLabel => 'Narration / Payment Terms / Notes';
+
+  @override
+  String get saveInvoiceBtn => 'Save Invoice';
+
+  @override
+  String get downloadTaxInvoicePdfBtn => 'Download Tax Invoice PDF';
+
+  @override
+  String get postToGeneralLedgerBtn => 'Post to General Ledger';
+
+  @override
+  String get minOneInvoiceLineWarning =>
+      'An invoice must contain at least one line item.';
+
+  @override
+  String get newCustomerReceiptTitle => 'New Customer Receipt';
+
+  @override
+  String get receiptsSubtitle =>
+      'Record collections, bank deposits, and invoice settlements';
+
+  @override
+  String get receiptHeaderTitle => 'Receipt Header';
+
+  @override
+  String get openInvoicesAllocationTitle =>
+      'Open Invoices & Settlement Allocation';
+
+  @override
+  String get openInvoicesAllocationSubtitle =>
+      'Oldest-first auto-allocation enabled. You can manually adjust allocation amounts per invoice.';
+
+  @override
+  String get selectCustomerPrompt =>
+      'Please select a customer above to view their open invoices.';
+
+  @override
+  String get glPostingBadge => 'GL Posting';
+
+  @override
+  String get unappliedCreditNoteHint =>
+      'Unapplied amount will be recorded as Customer Advance / Credit.';
+
+  @override
+  String get referenceChequeLabel => 'Reference / Cheque #';
+
+  @override
+  String get billSupplierDetailsTitle => 'Bill & Supplier Details';
+
+  @override
+  String get selectVendorPlaceholder => '-- Select Vendor --';
+
+  @override
+  String get destinationWarehouseLabel => 'Destination Warehouse';
+
+  @override
+  String get expenseAllocationLineItemsTitle =>
+      'Expense Allocation & Line Items';
+
+  @override
+  String get billNotesRemarksTitle => 'Bill Notes & Remarks';
+
+  @override
+  String get saveVendorBillBtn => 'Save Vendor Bill';
+
+  @override
+  String get minOneBillLineWarning =>
+      'A bill must contain at least one line item.';
+
+  @override
+  String get newVendorPaymentTitle => 'New Vendor Payment';
+
+  @override
+  String get paymentsSubtitle =>
+      'Process disbursement vouchers and settle outstanding vendor bills';
+
+  @override
+  String get paymentHeaderTitle => 'Payment Header';
+
+  @override
+  String get paymentAccountLabel => 'Payment Account (Bank / Cash)';
+
+  @override
+  String get payAmountLabel => 'Payment Amount';
+
+  @override
+  String get openBillsAllocationTitle =>
+      'Open Vendor Bills & Settlement Allocation';
+
+  @override
+  String get openBillsAllocationSubtitle =>
+      'Oldest-first auto-allocation enabled. You can manually adjust allocation amounts per bill.';
+
+  @override
+  String get selectVendorPrompt =>
+      'Please select a vendor above to load open bills and payables.';
+
+  @override
+  String get unappliedAdvanceNoteHint =>
+      'Unapplied amount will be posted as Vendor Advance / Credit.';
+
+  @override
+  String get paymentDateLabel => 'Payment Date';
+
+  @override
+  String get stockOverviewTitle => 'Inventory Stock Overview';
+
+  @override
+  String get stockOverviewSubtitle =>
+      'Monitor stock levels, reorder alerts, and warehouse distribution';
+
+  @override
+  String get newCatalogItem => 'New Catalog Item';
+
+  @override
+  String get acrossAllWarehouses => 'Across all warehouses';
+
+  @override
+  String get catalogInventoryItems => 'Catalog inventory items';
+
+  @override
+  String get needsReplenishment => 'Needs replenishment';
+
+  @override
+  String get zeroAvailableQuantity => 'Zero available quantity';
+
+  @override
+  String get searchBySkuBarcodeName =>
+      'Search by SKU, barcode, or item name...';
+
+  @override
+  String get allStock => 'All Stock';
+
+  @override
+  String get skuCode => 'SKU CODE';
+
+  @override
+  String get warehousesCol => 'WAREHOUSES';
+
+  @override
+  String get standardCost => 'STANDARD COST';
+
+  @override
+  String get stockValueCol => 'STOCK VALUE';
+
+  @override
+  String get generalLedgerEnquiry => 'GENERAL LEDGER ENQUIRY';
+
+  @override
+  String get uncategorized => 'Uncategorized';
+
+  @override
+  String get noInventoryItemsMatching =>
+      'No inventory items found matching your criteria.';
+
+  @override
+  String get stockMovementLedger => 'Stock Movement Ledger';
+
+  @override
+  String get allLocations => 'All Locations';
+
+  @override
+  String get currentOnHand => 'Current On Hand';
+
+  @override
+  String get totalValue => 'Total Value';
+
+  @override
+  String get noStockMovementsPeriod =>
+      'No stock movements recorded for this item in the selected period.';
+
+  @override
+  String get runningBalance => 'Running Balance';
+
+  @override
+  String get unitCostCol => 'Unit Cost';
+
+  @override
+  String get totalCostCol => 'Total Cost';
+
+  @override
+  String get nameCol => 'NAME';
+
+  @override
+  String get fromLabel => 'From';
+
+  @override
+  String get toLabel => 'To';
+
+  @override
+  String get qtyCol => 'Qty';
+
+  @override
+  String get adjustmentsSubtitle =>
+      'Record physical inventory count adjustments, write-offs, and damages';
+
+  @override
+  String get adjustmentDetails => 'Adjustment Details';
+
+  @override
+  String get adjustmentDateLabel => 'Adjustment Date';
+
+  @override
+  String get selectWarehousePlaceholder => '-- Select Warehouse --';
+
+  @override
+  String get reasonCodeLabel => 'Reason Code';
+
+  @override
+  String get reasonDamaged => 'Damaged / Spoiled';
+
+  @override
+  String get reasonTheft => 'Theft / Shrinkage';
+
+  @override
+  String get reasonOpening => 'Opening Stock';
+
+  @override
+  String get adjustmentGlAccountLabel => 'Adjustment GL Account';
+
+  @override
+  String get selectAdjustmentAccountPlaceholder =>
+      '-- Select Adjustment Account --';
+
+  @override
+  String get adjustmentNotesPlaceholder =>
+      'Reason for adjustment, physical audit notes, or discrepancy findings...';
+
+  @override
+  String get scanBarcodeExactHint => 'Scan barcode or type exact SKU...';
+
+  @override
+  String get selectItemToAddPlaceholder => '-- Select item to add... --';
+
+  @override
+  String get loadEntireWarehouseBtn => 'Load Entire Warehouse for Count';
+
+  @override
+  String get countedItemsTitle => 'Counted Items & Discrepancies';
+
+  @override
+  String get recordsSuffix => 'Records';
+
+  @override
+  String get differenceCol => 'Difference';
+
+  @override
+  String get unitPriceCol => 'Unit Price';
+
+  @override
+  String get valueImpactCol => 'Value Impact';
+
+  @override
+  String get noAdjustmentItemsMsg =>
+      'No items in this adjustment yet. Scan a barcode, search an item, or load the entire warehouse.';
+
+  @override
+  String get stockEffectSummary => 'Stock Effect Summary';
+
+  @override
+  String get totalShortage => 'Total Shortage';
+
+  @override
+  String get totalSurplus => 'Total Surplus';
+
+  @override
+  String get netImpact => 'Net Impact';
+
+  @override
+  String get journalEntryPreview => 'Journal Entry Preview';
+
+  @override
+  String get countedMatchSystemMsg =>
+      'Counted quantities match system quantities — no GL posting required.';
+
+  @override
+  String get completeRequiredAdjustmentMsg =>
+      'Please complete all required fields and add at least one line.';
+
+  @override
+  String get adjustmentSavedMsg => 'Draft stock adjustment saved successfully.';
+
+  @override
+  String get adjustmentPostedMsg =>
+      'Stock adjustment posted to General Ledger successfully.';
+
+  @override
+  String get addLineBtn => 'Add Line';
+
+  @override
+  String get transfersSubtitle =>
+      'Transfer inventory batches between internal warehouses';
+
+  @override
+  String get savingDraft => 'Saving...';
+
+  @override
+  String get saveAndDispatch => 'Save & Dispatch';
+
+  @override
+  String get dispatching => 'Dispatching...';
+
+  @override
+  String get transferLocations => 'Transfer Locations';
+
+  @override
+  String get transferDateLabel => 'Transfer Date';
+
+  @override
+  String get sourceWarehouseLabel => 'Source Warehouse';
+
+  @override
+  String get selectSourceWarehouse => 'Select source warehouse';
+
+  @override
+  String get selectDestinationWarehouse => 'Select destination warehouse';
+
+  @override
+  String get sourceTag => '(Source)';
+
+  @override
+  String get destinationDifferentMsg =>
+      'Source and Destination warehouses must be different.';
+
+  @override
+  String get transferNotesLabel => 'Transfer Notes / Shipment Reference';
+
+  @override
+  String get transferNotesPlaceholder =>
+      'Waybill number, driver details, or internal transfer justification...';
+
+  @override
+  String get itemsToTransferTitle => 'Items to Transfer';
+
+  @override
+  String get addItemLine => 'Add Item Line';
+
+  @override
+  String get sourceAvailableCol => 'SOURCE AVAILABLE';
+
+  @override
+  String get transferQuantityCol => 'TRANSFER QUANTITY';
+
+  @override
+  String get selectItemPrompt => 'Select item...';
+
+  @override
+  String get exceedsAvailableStock => 'Exceeds available stock';
+
+  @override
+  String get totalUnitsCol => 'TOTAL UNITS';
+
+  @override
+  String get stockImpactNote =>
+      'Stock will be credited out of source warehouse upon dispatch (in-transit status) and added to destination warehouse upon confirmation of delivery receipt.';
+
+  @override
+  String get atLeastOneTransferLineMsg =>
+      'At least one transfer line is required.';
+
+  @override
+  String get selectItemEachLineMsg =>
+      'Please select an item for each transfer line.';
+
+  @override
+  String get duplicateTransferItemMsg =>
+      'Duplicate items detected in transfer lines. Please consolidate quantities into a single line.';
+
+  @override
+  String get insufficientTransferStockMsg =>
+      'One or more items exceed available quantity in the source warehouse.';
+
+  @override
+  String get transferDraftSavedMsg =>
+      'Draft stock transfer created successfully.';
+
+  @override
+  String get transferDispatchedMsg =>
+      'Stock transfer dispatched successfully. Stock moved to in-transit.';
+
+  @override
+  String get expenseClaimsTitle => 'Expense Reimbursement Claims';
+
+  @override
+  String get expenseClaimsSubtitle =>
+      'Review, approve, and reimburse employee corporate expenses';
+
+  @override
+  String get newExpenseClaimBtn => 'New Expense Claim';
+
+  @override
+  String get postedSpendLabel => 'POSTED SPEND';
+
+  @override
+  String get recognizedGlExpense => 'Recognized GL expense';
+
+  @override
+  String get awaitingApprovalLabel => 'AWAITING APPROVAL';
+
+  @override
+  String get claimsPendingReviewSuffix => 'claim(s) pending review';
+
+  @override
+  String get owedToEmployeesLabel => 'OWED TO EMPLOYEES';
+
+  @override
+  String get approvedClaimsSuffix => 'approved claim(s)';
+
+  @override
+  String get topExpenseCategoryLabel => 'TOP EXPENSE CATEGORY';
+
+  @override
+  String get searchExpenseHint =>
+      'Search expense #, claimant, payee, description...';
+
+  @override
+  String get allStatuses => 'All Statuses';
+
+  @override
+  String get claimantPayeeCol => 'Claimant / Payee';
+
+  @override
+  String get categoryDescriptionCol => 'Category / Description';
+
+  @override
+  String get netCol => 'Net';
+
+  @override
+  String get noExpensesFoundTitle => 'No expenses found';
+
+  @override
+  String get noExpensesFoundDesc =>
+      'There are no expense claims matching your selected tab or filter criteria.';
+
+  @override
+  String get createNewClaimBtn => 'Create New Claim';
+
+  @override
+  String get rejectSelectedBtn => 'Reject Selected';
+
+  @override
+  String get reimburseModalTitle => 'Reimburse Approved Employee Claims';
+
+  @override
+  String get paymentBankCashAccount => 'Payment Bank / Cash Account';
+
+  @override
+  String get confirmAndReimburse => 'Confirm & Reimburse';
+
+  @override
+  String get attachedReceiptsTitle => 'Attached Receipts & Invoices';
+
+  @override
+  String get approvalHistoryTitle => 'Approval History';
+
+  @override
+  String get rejectionReasonLabel => 'Rejection Reason';
+
+  @override
+  String get backToExpenses => 'Back to Expenses';
+
+  @override
+  String get claimSubtitle =>
+      'Submit expenditures for company reimbursement or record direct company spending';
+
+  @override
+  String get policyNoticeTitle => 'Corporate Expense Policy Notice';
+
+  @override
+  String get missingReceiptNotice => 'Missing Receipt Requirement:';
+
+  @override
+  String get perClaimLimitNotice => 'Per-Claim Limit Exceeded:';
+
+  @override
+  String get policyAlertHint =>
+      'Please upload receipts in the right panel or adjust item amounts to comply with expense limits.';
+
+  @override
+  String get expensePaymentTypeLabel => 'EXPENSE PAYMENT TYPE:';
+
+  @override
+  String get employeeReimbursableTitle => 'Employee-Reimbursable';
+
+  @override
+  String get employeeReimbursableDesc =>
+      'Claim for out-of-pocket spend to be paid back';
+
+  @override
+  String get companyPaidTitle => 'Company-Paid';
+
+  @override
+  String get companyPaidDesc =>
+      'Paid directly from corporate bank, cash, or card';
+
+  @override
+  String get employeeClaimantLabel => 'Employee (Claimant)';
+
+  @override
+  String get paidFromAccountLabel => 'Paid From (Bank / Cash / Card)';
+
+  @override
+  String get merchantPayeeLabel => 'Merchant / Payee Name';
+
+  @override
+  String get merchantPlaceholder =>
+      'e.g. Emirates Airlines, ADNOC Fuel, Zoom...';
+
+  @override
+  String get expenseDateLabel => 'Expense Date';
+
+  @override
+  String get expenseLineItemsTitle => 'Expense Line Items';
+
+  @override
+  String get expenseLineItemsSubtitle =>
+      'Specify categories, descriptions, amounts, and VAT codes';
+
+  @override
+  String get billableCustomerCol => 'Billable Customer';
+
+  @override
+  String get vatCodeCol => 'VAT Code';
+
+  @override
+  String get recoverableVatLabel => 'Recoverable Input VAT';
+
+  @override
+  String get receiptUploadTitle => 'Receipt Upload';
+
+  @override
+  String get receiptUploadSubtitle =>
+      'Attach receipt photo or PDF invoice for policy validation';
+
+  @override
+  String get dragDropReceiptText => 'Drag & drop receipt files here, or';
+
+  @override
+  String get browseFilesBtn => 'Browse Files';
+
+  @override
+  String get approvalFlowTitle => 'Approval Flow';
+
+  @override
+  String get approvalFlowSubtitle =>
+      'Configured approval pathway based on spend threshold';
+
+  @override
+  String get lineManagerApprovalTitle => 'Line Manager Approval';
+
+  @override
+  String get lineManagerApprovalDesc =>
+      'Departmental verification of expenditure';
+
+  @override
+  String get financeReviewTitle => 'Finance Review';
+
+  @override
+  String get financeRequiredDesc => 'Required (Claim > AED 2,000)';
+
+  @override
+  String get financeNotRequiredDesc => 'Bypassed (Claim ≤ AED 2,000)';
+
+  @override
+  String get postingSettlementTitle => 'Posting & Settlement';
+
+  @override
+  String get postDirectGlDesc => 'Direct General Ledger posting';
+
+  @override
+  String get batchReimbursementDesc => 'Queued for employee reimbursement';
+
+  @override
+  String get simulatedGlSubtitle =>
+      'Simulated General Ledger entries on posting';
+
+  @override
+  String get enterItemsToPreview =>
+      'Enter expense line amounts to preview journal entries.';
+
+  @override
+  String get coaSubtitle =>
+      'Create and review manual double-entry journal vouchers';
+
+  @override
+  String get classificationCol => 'CLASSIFICATION';
+
+  @override
+  String get headerGroupLabel => 'Header Group';
+
+  @override
+  String get transactionalLabel => 'Transactional';
+
+  @override
+  String get statusInactive => 'Inactive';
+
+  @override
+  String get importAccountsBtn => 'Import Accounts';
+
+  @override
+  String get journalsSubtitle =>
+      'Create and review manual double-entry journal vouchers';
+
+  @override
+  String get sourceLabel => 'Source';
+
+  @override
+  String get voucherNumberCol => 'Voucher #';
+
+  @override
+  String showingEntriesPage(int count, int total, int page, int totalPages) {
+    return 'Showing $count of $total entries (Page $page of $totalPages)';
+  }
+
+  @override
+  String get previousLabel => 'Previous';
+
+  @override
+  String get journalEntryTitle => 'Journal Entry';
+
+  @override
+  String get rateLabel => 'Rate';
+
+  @override
+  String get reversalOfLabel => 'Reversal Of';
+
+  @override
+  String entryNumberLabel(int id) {
+    return 'Entry #$id';
+  }
+
+  @override
+  String get journalLinesTitle => 'Journal Lines';
+
+  @override
+  String get postThisEntryLabel => 'Post Entry';
+
+  @override
+  String get reversalLabel => 'Reversal';
+
+  @override
+  String get reverseJournalTitle => 'Reverse Journal';
+
+  @override
+  String get reversalWarningMsg =>
+      'This action will mark this entry as VOID and create a linked reversing double-entry transaction.';
+
+  @override
+  String get reversalReasonLabel => 'Reason for Reversal (Optional):';
+
+  @override
+  String get reversalReasonPlaceholder =>
+      'e.g. Invoicing error, customer return';
+
+  @override
+  String get confirmReversalBtn => 'Confirm Reversal';
+
+  @override
+  String confirmPostJournalMsg(String entryNo) {
+    return 'Are you sure you want to post journal entry $entryNo?';
+  }
+
+  @override
+  String journalEntryPostedMsg(String entryNo) {
+    return 'Journal entry $entryNo posted successfully.';
+  }
+
+  @override
+  String journalEntryReversedMsg(String entryNo) {
+    return 'Reversal entry $entryNo created and original entry voided.';
+  }
+
+  @override
+  String get viewLinesTooltip => 'View lines';
+
+  @override
+  String get editDraftEntryTooltip => 'Edit Draft Entry';
+
+  @override
+  String get reverseBtn => 'Reverse';
+
+  @override
+  String get postBtn => 'Post';
+
+  @override
+  String get sourceTypeManual => 'Manual';
+
+  @override
+  String get sourceTypeInvoice => 'Sales Invoice';
+
+  @override
+  String get sourceTypeBill => 'Vendor Bill';
+
+  @override
+  String get sourceTypeReceipt => 'Customer Receipt';
+
+  @override
+  String get sourceTypePayment => 'Vendor Payment';
+
+  @override
+  String get sourceTypeCreditNote => 'Credit Note';
+
+  @override
+  String get sourceTypeExpense => 'Expense Claim';
+
+  @override
+  String get sourceTypeReimbursement => 'Expense Reimbursement';
+
+  @override
+  String get sourceTypeStockAdjustment => 'Stock Adjustment';
+
+  @override
+  String get sourceTypeStockTransfer => 'Stock Transfer';
+
+  @override
+  String get sourceTypeOpening => 'Opening Balance';
+
+  @override
+  String get sourceTypeClosing => 'Period Closing';
+
+  @override
+  String get voucherHeaderTitle => 'Voucher Header';
+
+  @override
+  String get referencePlaceholder => 'e.g. INV-902, Bank Adv';
+
+  @override
+  String get addEntryLineBtn => 'Add Line';
+
+  @override
+  String get selectGlAccountPlaceholder => '-- Select GL Account --';
+
+  @override
+  String get allOptionPlaceholder => '-- All --';
+
+  @override
+  String balancedWithTotalMsg(String total) {
+    return 'Balanced (Total: $total)';
+  }
+
+  @override
+  String outOfBalanceByMsg(String diff) {
+    return 'Out of balance by $diff';
+  }
+
+  @override
+  String get enterDebitCreditMsg => 'Enter debit and credit amounts';
+
+  @override
+  String onlyDraftEditableMsg(String status) {
+    return 'Only DRAFT journal entries can be edited. Current status: $status';
+  }
+
+  @override
+  String journalEntrySavedMsg(String entryNo, String action) {
+    return 'Journal entry $entryNo successfully $action.';
+  }
+
+  @override
+  String get actionPosted => 'posted';
+
+  @override
+  String get actionUpdated => 'updated';
+
+  @override
+  String get actionSavedAsDraft => 'saved as draft';
+
+  @override
+  String get entryDateLabel => 'Entry Date';
+
+  @override
+  String get ledgerEnquiryTitle => 'General Ledger Enquiry';
+
+  @override
+  String get ledgerEnquirySubtitle =>
+      'Detailed transaction ledger with running balance';
+
+  @override
+  String get generateReportBtn => 'Generate Report';
+
+  @override
+  String beforeDateLabel(String date) {
+    return 'Before $date';
+  }
+
+  @override
+  String closingBalanceAsOfLabel(String date, String balance) {
+    return 'As of $date ($balance)';
+  }
+
+  @override
+  String get sumOfDebitsLabel => 'Sum of debits';
+
+  @override
+  String get sumOfCreditsLabel => 'Sum of credits';
+
+  @override
+  String get voucherEntryNoCol => 'Voucher / Entry No';
+
+  @override
+  String get calculatingLedgerMsg => 'Calculating general ledger balances...';
+
+  @override
+  String get companyIdentityTitle => 'Company Identity & Legal Setup';
+
+  @override
+  String get companyIdentitySubtitle =>
+      'Configure registered entity details, TRN, and accounting currency';
+
+  @override
+  String get noLogoLabel => 'No Logo';
+
+  @override
+  String get logoHintMsg => 'Upload PNG or JPEG (max 2 MB)';
+
+  @override
+  String get uploadLogoBtn => 'Upload Logo';
+
+  @override
+  String get changeLogoBtn => 'Change Logo';
+
+  @override
+  String get removeLogoBtn => 'Remove Logo';
+
+  @override
+  String get logoInvalidTypeMsg => 'Only PNG and JPEG images are allowed.';
+
+  @override
+  String get logoTooLargeMsg => 'Logo file size must not exceed 2 MB.';
+
+  @override
+  String get trnVatLabel => 'TRN / VAT Registration No.';
+
+  @override
+  String get baseAccountingCurrencyLabel => 'Base Accounting Currency';
+
+  @override
+  String get corporateEmailLabel => 'Corporate Email';
+
+  @override
+  String get registeredOfficeAddressLabel => 'Registered Office Address';
+
+  @override
+  String get allowNegativeStockDesc =>
+      'Allow negative stock balances on outbound movements & invoices';
+
+  @override
+  String get saveCompanyProfileBtn => 'Save Company Profile';
+
+  @override
+  String get savingCompanyProfileBtn => 'Saving...';
+
+  @override
+  String get companyProfileSavedMsg =>
+      'Company profile and logo saved successfully';
+
+  @override
+  String get countryAE => 'United Arab Emirates (AE)';
+
+  @override
+  String get countrySA => 'Saudi Arabia (SA)';
+
+  @override
+  String get countryUS => 'United States (US)';
+
+  @override
+  String get countryGB => 'United Kingdom (GB)';
+
+  @override
+  String get currencyAED => 'AED - UAE Dirham';
+
+  @override
+  String get currencySAR => 'SAR - Saudi Riyal';
+
+  @override
+  String get currencyUSD => 'USD - US Dollar';
+
+  @override
+  String get currencyEUR => 'EUR - Euro';
+
+  @override
+  String get currencyGBP => 'GBP - British Pound';
+
+  @override
+  String get month1 => 'January';
+
+  @override
+  String get month2 => 'February';
+
+  @override
+  String get month3 => 'March';
+
+  @override
+  String get month4 => 'April';
+
+  @override
+  String get month5 => 'May';
+
+  @override
+  String get month6 => 'June';
+
+  @override
+  String get month7 => 'July';
+
+  @override
+  String get month8 => 'August';
+
+  @override
+  String get month9 => 'September';
+
+  @override
+  String get month10 => 'October';
+
+  @override
+  String get month11 => 'November';
+
+  @override
+  String get month12 => 'December';
+
+  @override
+  String get consolidatingMetricsMsg => 'Consolidating enterprise metrics...';
+
+  @override
+  String get failedToLoadDashboardMsg => 'Failed to load dashboard data.';
+
+  @override
+  String get noMonthlyDataMsg => 'No monthly financial data available.';
+
+  @override
+  String forThePeriodMsg(String from, String to) {
+    return 'For the period $from to $to';
+  }
+
+  @override
+  String get generatingBtn => 'Generating...';
+
+  @override
+  String get exportFailedMsg => 'Export failed';
+
+  @override
+  String reportExportedMsg(String format) {
+    return 'Report exported successfully as $format';
+  }
+
+  @override
+  String get failedToLoadReportMsg => 'Failed to load report data.';
+
+  @override
+  String get noReportLinesMsg => 'No transactions in this period.';
+
+  @override
+  String get vatBoxNoHeader => 'Box #';
+
+  @override
+  String vatTaxableAmountHeader(String currency) {
+    return 'Taxable Amount ($currency)';
+  }
+
+  @override
+  String vatTaxHeader(String currency) {
+    return 'Tax ($currency)';
+  }
+
+  @override
+  String get vatOnSalesSection => 'VAT ON SALES AND ALL OTHER OUTPUTS';
+
+  @override
+  String get vatStandardRatedSupplies => 'Standard Rated Supplies (5%)';
+
+  @override
+  String get vatReverseChargeSupplies =>
+      'Supplies subject to the reverse charge provisions';
+
+  @override
+  String get vatZeroRatedSupplies => 'Zero Rated Supplies (0%)';
+
+  @override
+  String get vatExemptSupplies => 'Exempt Supplies';
+
+  @override
+  String get vatTotalOutputTaxDue => 'Total Output Tax Due';
+
+  @override
+  String get vatOnExpensesSection => 'VAT ON EXPENSES AND ALL OTHER INPUTS';
+
+  @override
+  String get vatStandardRatedExpenses => 'Standard Rated Expenses (5%)';
+
+  @override
+  String get vatTotalRecoverableInputTax => 'Total Recoverable Input Tax';
+
+  @override
+  String get vatBox13NetVat => 'BOX 13: NET VAT PAYABLE / (RECOVERABLE)';
+
+  @override
+  String filterPeriodLabel(String from, String to) {
+    return 'Filter Period: $from - $to';
+  }
+
+  @override
+  String get stockValuationTitle => 'Inventory Stock Valuation';
+
+  @override
+  String get skuCodeCol => 'SKU Code';
+
+  @override
+  String get itemNameCol => 'Item Name';
+
+  @override
+  String get qtyOnHandCol => 'Qty On Hand';
+
+  @override
+  String get avgCostCol => 'Avg Cost';
+
+  @override
+  String totalValuationCol(String currency) {
+    return 'Total Stock Valuation ($currency)';
+  }
+
+  @override
+  String grandTotalValuationLabel(int count) {
+    return 'GRAND TOTAL INVENTORY VALUATION ($count items)';
+  }
+
+  @override
+  String warehouseAsOfSubtitle(String warehouse, String date) {
+    return 'Warehouse: $warehouse | As of Date: $date';
+  }
+
+  @override
+  String get qtyShortLabel => 'Qty';
+
+  @override
+  String get loadingStockSummaryMsg => 'Loading inventory stock summary...';
+
+  @override
+  String get failedToLoadStockMsg => 'Failed to load stock summary.';
+
+  @override
+  String get failedToLoadMovementsMsg => 'Failed to load stock movements.';
+
+  @override
+  String get allTypes => 'All Types';
+
+  @override
+  String get noAccountsFound => 'No accounts found.';
+
+  @override
+  String get rootLevelOption => '-- Root Level (Top-level group) --';
+
+  @override
+  String get savingAccount => 'Saving...';
+
+  @override
+  String get pickCsvFile => 'Choose CSV File';
+
+  @override
+  String get importCoaHelpText =>
+      'Upload or paste CSV with columns: Code, Name, AccountType, NormalBalance, SubType. Allowed types: ASSET, LIABILITY, EQUITY, INCOME, EXPENSE.';
+
+  @override
+  String get validStatus => 'Valid';
+
+  @override
+  String get invalidStatus => 'Invalid';
+
+  @override
+  String get importedStatus => 'Imported';
+
+  @override
+  String get failedStatus => 'Failed';
+
+  @override
+  String get readyForImport => 'Ready for import';
+
+  @override
+  String get accountTypeAsset => 'Asset';
+
+  @override
+  String get accountTypeLiability => 'Liability';
+
+  @override
+  String get accountTypeEquity => 'Equity';
+
+  @override
+  String get accountTypeIncome => 'Income';
+
+  @override
+  String get accountTypeExpense => 'Expense';
 }

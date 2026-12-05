@@ -9,24 +9,6 @@ class InventoryService {
 
   InventoryService({this.dioClient, Dio? dio}) : _dio = dio ?? dioClient?.dio;
 
-  // Warehouses (Table 38)
-  static final List<Warehouse> _defaultWarehouses = [
-    const Warehouse(
-      id: 1,
-      code: 'DXB-WH',
-      name: 'Dubai Warehouse',
-      address: 'Al Quoz Industrial Area 3, Dubai, UAE',
-      isDefault: true,
-    ),
-    const Warehouse(
-      id: 2,
-      code: 'RUH-WH',
-      name: 'Riyadh Warehouse',
-      address: 'Al Sulay Logistics Park, Riyadh, KSA',
-      isDefault: false,
-    ),
-  ];
-
   // Categories (Page 33 & 65)
   static final List<ItemCategory> _defaultCategories = [
     const ItemCategory(id: 1, name: 'Air Purifiers', code: 'AIR'),
@@ -300,50 +282,54 @@ class InventoryService {
 
   /// Fetch Warehouses (GET /api/v1/warehouses)
   Future<List<Warehouse>> getWarehouses() async {
-    try {
-      final response = await _dio?.get(Endpoints.warehouses);
-      if (response != null && response.data != null) {
-        final list = response.data is List ? response.data as List : response.data['data'] as List;
-        return list.map((json) => Warehouse.fromJson(json as Map<String, dynamic>)).toList();
-      }
-    } catch (_) {
-      // Fallback to local default warehouses
-    }
-    return _defaultWarehouses;
+    final dio = _dio;
+    if (dio == null) throw StateError('API client is not initialized.');
+    final response = await dio.get(Endpoints.warehouses);
+    final raw = response.data;
+    final list = raw is List
+        ? raw
+        : (raw is Map && raw['data'] is List
+            ? raw['data'] as List
+            : (raw is Map && raw['content'] is List
+                ? raw['content'] as List
+                : const []));
+    return list
+        .whereType<Map>()
+        .map((json) => Warehouse.fromJson(Map<String, dynamic>.from(json)))
+        .toList();
   }
 
   /// Fetch Categories (GET /api/v1/item-categories)
   Future<List<ItemCategory>> getCategories() async {
-    try {
-      final response = await _dio?.get('/item-categories');
-      if (response != null && response.data != null) {
-        final list = response.data is List ? response.data as List : response.data['data'] as List;
-        return list.map((json) => ItemCategory.fromJson(json as Map<String, dynamic>)).toList();
-      }
-    } catch (_) {
-      // Fallback
-    }
-    return _defaultCategories;
+    final dio = _dio;
+    if (dio == null) throw StateError('API client is not initialized.');
+    final response = await dio.get(Endpoints.itemCategories);
+    final raw = response.data;
+    final list = raw is List
+        ? raw
+        : (raw is Map && raw['data'] is List
+            ? raw['data'] as List
+            : (raw is Map && raw['content'] is List
+                ? raw['content'] as List
+                : const []));
+    return list
+        .whereType<Map>()
+        .map((json) => ItemCategory.fromJson(Map<String, dynamic>.from(json)))
+        .toList();
   }
 
-  /// Fetch 4 KPI Cards (Figure 9)
+  /// Fetch 4 KPI Cards
   Future<StockKpis> getStockKpis() async {
-    try {
-      final response = await _dio?.get('/items/stock-kpis');
-      if (response != null && response.data != null) {
-        return StockKpis.fromJson(response.data as Map<String, dynamic>);
-      }
-    } catch (_) {
-      // Return Figure 9 KPIs
-    }
-    return const StockKpis(
-      totalStockValue: 612500.0,
-      activeSkus: 148,
-      totalWarehouses: 2,
-      belowReorderCount: 7,
-      suggestedPoValue: 84200.0,
-      outOfStockCount: 2,
-      openQuotationsCount: 1,
+    final summary = await getStockSummary();
+    return StockKpis(
+      totalStockValue: summary.fold(0.0, (s, i) => s + i.stockValue),
+      activeSkus: summary.length,
+      totalWarehouses: (await getWarehouses()).length,
+      belowReorderCount:
+          summary.where((i) => i.status == 'LOW_STOCK' || i.status == 'LOW').length,
+      suggestedPoValue: 0.0,
+      outOfStockCount: summary.where((i) => i.status == 'OUT_OF_STOCK').length,
+      openQuotationsCount: 0,
     );
   }
 
@@ -351,78 +337,91 @@ class InventoryService {
   Future<List<StockSummaryItem>> getStockSummary({
     String? search,
     String? category,
+    int? categoryId,
     String? warehouseCode,
+    int? warehouseId,
     String? status,
   }) async {
-    try {
-      final response = await _dio?.get(
-        Endpoints.itemStockSummary,
-        queryParameters: {
-          'search': ?search,
-          'category': ?category,
-          'warehouseId': ?warehouseCode,
-          'status': ?status,
-        },
-      );
-      if (response != null && response.data != null) {
-        final list = response.data is List ? response.data as List : response.data['data'] as List;
-        return list.map((json) => StockSummaryItem.fromJson(json as Map<String, dynamic>)).toList();
-      }
-    } catch (_) {
-      // Fallback to local data
+    final dio = _dio;
+    if (dio == null) throw StateError('API client is not initialized.');
+
+    final queryParams = <String, dynamic>{};
+    if (categoryId != null) queryParams['categoryId'] = categoryId;
+    if (warehouseId != null) {
+      queryParams['warehouseId'] = warehouseId;
+    } else if (warehouseCode != null && warehouseCode.isNotEmpty) {
+      queryParams['warehouseId'] = warehouseCode;
     }
-
-    var result = List<StockSummaryItem>.from(_stockItems);
-
+    if (status != null &&
+        status.isNotEmpty &&
+        status != 'ALL' &&
+        status != 'All' &&
+        status != 'Stock status') {
+      queryParams['status'] = status;
+    }
     if (search != null && search.trim().isNotEmpty) {
-      final query = search.trim().toLowerCase();
-      result = result.where((item) {
-        return item.sku.toLowerCase().contains(query) ||
-            item.name.toLowerCase().contains(query) ||
-            item.barcode.contains(query);
-      }).toList();
+      queryParams['search'] = search.trim();
     }
-
     if (category != null && category.isNotEmpty && category != 'All categories') {
-      result = result.where((item) => item.category == category).toList();
+      queryParams['category'] = category;
     }
 
-    if (warehouseCode != null && warehouseCode.isNotEmpty && warehouseCode != 'All warehouses') {
-      result = result.where((item) => (item.warehouseStock[warehouseCode] ?? 0) > 0 || item.onHand == 0).toList();
-    }
-
-    if (status != null && status.isNotEmpty && status != 'Stock status' && status != 'All') {
-      final normalizedStatus = status.replaceAll(' ', '_').toUpperCase();
-      result = result.where((item) => item.status == normalizedStatus || item.status.contains(normalizedStatus)).toList();
-    }
-
-    return result;
+    final response = await dio.get(
+      Endpoints.itemStockSummary,
+      queryParameters: queryParams.isEmpty ? null : queryParams,
+    );
+    final raw = response.data;
+    final list = raw is List
+        ? raw
+        : (raw is Map && raw['data'] is List
+            ? raw['data'] as List
+            : (raw is Map && raw['content'] is List
+                ? raw['content'] as List
+                : const []));
+    return list
+        .whereType<Map>()
+        .map((json) => StockSummaryItem.fromJson(Map<String, dynamic>.from(json)))
+        .toList();
   }
 
-  /// Fetch movements / Stock Ledger for an item (GET /api/v1/items/{id}/movements - Page 18)
-  Future<List<StockMovement>> getItemMovements(int itemId, {String? warehouseCode}) async {
-    try {
-      final response = await _dio?.get(
-        '/items/$itemId/movements',
-        queryParameters: {
-          'warehouseId': ?warehouseCode,
-        },
-      );
-      if (response != null && response.data != null) {
-        final list = response.data is List ? response.data as List : response.data['data'] as List;
-        return list.map((json) => StockMovement.fromJson(json as Map<String, dynamic>)).toList();
-      }
-    } catch (_) {
-      // Fallback
-    }
+  /// Fetch movements / Stock Ledger for an item (GET /api/v1/items/{id}/movements)
+  Future<List<StockMovement>> getItemMovements(
+    int itemId, {
+    String? warehouseCode,
+    int? warehouseId,
+    String? fromDate,
+    String? toDate,
+  }) async {
+    final dio = _dio;
+    if (dio == null) throw StateError('API client is not initialized.');
 
-    return _movements.where((m) {
-      if (m.itemId != itemId) return false;
-      if (warehouseCode != null && warehouseCode.isNotEmpty && warehouseCode != 'All') {
-        return m.warehouseCode == warehouseCode;
-      }
-      return true;
-    }).toList();
+    final queryParams = <String, dynamic>{};
+    if (warehouseId != null) {
+      queryParams['warehouseId'] = warehouseId;
+    } else if (warehouseCode != null &&
+        warehouseCode.isNotEmpty &&
+        warehouseCode != 'All') {
+      queryParams['warehouseId'] = warehouseCode;
+    }
+    if (fromDate != null && fromDate.isNotEmpty) queryParams['from'] = fromDate;
+    if (toDate != null && toDate.isNotEmpty) queryParams['to'] = toDate;
+
+    final response = await dio.get(
+      '${Endpoints.items}/$itemId/movements',
+      queryParameters: queryParams.isEmpty ? null : queryParams,
+    );
+    final raw = response.data;
+    final list = raw is List
+        ? raw
+        : (raw is Map && raw['data'] is List
+            ? raw['data'] as List
+            : (raw is Map && raw['content'] is List
+                ? raw['content'] as List
+                : const []));
+    return list
+        .whereType<Map>()
+        .map((json) => StockMovement.fromJson(Map<String, dynamic>.from(json)))
+        .toList();
   }
 
   /// Get live stock balances for all items in a warehouse (GET /api/v1/stock-balances?warehouseId=)
@@ -646,5 +645,365 @@ class InventoryService {
     }
 
     return saved;
+  }
+
+  /// Fetch full item catalog record (GET /api/v1/items/{id})
+  Future<InventoryItemDetail> getItemById(int id) async {
+    try {
+      final response = await _dio?.get('${Endpoints.items}/$id');
+      if (response != null && response.data != null) {
+        final raw = response.data is Map<String, dynamic>
+            ? (response.data['data'] ?? response.data)
+            : response.data;
+        if (raw is Map<String, dynamic>) {
+          return InventoryItemDetail.fromJson(raw);
+        }
+      }
+    } catch (_) {
+      // Fallback to local summary item
+    }
+    final match = _stockItems.where((it) => it.id == id).firstOrNull;
+    if (match != null) {
+      final cat = _defaultCategories
+          .where((c) => c.name.toLowerCase() == match.category.toLowerCase())
+          .firstOrNull;
+      return InventoryItemDetail(
+        id: match.id,
+        sku: match.sku,
+        barcode: match.barcode,
+        name: match.name,
+        categoryId: cat?.id,
+        categoryName: match.category,
+        unit: match.unit == 'Units' ? 'PCS' : match.unit,
+        salesPrice: match.avgCost * 1.4,
+        purchasePrice: match.avgCost,
+        reorderLevel: match.reorderLevel,
+        reorderQty: match.reorderQty,
+        totalOnHand: match.onHand.toDouble(),
+      );
+    }
+    throw Exception('Item not found');
+  }
+
+  /// Create catalog item (POST /api/v1/items)
+  Future<InventoryItemDetail> createItem(InventoryItemDetail request) async {
+    try {
+      final response = await _dio?.post(
+        Endpoints.items,
+        data: request.toRequestJson(),
+      );
+      if (response != null && response.data != null) {
+        final raw = response.data is Map<String, dynamic>
+            ? (response.data['data'] ?? response.data)
+            : response.data;
+        if (raw is Map<String, dynamic>) {
+          return InventoryItemDetail.fromJson(raw);
+        }
+      }
+    } catch (_) {
+      // Fallback local add
+    }
+
+    final newId = _stockItems.isEmpty
+        ? 1
+        : (_stockItems.map((e) => e.id).reduce((a, b) => a > b ? a : b) + 1);
+    final catName = _defaultCategories
+        .where((c) => c.id == request.categoryId)
+        .map((c) => c.name)
+        .firstOrNull ?? 'Accessories';
+
+    _stockItems.add(
+      StockSummaryItem(
+        id: newId,
+        sku: request.sku,
+        name: request.name,
+        category: catName,
+        warehouseStock: const {'DXB-WH': 0, 'RUH-WH': 0},
+        onHand: 0,
+        reorderLevel: request.reorderLevel,
+        reorderQty: request.reorderQty,
+        avgCost: request.purchasePrice,
+        stockValue: 0,
+        status: 'OUT_OF_STOCK',
+        barcode: request.barcode ?? '',
+        unit: request.unit,
+      ),
+    );
+
+    return InventoryItemDetail(
+      id: newId,
+      sku: request.sku,
+      barcode: request.barcode,
+      name: request.name,
+      categoryId: request.categoryId,
+      categoryName: catName,
+      itemType: request.itemType,
+      unit: request.unit,
+      costingMethod: request.costingMethod,
+      salesPrice: request.salesPrice,
+      purchasePrice: request.purchasePrice,
+      reorderLevel: request.reorderLevel,
+      reorderQty: request.reorderQty,
+      incomeAccountId: request.incomeAccountId,
+      cogsAccountId: request.cogsAccountId,
+      inventoryAccountId: request.inventoryAccountId,
+      taxRateId: request.taxRateId,
+      isActive: request.isActive,
+    );
+  }
+
+  /// Update catalog item (PUT /api/v1/items/{id})
+  Future<InventoryItemDetail> updateItem(int id, InventoryItemDetail request) async {
+    try {
+      final response = await _dio?.put(
+        '${Endpoints.items}/$id',
+        data: request.toRequestJson(),
+      );
+      if (response != null && response.data != null) {
+        final raw = response.data is Map<String, dynamic>
+            ? (response.data['data'] ?? response.data)
+            : response.data;
+        if (raw is Map<String, dynamic>) {
+          return InventoryItemDetail.fromJson(raw);
+        }
+      }
+    } catch (_) {
+      // Fallback local update
+    }
+
+    final idx = _stockItems.indexWhere((it) => it.id == id);
+    final catName = _defaultCategories
+        .where((c) => c.id == request.categoryId)
+        .map((c) => c.name)
+        .firstOrNull ?? (idx != -1 ? _stockItems[idx].category : 'Accessories');
+    if (idx != -1) {
+      final prev = _stockItems[idx];
+      final status = prev.onHand <= 0
+          ? 'OUT_OF_STOCK'
+          : (prev.onHand <= request.reorderLevel ? 'LOW' : 'IN_STOCK');
+      _stockItems[idx] = StockSummaryItem(
+        id: prev.id,
+        sku: request.sku,
+        name: request.name,
+        category: catName,
+        warehouseStock: prev.warehouseStock,
+        onHand: prev.onHand,
+        reorderLevel: request.reorderLevel,
+        reorderQty: request.reorderQty,
+        avgCost: request.purchasePrice > 0 ? request.purchasePrice : prev.avgCost,
+        stockValue: prev.onHand * (request.purchasePrice > 0 ? request.purchasePrice : prev.avgCost),
+        status: status,
+        barcode: request.barcode ?? prev.barcode,
+        unit: request.unit,
+      );
+    }
+
+    return InventoryItemDetail(
+      id: id,
+      sku: request.sku,
+      barcode: request.barcode,
+      name: request.name,
+      categoryId: request.categoryId,
+      categoryName: catName,
+      itemType: request.itemType,
+      unit: request.unit,
+      costingMethod: request.costingMethod,
+      salesPrice: request.salesPrice,
+      purchasePrice: request.purchasePrice,
+      reorderLevel: request.reorderLevel,
+      reorderQty: request.reorderQty,
+      incomeAccountId: request.incomeAccountId,
+      cogsAccountId: request.cogsAccountId,
+      inventoryAccountId: request.inventoryAccountId,
+      taxRateId: request.taxRateId,
+      isActive: request.isActive,
+    );
+  }
+
+  /// Fetch active INVENTORY catalog items (GET /api/v1/items?itemType=INVENTORY&active=true&size=500)
+  Future<List<InventoryItemDetail>> getCatalogInventoryItems() async {
+    final response = await _dio?.get(
+      Endpoints.items,
+      queryParameters: {
+        'itemType': 'INVENTORY',
+        'active': true,
+        'size': 500,
+      },
+    );
+    if (response != null && response.data != null) {
+      final raw = response.data;
+      final list = raw is List
+          ? raw
+          : (raw is Map && raw['content'] is List
+              ? raw['content'] as List
+              : (raw is Map && raw['data'] is List ? raw['data'] as List : <dynamic>[]));
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map(InventoryItemDetail.fromJson)
+          .toList();
+    }
+    return [];
+  }
+
+  /// Fetch stock balances for a warehouse (GET /api/v1/stock-balances?warehouseId=)
+  Future<List<StockBalanceRecord>> getStockBalancesByWarehouse(int warehouseId) async {
+    final response = await _dio?.get(
+      Endpoints.stockBalances,
+      queryParameters: {'warehouseId': warehouseId},
+    );
+    if (response != null && response.data != null) {
+      final raw = response.data;
+      final list = raw is List
+          ? raw
+          : (raw is Map && raw['data'] is List ? raw['data'] as List : <dynamic>[]);
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map(StockBalanceRecord.fromJson)
+          .toList();
+    }
+    return [];
+  }
+
+  /// Fetch stock balance for a single item in a warehouse (GET /api/v1/stock-balances?itemId=&warehouseId=)
+  Future<StockBalanceRecord?> getStockBalance(int itemId, int warehouseId) async {
+    final response = await _dio?.get(
+      Endpoints.stockBalances,
+      queryParameters: {
+        'itemId': itemId,
+        'warehouseId': warehouseId,
+      },
+    );
+    if (response != null && response.data != null) {
+      final raw = response.data;
+      final list = raw is List
+          ? raw
+          : (raw is Map && raw['data'] is List ? raw['data'] as List : <dynamic>[]);
+      if (list.isNotEmpty && list.first is Map<String, dynamic>) {
+        return StockBalanceRecord.fromJson(list.first as Map<String, dynamic>);
+      }
+    }
+    return null;
+  }
+
+  /// Create draft stock adjustment (POST /api/v1/stock-adjustments)
+  Future<StockAdjustment> createAdjustmentRequest(Map<String, dynamic> payload) async {
+    if (_dio == null) {
+      throw Exception('Network client not initialized');
+    }
+    final response = await _dio.post(
+      Endpoints.stockAdjustments,
+      data: payload,
+    );
+    final data = response.data is Map<String, dynamic>
+        ? (response.data['data'] ?? response.data)
+        : response.data;
+    return StockAdjustment.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Post stock adjustment to General Ledger (POST /api/v1/stock-adjustments/{id}/post)
+  Future<StockAdjustment> postAdjustment(int id) async {
+    if (_dio == null) {
+      throw Exception('Network client not initialized');
+    }
+    final response = await _dio.post(
+      '${Endpoints.stockAdjustments}/$id/post',
+      data: <String, dynamic>{},
+    );
+    final data = response.data is Map<String, dynamic>
+        ? (response.data['data'] ?? response.data)
+        : response.data;
+    return StockAdjustment.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Create draft stock transfer (POST /api/v1/stock-transfers)
+  Future<StockTransfer> createTransferRequest(Map<String, dynamic> payload) async {
+    if (_dio == null) {
+      throw Exception('Network client not initialized');
+    }
+    final response = await _dio.post(
+      Endpoints.stockTransfers,
+      data: payload,
+    );
+    final data = response.data is Map<String, dynamic>
+        ? (response.data['data'] ?? response.data)
+        : response.data;
+    return StockTransfer.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Dispatch stock transfer (POST /api/v1/stock-transfers/{id}/dispatch)
+  Future<StockTransfer> dispatchTransferById(int id) async {
+    if (_dio == null) {
+      throw Exception('Network client not initialized');
+    }
+    final response = await _dio.post(
+      '${Endpoints.stockTransfers}/$id/dispatch',
+      data: <String, dynamic>{},
+    );
+    final data = response.data is Map<String, dynamic>
+        ? (response.data['data'] ?? response.data)
+        : response.data;
+    return StockTransfer.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Fetch accounts for Item Form GL mapping (GET /api/v1/accounts)
+  Future<List<InventorySimpleOption>> getCatalogAccounts() async {
+    try {
+      final response = await _dio?.get(
+        Endpoints.accounts,
+        queryParameters: {'page': 0, 'size': 200},
+      );
+      if (response != null && response.data != null) {
+        final raw = response.data is List
+            ? response.data as List
+            : (response.data is Map ? response.data['content'] ?? response.data['data'] : null);
+        if (raw is List) {
+          return raw.whereType<Map<String, dynamic>>().map((e) {
+            return InventorySimpleOption(
+              id: (e['id'] as num?)?.toInt() ?? 0,
+              code: e['code'] as String? ?? '',
+              name: e['name'] as String? ?? '',
+              type: e['accountType'] as String? ?? e['type'] as String? ?? '',
+            );
+          }).toList();
+        }
+      }
+    } catch (_) {
+      // Fallback
+    }
+    return const [
+      InventorySimpleOption(id: 4000, code: '4000', name: 'Sales Revenue', type: 'REVENUE'),
+      InventorySimpleOption(id: 5000, code: '5000', name: 'Cost of Goods Sold', type: 'EXPENSE'),
+      InventorySimpleOption(id: 1300, code: '1300', name: 'Inventory Asset', type: 'ASSET'),
+      InventorySimpleOption(id: 5150, code: '5150', name: 'Inventory Adjustments', type: 'EXPENSE'),
+    ];
+  }
+
+  /// Fetch tax rates for Item Form (GET /api/v1/tax-rates)
+  Future<List<InventorySimpleOption>> getTaxRates() async {
+    try {
+      final response = await _dio?.get(Endpoints.taxRates);
+      if (response != null && response.data != null) {
+        final raw = response.data is List
+            ? response.data as List
+            : (response.data is Map ? response.data['content'] ?? response.data['data'] : null);
+        if (raw is List) {
+          return raw.whereType<Map<String, dynamic>>().map((e) {
+            final rate = (e['rate'] as num?)?.toDouble() ?? 0.0;
+            return InventorySimpleOption(
+              id: (e['id'] as num?)?.toInt() ?? 0,
+              code: '${rate.toStringAsFixed(0)}%',
+              name: e['name'] as String? ?? '',
+            );
+          }).toList();
+        }
+      }
+    } catch (_) {
+      // Fallback
+    }
+    return const [
+      InventorySimpleOption(id: 1, code: '5%', name: 'UAE VAT Standard 5%'),
+      InventorySimpleOption(id: 2, code: '0%', name: 'Zero Rated 0%'),
+      InventorySimpleOption(id: 3, code: '0%', name: 'Exempt'),
+    ];
   }
 }
