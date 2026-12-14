@@ -4799,4 +4799,25 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get accountTypeExpense => 'व्यय (Expense)';
+
+  @override
+  String get streetNameLabel => 'सड़क का नाम';
+
+  @override
+  String get buildingNumberLabel => 'भवन संख्या';
+
+  @override
+  String get districtLabel => 'ज़िला / क्षेत्र';
+
+  @override
+  String get postalCodeLabel => 'पिन कोड';
+
+  @override
+  String get submitToZatcaLabel => 'ZATCA को सबमिट करें';
+
+  @override
+  String get downloadZatcaXmlLabel => 'ZATCA XML';
+
+  @override
+  String get zatcaStatusLabel => 'ZATCA';
 }

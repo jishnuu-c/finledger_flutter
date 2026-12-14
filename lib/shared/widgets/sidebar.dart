@@ -568,7 +568,7 @@ class Sidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     String currentRoute = '/';
     try {
-      currentRoute = GoRouterState.of(context).matchedLocation;
+      currentRoute = GoRouterState.of(context).uri.path;
     } catch (_) {
       currentRoute = '/';
     }
@@ -909,7 +909,7 @@ class AppNavigationDrawer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     String currentRoute = '/';
     try {
-      currentRoute = GoRouterState.of(context).matchedLocation;
+      currentRoute = GoRouterState.of(context).uri.path;
     } catch (_) {
       currentRoute = '/';
     }

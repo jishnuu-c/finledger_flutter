@@ -1254,22 +1254,29 @@ class _NewJournalEntryScreenState extends ConsumerState<NewJournalEntryScreen> {
                 Align(alignment: AlignmentDirectional.centerStart, child: statusBadge),
                 const SizedBox(height: 12),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _TotalMetric(
-                      label: '${l.totalDebitLabel}:',
-                      value: _amtFmt.format(res.totalDebit),
-                      alignStart: true,
+                    Expanded(
+                      child: _TotalMetric(
+                        label: '${l.totalDebitLabel}:',
+                        value: _amtFmt.format(res.totalDebit),
+                        alignStart: true,
+                      ),
                     ),
-                    _TotalMetric(
-                      label: '${l.totalCreditLabel}:',
-                      value: _amtFmt.format(res.totalCredit),
-                      alignStart: true,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _TotalMetric(
+                        label: '${l.totalCreditLabel}:',
+                        value: _amtFmt.format(res.totalCredit),
+                        alignStart: true,
+                      ),
                     ),
-                    _TotalMetric(
-                      label: '${l.difference}:',
-                      value: _amtFmt.format(res.difference),
-                      valueColor: res.difference > 0 ? _dangerRed : _titleColor,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _TotalMetric(
+                        label: '${l.difference}:',
+                        value: _amtFmt.format(res.difference),
+                        valueColor: res.difference > 0 ? _dangerRed : _titleColor,
+                      ),
                     ),
                   ],
                 ),

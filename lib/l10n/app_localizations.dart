@@ -9285,6 +9285,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expense'**
   String get accountTypeExpense;
+
+  /// Customer street name label
+  ///
+  /// In en, this message translates to:
+  /// **'Street Name'**
+  String get streetNameLabel;
+
+  /// Customer building number label
+  ///
+  /// In en, this message translates to:
+  /// **'Building No.'**
+  String get buildingNumberLabel;
+
+  /// Customer district label
+  ///
+  /// In en, this message translates to:
+  /// **'District'**
+  String get districtLabel;
+
+  /// Customer postal code label
+  ///
+  /// In en, this message translates to:
+  /// **'Postal Code'**
+  String get postalCodeLabel;
+
+  /// Submit invoice to ZATCA button label
+  ///
+  /// In en, this message translates to:
+  /// **'Submit to ZATCA'**
+  String get submitToZatcaLabel;
+
+  /// Download ZATCA XML button label
+  ///
+  /// In en, this message translates to:
+  /// **'ZATCA XML'**
+  String get downloadZatcaXmlLabel;
+
+  /// ZATCA status column/badge label
+  ///
+  /// In en, this message translates to:
+  /// **'ZATCA'**
+  String get zatcaStatusLabel;
 }
 
 class _AppLocalizationsDelegate

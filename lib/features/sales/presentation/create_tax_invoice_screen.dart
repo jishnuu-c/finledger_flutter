@@ -87,6 +87,7 @@ class _CreateTaxInvoiceScreenState
 
   bool _isLoading = true;
   bool _isSubmitting = false;
+  bool _previewingPdf = false;
   String? _loadError;
 
   @override
@@ -506,53 +507,7 @@ class _CreateTaxInvoiceScreenState
     }
   }
 
-  void _openPreviewPdf() {
-    final customer = _selectedCustomer;
-    final summary = _calcSummary();
-    final previewLines = _lines.map((l) {
-      final res = _calcLine(l);
-      return InvoiceLine(
-        itemId: l.itemId,
-        itemCode: l.itemCode ?? '',
-        description: l.descriptionController.text.trim(),
-        quantity: _parseDouble(l.quantityController, fallback: 1),
-        unitPrice: _parseDouble(l.unitPriceController),
-        discountPct: _parseDouble(l.discountPctController),
-        taxRatePct: _taxRatePctForId(l.taxRateId),
-        taxAmount: res.taxAmount,
-        lineTotal: res.netAmount,
-        accountId: l.accountId ?? 0,
-      );
-    }).toList();
-
-    final draftInvoice = Invoice(
-      id: 0,
-      invoiceNo: 'DRAFT',
-      docType: _docType,
-      customerId: customer?.id ?? 0,
-      customerName: customer?.name ?? '',
-      customerTrn: customer?.trn,
-      customerAddress: customer?.billingAddress,
-      invoiceDate: _invoiceDate,
-      dueDate: _dueDate,
-      currencyCode: _currencyCode,
-      subtotal: summary.subtotal,
-      discountTotal: summary.discountTotal,
-      taxTotal: summary.taxTotal,
-      total: summary.total,
-      balanceDue: summary.total,
-      status: 'DRAFT',
-      notes: _notesController.text.trim(),
-      lines: previewLines,
-    );
-
-    showDialog<void>(
-      context: context,
-      builder: (_) => InvoicePdfPreviewDialog(invoice: draftInvoice),
-    );
-  }
-
-  Future<void> _submit({required bool sendImmediately}) async {
+  InvoiceRequest? _validateAndBuildRequest({required bool sendImmediately}) {
     final l = context.l10n;
     if (_customerId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -561,10 +516,10 @@ class _CreateTaxInvoiceScreenState
           backgroundColor: AppColors.overdue,
         ),
       );
-      return;
+      return null;
     }
 
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) return null;
 
     for (var i = 0; i < _lines.length; i++) {
       if (_lines[i].accountId == null || _lines[i].accountId! <= 0) {
@@ -576,51 +531,96 @@ class _CreateTaxInvoiceScreenState
             backgroundColor: AppColors.overdue,
           ),
         );
-        return;
+        return null;
       }
     }
 
-    setState(() => _isSubmitting = true);
-    try {
-      final lineRequests = <InvoiceLineRequest>[];
-      for (var i = 0; i < _lines.length; i++) {
-        final d = _lines[i];
-        lineRequests.add(
-          InvoiceLineRequest(
-            lineNo: i + 1,
-            itemId: d.itemId,
-            warehouseId: d.itemId != null ? _warehouseId : null,
-            description: d.descriptionController.text.trim(),
-            quantity: _parseDouble(d.quantityController, fallback: 1),
-            unitPrice: _parseDouble(d.unitPriceController),
-            discountPct: _parseDouble(d.discountPctController),
-            taxRateId: d.taxRateId,
-            accountId: d.accountId!,
-          ),
-        );
-      }
-
-      await _salesService.createInvoice(
-        InvoiceRequest(
-          docType: _docType,
-          customerId: _customerId!,
-          invoiceDate: _invoiceDate,
-          dueDate: _dueDate.isEmpty ? null : _dueDate,
-          currencyCode: _currencyCode,
-          exchangeRate:
-              double.tryParse(_exchangeRateController.text.trim()) ?? 1.0,
-          notes: _notesController.text.trim().isEmpty
-              ? null
-              : _notesController.text.trim(),
-          send: sendImmediately ? true : null,
-          lines: lineRequests,
+    final lineRequests = <InvoiceLineRequest>[];
+    for (var i = 0; i < _lines.length; i++) {
+      final d = _lines[i];
+      lineRequests.add(
+        InvoiceLineRequest(
+          lineNo: i + 1,
+          itemId: d.itemId,
+          warehouseId: _warehouseId,
+          description: d.descriptionController.text.trim(),
+          quantity: _parseDouble(d.quantityController, fallback: 1),
+          unitPrice: _parseDouble(d.unitPriceController),
+          discountPct: _parseDouble(d.discountPctController),
+          taxRateId: d.taxRateId,
+          accountId: d.accountId!,
         ),
       );
+    }
+
+    return InvoiceRequest(
+      docType: _docType,
+      customerId: _customerId!,
+      invoiceDate: _invoiceDate,
+      dueDate: _dueDate.isEmpty ? null : _dueDate,
+      currencyCode: _currencyCode,
+      exchangeRate:
+          double.tryParse(_exchangeRateController.text.trim()) ?? 1.0,
+      notes: _notesController.text.trim().isEmpty
+          ? null
+          : _notesController.text.trim(),
+      send: sendImmediately ? true : null,
+      lines: lineRequests,
+    );
+  }
+
+  Future<void> _openPreviewPdf() async {
+    final request = _validateAndBuildRequest(sendImmediately: false);
+    if (request == null) return;
+
+    setState(() => _previewingPdf = true);
+    try {
+      // Matches Angular InvoiceFormComponent.previewPdf(): save draft first, then fetch GET /invoices/{id}/pdf
+      final created = await _salesService.createInvoice(request);
+      final bytes = await _salesService.getInvoicePdfBytes(created.id);
+      if (!mounted) return;
+      setState(() => _previewingPdf = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${created.invoiceNo} PDF (${bytes.length} bytes)',
+          ),
+          backgroundColor: AppColors.paid,
+        ),
+      );
+      await showDialog<void>(
+        context: context,
+        builder: (_) => InvoicePdfPreviewDialog(invoice: created),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _previewingPdf = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(extractSalesApiError(e)),
+          backgroundColor: AppColors.overdue,
+        ),
+      );
+    }
+  }
+
+  Future<void> _submit({required bool sendImmediately}) async {
+    final l = context.l10n;
+    final request = _validateAndBuildRequest(sendImmediately: sendImmediately);
+    if (request == null) return;
+
+    setState(() => _isSubmitting = true);
+    try {
+      final result = await _salesService.createInvoice(request);
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(sendImmediately ? l.invoiceSentMsg : l.saveDraft),
+          content: Text(
+            sendImmediately
+                ? '${result.invoiceNo.isNotEmpty ? '${result.invoiceNo} — ' : ''}${l.invoiceSentMsg}'
+                : '${result.invoiceNo.isNotEmpty ? '${result.invoiceNo} — ' : ''}${l.saveDraft}',
+          ),
           backgroundColor: AppColors.paid,
         ),
       );
@@ -1182,16 +1182,18 @@ class _CreateTaxInvoiceScreenState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                l.lineItems,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
+              Expanded(
+                child: Text(
+                  l.lineItems,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF0F172A),
+                  ),
                 ),
               ),
+              const SizedBox(width: 12),
               OutlinedButton.icon(
                 onPressed: _addLine,
                 icon: const Icon(Icons.add, size: 16),
@@ -1293,10 +1295,13 @@ class _CreateTaxInvoiceScreenState
                                   decoration: _angularInputDec(
                                     hintText: l.description,
                                   ),
-                                  validator: (val) =>
-                                      (val == null || val.trim().isEmpty)
-                                          ? l.validationRequired
-                                          : null,
+                                  validator: (val) {
+                                    final t = val?.trim() ?? '';
+                                    if (t.length < 3 || t.length > 1000) {
+                                      return l.validationRequired;
+                                    }
+                                    return null;
+                                  },
                                 ),
                               ],
                             ),
@@ -1386,6 +1391,15 @@ class _CreateTaxInvoiceScreenState
                               ),
                               decoration: _angularInputDec(),
                               onChanged: (_) => setState(() {}),
+                    validator: (val) {
+                      final raw = val?.trim() ?? '';
+                      if (raw.isEmpty) return null;
+                      final n = double.tryParse(raw);
+                      if (n == null || n < 0 || n > 100) {
+                        return l.validationRequired;
+                      }
+                      return null;
+                    },
                             ),
                           ),
                         ),
@@ -1580,7 +1594,7 @@ class _CreateTaxInvoiceScreenState
                 permission: 'INVOICE_CREATE',
                 grantedPermissionsOverride: widget.grantedPermissionsOverride,
                 child: FilledButton(
-                  onPressed: _isSubmitting
+                  onPressed: (_isSubmitting || _previewingPdf)
                       ? null
                       : () => _submit(sendImmediately: false),
                   style: FilledButton.styleFrom(
@@ -1598,7 +1612,9 @@ class _CreateTaxInvoiceScreenState
                 ),
               ),
               OutlinedButton(
-                onPressed: _isSubmitting ? null : _openPreviewPdf,
+                onPressed: (_isSubmitting || _previewingPdf)
+                    ? null
+                    : _openPreviewPdf,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: const Color(0xFF334155),
                   backgroundColor: Colors.white,
@@ -1611,13 +1627,19 @@ class _CreateTaxInvoiceScreenState
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),
-                child: Text(l.downloadTaxInvoicePdfBtn),
+                child: _previewingPdf
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l.downloadTaxInvoicePdfBtn),
               ),
               HasPermission(
                 permission: 'INVOICE_CREATE',
                 grantedPermissionsOverride: widget.grantedPermissionsOverride,
                 child: FilledButton(
-                  onPressed: _isSubmitting
+                  onPressed: (_isSubmitting || _previewingPdf)
                       ? null
                       : () => _submit(sendImmediately: true),
                   style: FilledButton.styleFrom(
@@ -1787,9 +1809,13 @@ class _CreateTaxInvoiceScreenState
                   vertical: 12,
                 ),
               ),
-              validator: (val) => (val == null || val.trim().isEmpty)
-                  ? l.validationRequired
-                  : null,
+              validator: (val) {
+                final t = val?.trim() ?? '';
+                if (t.length < 3 || t.length > 1000) {
+                  return l.validationRequired;
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 10),
             InkWell(
@@ -1895,6 +1921,15 @@ class _CreateTaxInvoiceScreenState
                       ),
                     ),
                     onChanged: (_) => setState(() {}),
+                    validator: (val) {
+                      final raw = val?.trim() ?? '';
+                      if (raw.isEmpty) return null;
+                      final n = double.tryParse(raw);
+                      if (n == null || n < 0 || n > 100) {
+                        return l.validationRequired;
+                      }
+                      return null;
+                    },
                   ),
                 ),
               ],

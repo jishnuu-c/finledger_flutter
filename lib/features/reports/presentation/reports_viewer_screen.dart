@@ -78,6 +78,20 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
   }
 
   @override
+  void didUpdateWidget(covariant ReportsViewerScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final nextCode = ReportService.normalizeCode(widget.initialReportType);
+    if (nextCode != _currentReportCode) {
+      setState(() {
+        _currentReportCode = nextCode;
+        _reportData = null;
+        _errorMessage = null;
+      });
+      _runReport();
+    }
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_serviceInitialized) {
@@ -142,13 +156,14 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
   }
 
   Future<void> _runReport() async {
+    final requestedCode = _currentReportCode;
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
     try {
       final data = await _service.getFinancialReport(
-        reportCode: _currentReportCode,
+        reportCode: requestedCode,
         fromDate: _fromDate,
         toDate: _toDate,
         asOfDate: _asOfDate,
@@ -160,13 +175,13 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
         groupBy: _expenseGroupBy,
         ownerId: _selectedOwnerId,
       );
-      if (!mounted) return;
+      if (!mounted || requestedCode != _currentReportCode) return;
       setState(() {
         _reportData = data;
         _isLoading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || requestedCode != _currentReportCode) return;
       setState(() {
         _isLoading = false;
         _errorMessage = _extractError(e);
@@ -175,8 +190,17 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
   }
 
   void _onReportTypeChanged(String newCode) {
+    final normalized = ReportService.normalizeCode(newCode);
+    if (normalized == _currentReportCode) return;
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.go('/reports/${ReportService.endpointSegment(normalized)}');
+      return;
+    }
     setState(() {
-      _currentReportCode = ReportService.normalizeCode(newCode);
+      _currentReportCode = normalized;
+      _reportData = null;
+      _errorMessage = null;
     });
     _runReport();
   }

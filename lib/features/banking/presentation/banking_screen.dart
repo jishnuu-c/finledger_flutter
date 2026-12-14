@@ -1,38 +1,74 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../shared/widgets/rounded_card.dart';
+import '../../auth/presentation/providers/auth_provider.dart';
 import '../data/models/banking_models.dart';
 import '../data/services/banking_service.dart';
 import 'widgets/import_statement_modal.dart';
 
-class BankingScreen extends StatefulWidget {
+class BankingScreen extends ConsumerStatefulWidget {
   final BankingService? bankingService;
 
   const BankingScreen({super.key, this.bankingService});
 
   @override
-  State<BankingScreen> createState() => _BankingScreenState();
+  ConsumerState<BankingScreen> createState() => _BankingScreenState();
 }
 
-class _BankingScreenState extends State<BankingScreen> {
-  late final BankingService _service;
+class _BankingScreenState extends ConsumerState<BankingScreen> {
+  late BankingService _service;
+  bool _serviceInitialized = false;
   final TextEditingController _searchController = TextEditingController();
   final NumberFormat _currency = NumberFormat('#,##0.00', 'en_US');
 
   String _matchFilter = 'ALL'; // 'ALL', 'MATCHED', 'PENDING'
-  late List<BankAccount> _accounts;
-  late Future<BankReconciliationSession> _sessionFuture;
+  List<BankAccount> _accounts = const [];
+  bool _loadingAccounts = true;
+  String? _accountsError;
+  Future<BankReconciliationSession?>? _sessionFuture;
 
   @override
-  void initState() {
-    super.initState();
-    _service = widget.bankingService ?? BankingService();
-    _accounts = _service.getBankAccounts();
-    _sessionFuture = _service.getReconciliationSession(_accounts.first.id);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_serviceInitialized) {
+      DioClient? dioClient;
+      try {
+        dioClient = ref.read(dioClientProvider);
+      } catch (_) {}
+      _service = widget.bankingService ?? BankingService(dioClient: dioClient);
+      _serviceInitialized = true;
+      _loadAccountsAndSession();
+    }
+  }
+
+  Future<void> _loadAccountsAndSession() async {
+    setState(() {
+      _loadingAccounts = true;
+      _accountsError = null;
+    });
+    try {
+      final accounts = await _service.fetchBankAccounts(activeOnly: true);
+      if (!mounted) return;
+      setState(() {
+        _accounts = accounts;
+        _loadingAccounts = false;
+        _sessionFuture = accounts.isNotEmpty
+            ? _service.loadLatestForAccount(accounts.first.id)
+            : Future.value(null);
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loadingAccounts = false;
+        _accountsError = e.toString();
+      });
+    }
   }
 
   @override
@@ -42,19 +78,29 @@ class _BankingScreenState extends State<BankingScreen> {
   }
 
   void _openImportModal(BuildContext context) {
+    if (_accounts.isEmpty) return;
+    final targetAccountId = _accounts.first.id;
     showDialog<void>(
       context: context,
       builder: (ctx) => ImportStatementModal(
-        onImport: (csvData) {
+        onUploadCsv: (bytes, filename) async {
+          final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
+          final count = await _service.importStatementCsv(
+            bankAccountId: targetAccountId,
+            statementDate: today,
+            fileBytes: bytes,
+            filename: filename,
+          );
+          if (!context.mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(context.l10n.importStatementCsv),
+              content: Text('Imported $count bank statement line(s)'),
               backgroundColor: AppColors.paid,
               behavior: SnackBarBehavior.floating,
             ),
           );
           setState(() {
-            _sessionFuture = _service.getReconciliationSession(_accounts.first.id);
+            _sessionFuture = _service.loadLatestForAccount(targetAccountId);
           });
         },
       ),
@@ -139,7 +185,31 @@ class _BankingScreenState extends State<BankingScreen> {
           const SizedBox(height: 20),
 
           // Bank Accounts Cards Grid
-          LayoutBuilder(
+          if (_loadingAccounts)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_accountsError != null)
+            RoundedCard(
+              title: l10n.bankAccounts,
+              child: Column(
+                children: [
+                  Text(
+                    _accountsError!,
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: _loadAccountsAndSession,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(l10n.retryLabel),
+                  ),
+                ],
+              ),
+            )
+          else
+            LayoutBuilder(
             builder: (context, constraints) {
               final count = constraints.maxWidth > 920
                   ? 3
@@ -220,13 +290,33 @@ class _BankingScreenState extends State<BankingScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                FutureBuilder<BankReconciliationSession>(
+                FutureBuilder<BankReconciliationSession?>(
                   future: _sessionFuture,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Padding(
                         padding: EdgeInsets.all(24),
                         child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    if (snapshot.hasError) {
+                      return Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          snapshot.error.toString(),
+                          style: const TextStyle(color: AppColors.overdue),
+                        ),
+                      );
+                    }
+                    if (!snapshot.hasData || snapshot.data == null) {
+                      return Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Center(
+                          child: Text(
+                            l10n.startReconciliationLabel,
+                            style: const TextStyle(color: AppColors.textSecondary),
+                          ),
+                        ),
                       );
                     }
                     final lines = snapshot.data?.statementLines ?? const [];

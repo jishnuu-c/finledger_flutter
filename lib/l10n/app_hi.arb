@@ -1549,5 +1549,12 @@
   "accountTypeLiability": "देयता (Liability)",
   "accountTypeEquity": "इक्विटी (Equity)",
   "accountTypeIncome": "आय (Income)",
-  "accountTypeExpense": "व्यय (Expense)"
+  "accountTypeExpense": "व्यय (Expense)",
+  "streetNameLabel": "सड़क का नाम",
+  "buildingNumberLabel": "भवन संख्या",
+  "districtLabel": "ज़िला / क्षेत्र",
+  "postalCodeLabel": "पिन कोड",
+  "submitToZatcaLabel": "ZATCA को सबमिट करें",
+  "downloadZatcaXmlLabel": "ZATCA XML",
+  "zatcaStatusLabel": "ZATCA"
 }

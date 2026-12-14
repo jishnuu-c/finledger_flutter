@@ -1,13 +1,18 @@
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class ImportStatementModal extends StatefulWidget {
-  final Function(String csvData) onImport;
+  final Function(String csvData)? onImport;
+  final Future<void> Function(Uint8List bytes, String filename)? onUploadCsv;
 
   const ImportStatementModal({
     super.key,
-    required this.onImport,
+    this.onImport,
+    this.onUploadCsv,
   });
 
   @override
@@ -16,6 +21,9 @@ class ImportStatementModal extends StatefulWidget {
 
 class _ImportStatementModalState extends State<ImportStatementModal> {
   late TextEditingController _csvController;
+  Uint8List? _pickedBytes;
+  String? _pickedFilename;
+  bool _uploading = false;
 
   static const String sampleCsv = '''Date,Description,Amount,Reference
 31-Oct,CHEQUE DEPOSIT - AL NOOR,45000.00,RCT-2026-0221
@@ -142,21 +150,57 @@ class _ImportStatementModalState extends State<ImportStatementModal> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: TextButton.icon(
-                        onPressed: _loadSampleData,
-                        icon: const Icon(Icons.add_rounded, size: 14),
-                        label: Text(
-                          context.l10n.loadSampleCsv,
-                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: _uploading
+                              ? null
+                              : () async {
+                                  final files = await FilePicker.pickFiles(
+                                    type: FileType.custom,
+                                    allowedExtensions: const ['csv'],
+                                  );
+                                  if (files.isNotEmpty) {
+                                    final bytes =
+                                        await files.first.xFile.readAsBytes();
+                                    if (!mounted) return;
+                                    setState(() {
+                                      _pickedBytes = bytes;
+                                      _pickedFilename = files.first.name;
+                                      _csvController.text = utf8.decode(
+                                        bytes,
+                                        allowMalformed: true,
+                                      );
+                                    });
+                                  }
+                                },
+                          icon: const Icon(Icons.attach_file_rounded, size: 15),
+                          label: Text(
+                            _pickedFilename ?? context.l10n.pickCsvFile,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 4),
-                          minimumSize: Size.zero,
-                          visualDensity: VisualDensity.compact,
+                        TextButton.icon(
+                          onPressed: _uploading ? null : _loadSampleData,
+                          icon: const Icon(Icons.add_rounded, size: 14),
+                          label: Text(
+                            context.l10n.loadSampleCsv,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsetsDirectional.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            minimumSize: Size.zero,
+                            visualDensity: VisualDensity.compact,
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ],
                 ),
@@ -198,14 +242,37 @@ class _ImportStatementModalState extends State<ImportStatementModal> {
                     child: Text(context.l10n.cancel),
                   ),
                   ElevatedButton.icon(
-                    onPressed: () {
-                      final text = _csvController.text.trim();
-                      if (text.isNotEmpty) {
-                        widget.onImport(text);
-                        Navigator.of(context).pop();
-                      }
-                    },
-                    icon: const Icon(Icons.file_download_done_rounded, size: 16),
+                    onPressed: _uploading
+                        ? null
+                        : () async {
+                            final text = _csvController.text.trim();
+                            if (_pickedBytes == null && text.isEmpty) return;
+                            if (widget.onUploadCsv != null) {
+                              setState(() => _uploading = true);
+                              try {
+                                final bytes = _pickedBytes ??
+                                    Uint8List.fromList(utf8.encode(text));
+                                final name = _pickedFilename ?? 'statement.csv';
+                                await widget.onUploadCsv!(bytes, name);
+                                if (context.mounted) Navigator.of(context).pop();
+                              } finally {
+                                if (mounted) setState(() => _uploading = false);
+                              }
+                            } else if (widget.onImport != null && text.isNotEmpty) {
+                              widget.onImport!(text);
+                              Navigator.of(context).pop();
+                            }
+                          },
+                    icon: _uploading
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.file_download_done_rounded, size: 16),
                     label: Text(context.l10n.importAndAutoMatch),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,

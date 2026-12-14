@@ -1,45 +1,69 @@
 class BankAccount {
   final int id;
+  final int companyId;
   final String code;
   final String name;
+  final String? bankName;
+  final String? accountNumber;
   final String iban;
+  final String? swiftCode;
   final String currency;
   final double currentBalance;
   final int glAccountId;
+  final String accountKind;
+  final bool isActive;
 
   const BankAccount({
     required this.id,
+    this.companyId = 1,
     required this.code,
     required this.name,
+    this.bankName,
+    this.accountNumber,
     required this.iban,
+    this.swiftCode,
     this.currency = 'AED',
     required this.currentBalance,
     required this.glAccountId,
+    this.accountKind = 'BANK',
+    this.isActive = true,
   });
 
   String get displayName => '$name ($currency)';
 
   factory BankAccount.fromJson(Map<String, dynamic> json) {
     return BankAccount(
-      id: (json['id'] as num?)?.toInt() ?? 1,
-      code: json['code'] as String? ?? '1110',
-      name: json['name'] as String? ?? 'Emirates NBD - Current',
-      iban: json['iban'] as String? ?? '',
-      currency: json['currencyCode'] as String? ??
-          (json['currency'] as String? ?? 'AED'),
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      companyId: (json['companyId'] as num?)?.toInt() ?? 1,
+      code: json['code']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      bankName: json['bankName']?.toString(),
+      accountNumber: json['accountNumber']?.toString(),
+      iban: json['iban']?.toString() ?? '',
+      swiftCode: json['swiftCode']?.toString(),
+      currency: json['currencyCode']?.toString() ??
+          (json['currency']?.toString() ?? 'AED'),
       currentBalance: (json['currentBalance'] as num?)?.toDouble() ?? 0.0,
-      glAccountId: (json['glAccountId'] as num?)?.toInt() ?? 1110,
+      glAccountId: (json['glAccountId'] as num?)?.toInt() ?? 0,
+      accountKind: json['accountKind']?.toString() ?? 'BANK',
+      isActive: json['isActive'] != false && json['isActive'] != 0,
     );
   }
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'companyId': companyId,
         'code': code,
         'name': name,
+        if (bankName != null) 'bankName': bankName,
+        if (accountNumber != null) 'accountNumber': accountNumber,
         'iban': iban,
+        if (swiftCode != null) 'swiftCode': swiftCode,
         'currencyCode': currency,
         'currentBalance': currentBalance,
         'glAccountId': glAccountId,
+        'accountKind': accountKind,
+        'isActive': isActive,
       };
 }
 

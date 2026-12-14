@@ -116,8 +116,8 @@ class _GlDrilldownModalState extends State<GlDrilldownModal> {
                         const SizedBox(height: 2),
                         Text(
                           l10n.forThePeriodMsg(widget.fromDate!, widget.toDate!),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          softWrap: true,
+                          maxLines: 2,
                           style: const TextStyle(
                             fontSize: 11.5,
                             color: AppColors.textSecondary,
@@ -216,18 +216,20 @@ class _GlDrilldownModalState extends State<GlDrilldownModal> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
-                                    item.entryNo,
-                                    style: const TextStyle(
-                                      fontFamily: 'monospace',
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color(0xFF2563EB),
+                                  Expanded(
+                                    child: Text(
+                                      item.entryNo,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontFamily: 'monospace',
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF2563EB),
+                                      ),
                                     ),
                                   ),
+                                  const SizedBox(width: 8),
                                   Text(
                                     item.date,
                                     style: const TextStyle(
@@ -254,31 +256,116 @@ class _GlDrilldownModalState extends State<GlDrilldownModal> {
                                   style: const TextStyle(fontSize: 12.5),
                                 ),
                               ],
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 10),
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    '${l10n.debit}: ${item.debit > 0 ? _currencyFormat.format(item.debit) : '—'}',
-                                    style: const TextStyle(
-                                      fontFamily: 'monospace',
-                                      fontSize: 12,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          l10n.debit,
+                                          style: const TextStyle(
+                                            fontSize: 10.5,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment:
+                                              AlignmentDirectional.centerStart,
+                                          child: Text(
+                                            item.debit > 0
+                                                ? _currencyFormat.format(
+                                                    item.debit,
+                                                  )
+                                                : '—',
+                                            style: const TextStyle(
+                                              fontFamily: 'monospace',
+                                              fontSize: 12.5,
+                                              fontFeatures: [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  Text(
-                                    '${l10n.credit}: ${item.credit > 0 ? _currencyFormat.format(item.credit) : '—'}',
-                                    style: const TextStyle(
-                                      fontFamily: 'monospace',
-                                      fontSize: 12,
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          l10n.credit,
+                                          style: const TextStyle(
+                                            fontSize: 10.5,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment:
+                                              AlignmentDirectional.centerStart,
+                                          child: Text(
+                                            item.credit > 0
+                                                ? _currencyFormat.format(
+                                                    item.credit,
+                                                  )
+                                                : '—',
+                                            style: const TextStyle(
+                                              fontFamily: 'monospace',
+                                              fontSize: 12.5,
+                                              fontFeatures: [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  Text(
-                                    _currencyFormat.format(item.runningBalance),
-                                    style: const TextStyle(
-                                      fontFamily: 'monospace',
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.bold,
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          l10n.runningBalanceLabel,
+                                          style: const TextStyle(
+                                            fontSize: 10.5,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment:
+                                              AlignmentDirectional.centerEnd,
+                                          child: Text(
+                                            _currencyFormat.format(
+                                              item.runningBalance,
+                                            ),
+                                            style: const TextStyle(
+                                              fontFamily: 'monospace',
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.bold,
+                                              fontFeatures: [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],

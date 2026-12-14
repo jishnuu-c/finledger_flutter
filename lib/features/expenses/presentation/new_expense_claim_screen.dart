@@ -962,18 +962,34 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
             child: Column(
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(l.subtotalNetLabel, style: const TextStyle(fontSize: 13, color: Color(0xFF475569))),
-                    Text('$_currencyCode ${_currencyFormat.format(_subtotal)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                    Expanded(
+                      child: Text(l.subtotalNetLabel, style: const TextStyle(fontSize: 13, color: Color(0xFF475569))),
+                    ),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text('$_currencyCode ${_currencyFormat.format(_subtotal)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(l.recoverableVatLabel, style: const TextStyle(fontSize: 13, color: Color(0xFF475569))),
-                    Text('$_currencyCode ${_currencyFormat.format(_taxTotal)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                    Expanded(
+                      child: Text(l.recoverableVatLabel, style: const TextStyle(fontSize: 13, color: Color(0xFF475569))),
+                    ),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text('$_currencyCode ${_currencyFormat.format(_taxTotal)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      ),
+                    ),
                   ],
                 ),
                 const Padding(
@@ -981,12 +997,20 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
                   child: Divider(height: 1, color: Color(0xFFCBD5E1)),
                 ),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(l.grandTotalLabel, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF0F172A))),
-                    Text(
-                      '$_currencyCode ${_currencyFormat.format(_grandTotal)}',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF2563EB)),
+                    Expanded(
+                      child: Text(l.grandTotalLabel, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF0F172A))),
+                    ),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text(
+                          '$_currencyCode ${_currencyFormat.format(_grandTotal)}',
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF2563EB)),
+                        ),
+                      ),
                     ),
                   ],
                 ),

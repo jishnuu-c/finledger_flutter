@@ -33,6 +33,7 @@ import '../../features/accounting/presentation/new_journal_entry_screen.dart';
 import '../../features/accounting/presentation/ledger_screen.dart';
 import '../../features/banking/presentation/banking_screen.dart';
 import '../../features/banking/presentation/bank_reconciliation_screen.dart';
+import '../../features/reports/data/services/report_service.dart';
 import '../../features/reports/presentation/reports_viewer_screen.dart';
 import '../../features/settings/presentation/company_settings_screen.dart';
 import '../../features/settings/presentation/fiscal_years_screen.dart';
@@ -386,7 +387,11 @@ GoRouter createAppRouter(TokenService tokenService) {
             path: AppRoutes.reports,
             name: 'reports',
             pageBuilder: (context, state) => const NoTransitionPage(
-              child: ReportsViewerScreen(initialReportType: 'pnl'),
+              key: ValueKey('reports_page_pnl'),
+              child: ReportsViewerScreen(
+                key: ValueKey('reports_screen_pnl'),
+                initialReportType: 'pnl',
+              ),
             ),
           ),
           GoRoute(
@@ -394,8 +399,13 @@ GoRouter createAppRouter(TokenService tokenService) {
             name: 'reportsViewer',
             pageBuilder: (context, state) {
               final type = state.pathParameters['type'] ?? 'pnl';
+              final normalized = ReportService.normalizeCode(type);
               return NoTransitionPage(
-                child: ReportsViewerScreen(initialReportType: type),
+                key: ValueKey('reports_page_$normalized'),
+                child: ReportsViewerScreen(
+                  key: ValueKey('reports_screen_$normalized'),
+                  initialReportType: type,
+                ),
               );
             },
           ),

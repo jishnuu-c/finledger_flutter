@@ -177,6 +177,24 @@ class SalesService {
     return Uint8List.fromList(resp.data ?? const []);
   }
 
+  /// POST /api/v1/invoices/{id}/zatca-submit
+  Future<Invoice> submitToZatca(int id) async {
+    final resp = await dioClient.dio.post(
+      '${Endpoints.invoices}/$id/zatca-submit',
+      data: const {},
+    );
+    return Invoice.fromJson(resp.data as Map<String, dynamic>);
+  }
+
+  /// GET /api/v1/invoices/{id}/zatca-xml
+  Future<Uint8List> downloadZatcaXmlBytes(int id) async {
+    final resp = await dioClient.dio.get<List<int>>(
+      '${Endpoints.invoices}/$id/zatca-xml',
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return Uint8List.fromList(resp.data ?? const []);
+  }
+
   /// GET /api/v1/expenses/billable
   Future<List<BillableExpenseOption>> getBillableExpenses({
     int? customerId,

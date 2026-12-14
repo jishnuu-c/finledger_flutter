@@ -330,6 +330,11 @@ class Customer {
   final int? accountManagerId;
   final int? sourceLeadId;
   final bool isActive;
+  final String? streetName;
+  final String? buildingNumber;
+  final String? district;
+  final String? city;
+  final String? postalCode;
 
   const Customer({
     required this.id,
@@ -348,6 +353,11 @@ class Customer {
     this.accountManagerId,
     this.sourceLeadId,
     this.isActive = true,
+    this.streetName,
+    this.buildingNumber,
+    this.district,
+    this.city,
+    this.postalCode,
   });
 
   factory Customer.fromJson(Map<String, dynamic> json) {
@@ -376,6 +386,11 @@ class Customer {
       accountManagerId: (json['accountManagerId'] as num?)?.toInt(),
       sourceLeadId: (json['sourceLeadId'] as num?)?.toInt(),
       isActive: json['isActive'] as bool? ?? true,
+      streetName: json['streetName']?.toString(),
+      buildingNumber: json['buildingNumber']?.toString(),
+      district: json['district']?.toString(),
+      city: json['city']?.toString(),
+      postalCode: json['postalCode']?.toString(),
     );
   }
 
@@ -397,6 +412,11 @@ class Customer {
       'accountManagerId': accountManagerId,
       'sourceLeadId': sourceLeadId,
       'isActive': isActive,
+      'streetName': streetName,
+      'buildingNumber': buildingNumber,
+      'district': district,
+      'city': city,
+      'postalCode': postalCode,
     };
   }
 }
@@ -414,6 +434,11 @@ class CustomerRequest {
   final double? creditLimit;
   final int arAccountId;
   final bool isActive;
+  final String? streetName;
+  final String? buildingNumber;
+  final String? district;
+  final String? city;
+  final String? postalCode;
 
   const CustomerRequest({
     required this.code,
@@ -428,6 +453,11 @@ class CustomerRequest {
     this.creditLimit,
     required this.arAccountId,
     this.isActive = true,
+    this.streetName,
+    this.buildingNumber,
+    this.district,
+    this.city,
+    this.postalCode,
   });
 
   Map<String, dynamic> toJson() {
@@ -446,6 +476,15 @@ class CustomerRequest {
       if (creditLimit != null) 'creditLimit': creditLimit,
       'arAccountId': arAccountId,
       'isActive': isActive,
+      if (streetName != null && streetName!.trim().isNotEmpty)
+        'streetName': streetName!.trim(),
+      if (buildingNumber != null && buildingNumber!.trim().isNotEmpty)
+        'buildingNumber': buildingNumber!.trim(),
+      if (district != null && district!.trim().isNotEmpty)
+        'district': district!.trim(),
+      if (city != null && city!.trim().isNotEmpty) 'city': city!.trim(),
+      if (postalCode != null && postalCode!.trim().isNotEmpty)
+        'postalCode': postalCode!.trim(),
     };
   }
 }
@@ -731,6 +770,10 @@ class Invoice {
   final int? quotationId;
   final int? salespersonUserId;
   final int? journalEntryId;
+  final String? zatcaUuid;
+  final String? zatcaStatus;
+  final String? zatcaError;
+  final String? zatcaQrCode;
   final List<InvoiceLine> lines;
 
   const Invoice({
@@ -759,6 +802,10 @@ class Invoice {
     this.quotationId,
     this.salespersonUserId,
     this.journalEntryId,
+    this.zatcaUuid,
+    this.zatcaStatus,
+    this.zatcaError,
+    this.zatcaQrCode,
     this.lines = const [],
   });
 
@@ -823,6 +870,10 @@ class Invoice {
       quotationId: (json['quotationId'] as num?)?.toInt(),
       salespersonUserId: (json['salespersonUserId'] as num?)?.toInt(),
       journalEntryId: (json['journalEntryId'] as num?)?.toInt(),
+      zatcaUuid: json['zatcaUuid']?.toString(),
+      zatcaStatus: json['zatcaStatus']?.toString(),
+      zatcaError: json['zatcaError']?.toString(),
+      zatcaQrCode: json['zatcaQrCode']?.toString(),
       lines: ((json['lines'] as List?) ?? const [])
           .whereType<Map<String, dynamic>>()
           .map(InvoiceLine.fromJson)

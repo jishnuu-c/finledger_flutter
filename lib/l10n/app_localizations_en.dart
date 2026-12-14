@@ -4795,4 +4795,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountTypeExpense => 'Expense';
+
+  @override
+  String get streetNameLabel => 'Street Name';
+
+  @override
+  String get buildingNumberLabel => 'Building No.';
+
+  @override
+  String get districtLabel => 'District';
+
+  @override
+  String get postalCodeLabel => 'Postal Code';
+
+  @override
+  String get submitToZatcaLabel => 'Submit to ZATCA';
+
+  @override
+  String get downloadZatcaXmlLabel => 'ZATCA XML';
+
+  @override
+  String get zatcaStatusLabel => 'ZATCA';
 }

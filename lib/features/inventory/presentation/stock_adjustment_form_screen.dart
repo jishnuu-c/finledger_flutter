@@ -1319,23 +1319,35 @@ class _StockAdjustmentFormScreenState extends State<StockAdjustmentFormScreen> {
           ),
           const SizedBox(height: 14),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('${l.totalShortage}:', style: const TextStyle(fontSize: 13.5, color: Color(0xFF475569))),
-              Text(
-                '- AED ${_currency2Format.format(_totalShortageValue)}',
-                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFFDC2626)),
+              Expanded(child: Text('${l.totalShortage}:', style: const TextStyle(fontSize: 13.5, color: Color(0xFF475569)))),
+              const SizedBox(width: 12),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Text(
+                    '- AED ${_currency2Format.format(_totalShortageValue)}',
+                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFFDC2626)),
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 10),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('${l.totalSurplus}:', style: const TextStyle(fontSize: 13.5, color: Color(0xFF475569))),
-              Text(
-                '+ AED ${_currency2Format.format(_totalSurplusValue)}',
-                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF16A34A)),
+              Expanded(child: Text('${l.totalSurplus}:', style: const TextStyle(fontSize: 13.5, color: Color(0xFF475569)))),
+              const SizedBox(width: 12),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Text(
+                    '+ AED ${_currency2Format.format(_totalSurplusValue)}',
+                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF16A34A)),
+                  ),
+                ),
               ),
             ],
           ),
@@ -1344,17 +1356,23 @@ class _StockAdjustmentFormScreenState extends State<StockAdjustmentFormScreen> {
             child: Divider(height: 1, color: Color(0xFFCBD5E1)),
           ),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('${l.netImpact}:', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF0F172A))),
-              Text(
-                'AED ${_currency2Format.format(netImpact)}',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: netImpact < 0
-                      ? const Color(0xFFDC2626)
-                      : (netImpact > 0 ? const Color(0xFF16A34A) : const Color(0xFF0F172A)),
+              Expanded(child: Text('${l.netImpact}:', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)))),
+              const SizedBox(width: 12),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Text(
+                    'AED ${_currency2Format.format(netImpact)}',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: netImpact < 0
+                          ? const Color(0xFFDC2626)
+                          : (netImpact > 0 ? const Color(0xFF16A34A) : const Color(0xFF0F172A)),
+                    ),
+                  ),
                 ),
               ),
             ],

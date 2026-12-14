@@ -1075,31 +1075,46 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
           const Divider(height: 1, color: Color(0xFFF1F5F9)),
           const SizedBox(height: 10),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l.colOnHand, style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8))),
-                  Text(
-                    '${_qtyFormat.format(item.onHand)} (Min: ${_qtyFormat.format(item.reorderLevel)})',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: onHandColor),
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(l.stockValueCol, style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8))),
-                  Text(
-                    'AED ${_currency2Format.format(item.stockValue)}',
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF0F172A),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.colOnHand, style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8))),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        '${_qtyFormat.format(item.onHand)} (Min: ${_qtyFormat.format(item.reorderLevel)})',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: onHandColor),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(l.stockValueCol, style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8))),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Text(
+                        'AED ${_currency2Format.format(item.stockValue)}',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

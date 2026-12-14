@@ -1456,40 +1456,56 @@ class _QuotationFormScreenState extends State<QuotationFormScreen> {
               child: Column(
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        l10n.subtotalNetLabel,
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          color: Color(0xFF475569),
+                      Expanded(
+                        child: Text(
+                          l10n.subtotalNetLabel,
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            color: Color(0xFF475569),
+                          ),
                         ),
                       ),
-                      Text(
-                        '$_currencyCode${moneyFmt.format(_subtotal)}',
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          color: Color(0xFF1E293B),
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Text(
+                            '$_currencyCode${moneyFmt.format(_subtotal)}',
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              color: Color(0xFF1E293B),
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 10),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        l10n.vatTax5Label,
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          color: Color(0xFF475569),
+                      Expanded(
+                        child: Text(
+                          l10n.vatTax5Label,
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            color: Color(0xFF475569),
+                          ),
                         ),
                       ),
-                      Text(
-                        '$_currencyCode${moneyFmt.format(_taxTotal)}',
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          color: Color(0xFF1E293B),
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Text(
+                            '$_currencyCode${moneyFmt.format(_taxTotal)}',
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              color: Color(0xFF1E293B),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -1498,22 +1514,30 @@ class _QuotationFormScreenState extends State<QuotationFormScreen> {
                   const Divider(height: 1, thickness: 2, color: Color(0xFFCBD5E1)),
                   const SizedBox(height: 12),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        l10n.grandTotalColonLabel,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF0F172A),
+                      Expanded(
+                        child: Text(
+                          l10n.grandTotalColonLabel,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF0F172A),
+                          ),
                         ),
                       ),
-                      Text(
-                        '$_currencyCode${moneyFmt.format(_grandTotal)}',
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF0F172A),
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Text(
+                            '$_currencyCode${moneyFmt.format(_grandTotal)}',
+                            style: const TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF0F172A),
+                            ),
+                          ),
                         ),
                       ),
                     ],

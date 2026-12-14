@@ -48,8 +48,11 @@ class _SalesInvoicesListScreenState
   bool _isLoading = true;
   String? _errorMessage;
   int? _sendingId;
+  int? _zatcaSubmittingId;
+  int? _zatcaXmlLoadingId;
 
   String _selectedStatus = '';
+  String _selectedDocType = '';
   String _fromDate = '';
   String _toDate = '';
   int _currentPage = 0;
@@ -98,6 +101,7 @@ class _SalesInvoicesListScreenState
         from: _fromDate.isEmpty ? null : _fromDate,
         to: _toDate.isEmpty ? null : _toDate,
         status: _selectedStatus.isEmpty ? null : _selectedStatus,
+        docType: _selectedDocType.isEmpty ? null : _selectedDocType,
         q: _searchController.text.trim(),
       );
       if (!mounted) return;
@@ -139,6 +143,7 @@ class _SalesInvoicesListScreenState
     _searchController.clear();
     setState(() {
       _selectedStatus = '';
+      _selectedDocType = '';
       _fromDate = '';
       _toDate = '';
       _currentPage = 0;
@@ -163,6 +168,62 @@ class _SalesInvoicesListScreenState
     } catch (e) {
       if (!mounted) return;
       setState(() => _sendingId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(extractSalesApiError(e)),
+          backgroundColor: AppColors.overdue,
+        ),
+      );
+    }
+  }
+
+  Future<void> _submitToZatca(Invoice invoice) async {
+    setState(() => _zatcaSubmittingId = invoice.id);
+    try {
+      final updated = await _salesService.submitToZatca(invoice.id);
+      if (!mounted) return;
+      setState(() => _zatcaSubmittingId = null);
+      final rejected = updated.zatcaStatus == 'REJECTED';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            rejected
+                ? (updated.zatcaError ?? 'ZATCA rejected ${updated.invoiceNo}.')
+                : 'ZATCA ${updated.zatcaStatus ?? 'SUBMITTED'}: ${updated.invoiceNo}',
+          ),
+          backgroundColor: rejected ? AppColors.overdue : AppColors.paid,
+        ),
+      );
+      await _loadInvoices();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _zatcaSubmittingId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(extractSalesApiError(e)),
+          backgroundColor: AppColors.overdue,
+        ),
+      );
+    }
+  }
+
+  Future<void> _downloadZatcaXml(Invoice invoice) async {
+    setState(() => _zatcaXmlLoadingId = invoice.id);
+    try {
+      final bytes = await _salesService.downloadZatcaXmlBytes(invoice.id);
+      if (!mounted) return;
+      setState(() => _zatcaXmlLoadingId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'ZATCA XML downloaded (${bytes.length} bytes) for ${invoice.invoiceNo}',
+          ),
+          backgroundColor: AppColors.paid,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _zatcaXmlLoadingId = null);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(extractSalesApiError(e)),
@@ -329,7 +390,32 @@ class _SalesInvoicesListScreenState
     }
   }
 
-  void _showPdfPreview(Invoice invoice) {
+  Future<void> _showPdfPreview(Invoice invoice) async {
+    if (invoice.id > 0) {
+      try {
+        final bytes = await _salesService.getInvoicePdfBytes(invoice.id);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                '${invoice.invoiceNo} PDF (${bytes.length} bytes)',
+              ),
+              backgroundColor: AppColors.paid,
+            ),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(extractSalesApiError(e)),
+              backgroundColor: AppColors.overdue,
+            ),
+          );
+        }
+      }
+    }
+    if (!mounted) return;
     showDialog<void>(
       context: context,
       builder: (_) => InvoicePdfPreviewDialog(invoice: invoice),
@@ -350,6 +436,18 @@ class _SalesInvoicesListScreenState
         Navigator.of(context).pop();
         _sendInvoice(invoice);
       },
+      onSubmitZatca: _zatcaSubmittingId == invoice.id
+          ? null
+          : () {
+              Navigator.of(context).pop();
+              _submitToZatca(invoice);
+            },
+      onDownloadZatcaXml: _zatcaXmlLoadingId == invoice.id
+          ? null
+          : () {
+              Navigator.of(context).pop();
+              _downloadZatcaXml(invoice);
+            },
       onVoid: () {
         Navigator.of(context).pop();
         _openVoidDialog(invoice);
@@ -1658,6 +1756,8 @@ class _InvoiceDetailSheet extends StatelessWidget {
   final Set<String>? grantedPermissionsOverride;
   final VoidCallback onPreviewPdf;
   final VoidCallback onSend;
+  final VoidCallback? onSubmitZatca;
+  final VoidCallback? onDownloadZatcaXml;
   final VoidCallback onVoid;
 
   const _InvoiceDetailSheet({
@@ -1666,6 +1766,8 @@ class _InvoiceDetailSheet extends StatelessWidget {
     this.grantedPermissionsOverride,
     required this.onPreviewPdf,
     required this.onSend,
+    this.onSubmitZatca,
+    this.onDownloadZatcaXml,
     required this.onVoid,
   });
 
@@ -1778,67 +1880,82 @@ class _InvoiceDetailSheet extends StatelessWidget {
               ],
               const Divider(height: 24),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(l.subtotal),
-                  Text('${amtFmt.format(invoice.subtotal)} ${invoice.currencyCode}'),
+                  Expanded(child: Text(l.subtotal)),
+                  const SizedBox(width: 12),
+                  Flexible(child: Text('${amtFmt.format(invoice.subtotal)} ${invoice.currencyCode}', textAlign: TextAlign.end)),
                 ],
               ),
               const SizedBox(height: 4),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(l.vat),
-                  Text('${amtFmt.format(invoice.taxTotal)} ${invoice.currencyCode}'),
+                  Expanded(child: Text(l.vat)),
+                  const SizedBox(width: 12),
+                  Flexible(child: Text('${amtFmt.format(invoice.taxTotal)} ${invoice.currencyCode}', textAlign: TextAlign.end)),
                 ],
               ),
               const SizedBox(height: 6),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    l.totalAmount,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  Expanded(
+                    child: Text(
+                      l.totalAmount,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
-                  Text(
-                    '${amtFmt.format(invoice.total)} ${invoice.currencyCode}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF2563EB),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(
+                      '${amtFmt.format(invoice.total)} ${invoice.currencyCode}',
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF2563EB),
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 4),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    l.amountPaidCol,
-                    style: const TextStyle(color: Color(0xFF059669)),
+                  Expanded(
+                    child: Text(
+                      l.amountPaidCol,
+                      style: const TextStyle(color: Color(0xFF059669)),
+                    ),
                   ),
-                  Text(
-                    '${amtFmt.format(invoice.amountPaid)} ${invoice.currencyCode}',
-                    style: const TextStyle(color: Color(0xFF059669)),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(
+                      '${amtFmt.format(invoice.amountPaid)} ${invoice.currencyCode}',
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(color: Color(0xFF059669)),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 4),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    l.balanceDue,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFFDC2626),
+                  Expanded(
+                    child: Text(
+                      l.balanceDue,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFDC2626),
+                      ),
                     ),
                   ),
-                  Text(
-                    '${amtFmt.format(invoice.balanceDue)} ${invoice.currencyCode}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFFDC2626),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(
+                      '${amtFmt.format(invoice.balanceDue)} ${invoice.currencyCode}',
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFDC2626),
+                      ),
                     ),
                   ),
                 ],
@@ -1869,6 +1986,23 @@ class _InvoiceDetailSheet extends StatelessWidget {
                     label: Text(l.sendToCustomer),
                   ),
                 ),
+              if (!isDraft && canVoid) ...[
+                HasPermission(
+                  permission: 'INVOICE_SEND',
+                  grantedPermissionsOverride: grantedPermissionsOverride,
+                  child: OutlinedButton.icon(
+                    onPressed: onSubmitZatca,
+                    icon: const Icon(Icons.verified_outlined, size: 16),
+                    label: Text(l.submitToZatcaLabel),
+                  ),
+                ),
+                if (invoice.zatcaUuid != null && invoice.zatcaUuid!.isNotEmpty)
+                  OutlinedButton.icon(
+                    onPressed: onDownloadZatcaXml,
+                    icon: const Icon(Icons.code_rounded, size: 16),
+                    label: Text(l.downloadZatcaXmlLabel),
+                  ),
+              ],
               if (canVoid)
                 HasPermission(
                   permission: 'INVOICE_VOID',

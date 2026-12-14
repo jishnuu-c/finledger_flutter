@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -32,6 +33,7 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
   late int _selectedBankAccountId;
   BankReconciliationSession? _session;
   bool _isLoading = true;
+  String? _errorMessage;
 
   String? _selectedStmtLineId;
   String? _selectedBookLineId;
@@ -72,25 +74,64 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
     super.dispose();
   }
 
-  Future<void> _loadInitialData() async {
-    setState(() => _isLoading = true);
-    final accounts = await _service.fetchBankAccounts(activeOnly: true);
-    if (accounts.isNotEmpty &&
-        !accounts.any((a) => a.id == _selectedBankAccountId)) {
-      _selectedBankAccountId = accounts.first.id;
-    }
-    final session = await _service.loadLatestForAccount(_selectedBankAccountId);
-    if (!mounted) return;
-    setState(() {
-      _bankAccounts = accounts;
-      _session = session;
-      if (session.statementDate.isNotEmpty) {
-        _dateController.text = session.statementDate;
+  String _extractError(Object e) {
+    if (e is DioException) {
+      final data = e.response?.data;
+      if (data is Map && data['message'] != null) {
+        return data['message'].toString();
       }
-      _statementBalanceController.text =
-          session.statementEndingBalance.toStringAsFixed(2);
-      _isLoading = false;
+      if (e.message != null && e.message!.isNotEmpty) {
+        return e.message!;
+      }
+    }
+    return e.toString();
+  }
+
+  void _showError(Object e) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_extractError(e)),
+        backgroundColor: const Color(0xFFEF4444),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Future<void> _loadInitialData() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
     });
+    try {
+      final accounts = await _service.fetchBankAccounts(activeOnly: true);
+      if (accounts.isNotEmpty &&
+          !accounts.any((a) => a.id == _selectedBankAccountId)) {
+        _selectedBankAccountId = accounts.first.id;
+      }
+      final session = accounts.isNotEmpty
+          ? await _service.loadLatestForAccount(_selectedBankAccountId)
+          : null;
+      if (!mounted) return;
+      setState(() {
+        _bankAccounts = accounts;
+        _session = session;
+        if (session != null && session.statementDate.isNotEmpty) {
+          _dateController.text = session.statementDate;
+        }
+        if (session != null) {
+          _statementBalanceController.text =
+              session.statementEndingBalance.toStringAsFixed(2);
+        }
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = _extractError(e);
+      });
+    }
   }
 
   Future<void> _onAccountChanged(int? accountId) async {
@@ -100,18 +141,29 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
       _selectedStmtLineId = null;
       _selectedBookLineId = null;
       _isLoading = true;
+      _errorMessage = null;
     });
-    final session = await _service.loadLatestForAccount(accountId);
-    if (!mounted) return;
-    setState(() {
-      _session = session;
-      if (session.statementDate.isNotEmpty) {
-        _dateController.text = session.statementDate;
-      }
-      _statementBalanceController.text =
-          session.statementEndingBalance.toStringAsFixed(2);
-      _isLoading = false;
-    });
+    try {
+      final session = await _service.loadLatestForAccount(accountId);
+      if (!mounted) return;
+      setState(() {
+        _session = session;
+        if (session != null && session.statementDate.isNotEmpty) {
+          _dateController.text = session.statementDate;
+        }
+        if (session != null) {
+          _statementBalanceController.text =
+              session.statementEndingBalance.toStringAsFixed(2);
+        } else {
+          _statementBalanceController.text = '0.00';
+        }
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showError(e);
+    }
   }
 
   Future<void> _startOrRefreshReconciliation() async {
@@ -119,16 +171,24 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
         double.tryParse(_statementBalanceController.text.replaceAll(',', '').trim()) ??
             0.0;
     setState(() => _isLoading = true);
-    final session = await _service.startOrLoadReconciliation(
-      bankAccountId: _selectedBankAccountId,
-      statementDate: _dateController.text.trim(),
-      statementBalance: bal,
-    );
-    if (!mounted) return;
-    setState(() {
-      _session = session;
-      _isLoading = false;
-    });
+    try {
+      final session = await _service.startOrLoadReconciliation(
+        bankAccountId: _selectedBankAccountId,
+        statementDate: _dateController.text.trim(),
+        statementBalance: bal,
+      );
+      if (!mounted) return;
+      setState(() {
+        _session = session;
+        _selectedStmtLineId = null;
+        _selectedBookLineId = null;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showError(e);
+    }
   }
 
   Future<void> _pickCutOffDate() async {
@@ -150,6 +210,32 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) => ImportStatementModal(
+        onUploadCsv: (bytes, filename) async {
+          try {
+            final bal = double.tryParse(
+              _statementBalanceController.text.replaceAll(',', '').trim(),
+            );
+            final count = await _service.importStatementCsv(
+              bankAccountId: _selectedBankAccountId,
+              statementDate: _dateController.text.trim(),
+              fileBytes: bytes,
+              filename: filename,
+              closingBalance: bal,
+            );
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Imported $count bank statement line(s)'),
+                backgroundColor: const Color(0xFF10B981),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+            await _startOrRefreshReconciliation();
+          } catch (e) {
+            _showError(e);
+            rethrow;
+          }
+        },
         onImport: (csv) {
           if (_session == null) return;
           final count = _service.importCsvStatement(_session!, csv);
@@ -169,21 +255,27 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
   Future<void> _handleAutoMatch() async {
     if (_session == null) return;
     setState(() => _isLoading = true);
-    final updated = await _service.autoMatchReconciliation(_session!);
-    if (!mounted) return;
-    setState(() {
-      _session = updated;
-      _selectedStmtLineId = null;
-      _selectedBookLineId = null;
-      _isLoading = false;
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(context.l10n.autoMatchTransactionsLabel),
-        backgroundColor: const Color(0xFF10B981),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    try {
+      final updated = await _service.autoMatchReconciliation(_session!);
+      if (!mounted) return;
+      setState(() {
+        _session = updated;
+        _selectedStmtLineId = null;
+        _selectedBookLineId = null;
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.autoMatchTransactionsLabel),
+          backgroundColor: const Color(0xFF10B981),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showError(e);
+    }
   }
 
   Future<void> _handleManualMatch() async {
@@ -193,29 +285,41 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
       return;
     }
     setState(() => _isLoading = true);
-    final updated = await _service.manualMatchLines(
-      _session!,
-      statementLineId: _selectedStmtLineId!,
-      bookLineId: _selectedBookLineId!,
-    );
-    if (!mounted) return;
-    setState(() {
-      _session = updated;
-      _selectedStmtLineId = null;
-      _selectedBookLineId = null;
-      _isLoading = false;
-    });
+    try {
+      final updated = await _service.manualMatchLines(
+        _session!,
+        statementLineId: _selectedStmtLineId!,
+        bookLineId: _selectedBookLineId!,
+      );
+      if (!mounted) return;
+      setState(() {
+        _session = updated;
+        _selectedStmtLineId = null;
+        _selectedBookLineId = null;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showError(e);
+    }
   }
 
   Future<void> _handleUnmatch(String stmtLineId) async {
     if (_session == null) return;
     setState(() => _isLoading = true);
-    final updated = await _service.unmatchLine(_session!, stmtLineId);
-    if (!mounted) return;
-    setState(() {
-      _session = updated;
-      _isLoading = false;
-    });
+    try {
+      final updated = await _service.unmatchLine(_session!, stmtLineId);
+      if (!mounted) return;
+      setState(() {
+        _session = updated;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showError(e);
+    }
   }
 
   void _openBankFeeModal(BankStatementLine line) {
@@ -231,13 +335,17 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
           required String narration,
         }) async {
           if (_session == null) return;
-          final updated = await _service.createBankChargeEntry(
-            _session!,
-            statementLineId: line.id,
-            description: narration,
-          );
-          if (!mounted) return;
-          setState(() => _session = updated);
+          try {
+            final updated = await _service.createBankChargeEntry(
+              _session!,
+              statementLineId: line.id,
+              description: narration,
+            );
+            if (!mounted) return;
+            setState(() => _session = updated);
+          } catch (e) {
+            _showError(e);
+          }
         },
       ),
     );
@@ -258,30 +366,62 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
       return;
     }
     setState(() => _isLoading = true);
-    final completed = await _service.completeReconciliationApi(_session!);
-    if (!mounted) return;
-    setState(() {
-      _session = completed;
-      _isLoading = false;
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(context.l10n.reconciliationComplete),
-        backgroundColor: const Color(0xFF10B981),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    try {
+      final completed = await _service.completeReconciliationApi(_session!);
+      if (!mounted) return;
+      setState(() {
+        _session = completed;
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.reconciliationComplete),
+          backgroundColor: const Color(0xFF10B981),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showError(e);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading && _session == null) {
+    if (_isLoading && _session == null && _errorMessage == null) {
       return const Center(
         child: CircularProgressIndicator(color: Color(0xFF2563EB)),
       );
     }
 
-    final session = _session!;
+    if (_errorMessage != null && _session == null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, size: 40, color: Color(0xFFEF4444)),
+              const SizedBox(height: 12),
+              Text(
+                _errorMessage!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Color(0xFF475569)),
+              ),
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                onPressed: _loadInitialData,
+                icon: const Icon(Icons.refresh),
+                label: Text(context.l10n.retryLabel),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final session = _session;
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 768;
     final isNarrowHeader = screenWidth < 1080;
@@ -294,43 +434,76 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
           _buildHeader(session, isNarrowHeader),
           const SizedBox(height: 16),
           _buildSetupBar(session, isMobile),
-          const SizedBox(height: 16),
-          _buildKpiStrip(session),
-          if (_selectedStmtLineId != null || _selectedBookLineId != null) ...[
+          if (session == null) ...[
             const SizedBox(height: 16),
-            _buildManualMatchBar(session),
-          ],
-          const SizedBox(height: 16),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth > 1024) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(32),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.account_balance_outlined,
+                    size: 38,
+                    color: Color(0xFF94A3B8),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    context.l10n.startReconciliationLabel,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF334155),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 16),
+            _buildKpiStrip(session),
+            if (_selectedStmtLineId != null || _selectedBookLineId != null) ...[
+              const SizedBox(height: 16),
+              _buildManualMatchBar(session),
+            ],
+            const SizedBox(height: 16),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth > 1024) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: _buildStatementPanel(session, isMobile)),
+                      const SizedBox(width: 20),
+                      Expanded(child: _buildBookPanel(session, isMobile)),
+                    ],
+                  );
+                }
+                return Column(
                   children: [
-                    Expanded(child: _buildStatementPanel(session, isMobile)),
-                    const SizedBox(width: 20),
-                    Expanded(child: _buildBookPanel(session, isMobile)),
+                    _buildStatementPanel(session, isMobile),
+                    const SizedBox(height: 16),
+                    _buildBookPanel(session, isMobile),
                   ],
                 );
-              }
-              return Column(
-                children: [
-                  _buildStatementPanel(session, isMobile),
-                  const SizedBox(height: 16),
-                  _buildBookPanel(session, isMobile),
-                ],
-              );
-            },
-          ),
+              },
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildHeader(BankReconciliationSession session, bool isMobile) {
+  Widget _buildHeader(BankReconciliationSession? session, bool isMobile) {
     final l10n = context.l10n;
-    final canAutoMatch = session.status != 'COMPLETED' && !_isLoading;
-    final canComplete = session.canFinishReconciliation && !_isLoading;
+    final canAutoMatch =
+        session != null && session.status != 'COMPLETED' && !_isLoading;
+    final canComplete =
+        session != null && session.canFinishReconciliation && !_isLoading;
 
     final titleBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -421,7 +594,7 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
     );
   }
 
-  Widget _buildSetupBar(BankReconciliationSession session, bool isMobile) {
+  Widget _buildSetupBar(BankReconciliationSession? session, bool isMobile) {
     final l10n = context.l10n;
     final accountDropdown = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -517,7 +690,7 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         ),
         child: Text(
-          session.reconciliationId != null
+          session?.reconciliationId != null
               ? l10n.refreshReconciliationLabel
               : l10n.startReconciliationLabel,
           overflow: TextOverflow.ellipsis,
@@ -1123,22 +1296,30 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
                         ),
                         const SizedBox(height: 6),
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              book.date,
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                color: Color(0xFF64748B),
+                            Expanded(
+                              child: Text(
+                                book.date,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: Color(0xFF64748B),
+                                ),
                               ),
                             ),
-                            Text(
-                              book.debit > 0
-                                  ? '${l10n.debit}: ${_amountFormat.format(book.debit)}'
-                                  : '${l10n.credit}: ${_amountFormat.format(book.credit)}',
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: Text(
+                                  book.debit > 0
+                                      ? '${l10n.debit}: ${_amountFormat.format(book.debit)}'
+                                      : '${l10n.credit}: ${_amountFormat.format(book.credit)}',
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
                             ),
                           ],

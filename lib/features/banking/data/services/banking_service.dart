@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import '../../../../core/api/dio_client.dart';
 import '../../../../core/api/endpoints.dart';
@@ -331,26 +332,54 @@ class BankingService {
 
   /// Fetch active bank accounts from GET /api/v1/bank-accounts?activeOnly=true
   Future<List<BankAccount>> fetchBankAccounts({bool activeOnly = true}) async {
-    try {
-      final response = await _dio?.get(
-        Endpoints.bankAccounts,
-        queryParameters: {'activeOnly': activeOnly.toString()},
-      );
-      if (response != null && response.data != null) {
-        final raw = response.data is List
-            ? response.data as List
-            : (response.data is Map
-                ? (response.data['data'] ?? response.data['content'])
-                : null);
-        if (raw is List && raw.isNotEmpty) {
-          return raw
-              .whereType<Map>()
-              .map((e) => BankAccount.fromJson(Map<String, dynamic>.from(e)))
-              .toList();
-        }
-      }
-    } catch (_) {}
-    return getBankAccounts();
+    final dio = _dio;
+    if (dio == null) {
+      throw StateError('API client is not initialized.');
+    }
+    final response = await dio.get(
+      Endpoints.bankAccounts,
+      queryParameters: {'activeOnly': activeOnly.toString()},
+    );
+    final raw = response.data is List
+        ? response.data as List
+        : (response.data is Map
+            ? (response.data['data'] ?? response.data['content'])
+            : null);
+    if (raw is List) {
+      return raw
+          .whereType<Map>()
+          .map((e) => BankAccount.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    }
+    return const [];
+  }
+
+  /// Upload CSV bank statement via POST /api/v1/bank-statements/import
+  Future<int> importStatementCsv({
+    required int bankAccountId,
+    required String statementDate,
+    required Uint8List fileBytes,
+    required String filename,
+    double? closingBalance,
+  }) async {
+    final dio = _dio;
+    if (dio == null) {
+      throw StateError('API client is not initialized.');
+    }
+    final formData = FormData.fromMap({
+      'file': MultipartFile.fromBytes(fileBytes, filename: filename),
+      'bankAccountId': bankAccountId.toString(),
+      if (statementDate.trim().isNotEmpty) 'statementDate': statementDate.trim(),
+      if (closingBalance != null) 'closingBalance': closingBalance.toString(),
+    });
+    final response = await dio.post(
+      Endpoints.bankStatementImport,
+      data: formData,
+    );
+    if (response.data is Map && response.data['lines'] is List) {
+      return (response.data['lines'] as List).length;
+    }
+    return 0;
   }
 
   /// Start or load reconciliation via POST /api/v1/bank-reconciliations
@@ -359,66 +388,71 @@ class BankingService {
     required String statementDate,
     required double statementBalance,
   }) async {
-    try {
-      final response = await _dio?.post(
-        Endpoints.bankReconciliations,
-        data: {
-          'bankAccountId': bankAccountId,
-          'statementDate': statementDate,
-          'statementBalance': statementBalance,
-        },
-      );
-      if (response != null && response.data is Map) {
-        final raw = Map<String, dynamic>.from(response.data as Map);
-        final payload = raw['data'] is Map
-            ? Map<String, dynamic>.from(raw['data'] as Map)
-            : raw;
-        final session = BankReconciliationSession.fromApiJson(payload);
-        _activeSessions[bankAccountId] = session;
-        return session;
-      }
-    } catch (_) {}
-
-    final existing = await getReconciliationSession(bankAccountId);
-    existing.statementEndingBalance = statementBalance;
-    return existing;
+    final dio = _dio;
+    if (dio == null) {
+      throw StateError('API client is not initialized.');
+    }
+    final response = await dio.post(
+      Endpoints.bankReconciliations,
+      data: {
+        'bankAccountId': bankAccountId,
+        'statementDate': statementDate,
+        'statementBalance': statementBalance,
+      },
+    );
+    if (response.data is Map) {
+      final raw = Map<String, dynamic>.from(response.data as Map);
+      final payload = raw['data'] is Map
+          ? Map<String, dynamic>.from(raw['data'] as Map)
+          : raw;
+      final session = BankReconciliationSession.fromApiJson(payload);
+      _activeSessions[bankAccountId] = session;
+      return session;
+    }
+    throw StateError('Unexpected response from bank reconciliation endpoint.');
   }
 
   /// Load existing reconciliation by account via GET /api/v1/bank-reconciliations?bankAccountId=
-  Future<BankReconciliationSession> loadLatestForAccount(int bankAccountId) async {
-    try {
-      final response = await _dio?.get(
-        Endpoints.bankReconciliations,
-        queryParameters: {'bankAccountId': bankAccountId.toString()},
-      );
-      if (response != null && response.data is List && (response.data as List).isNotEmpty) {
-        final first = Map<String, dynamic>.from((response.data as List).first as Map);
-        final session = BankReconciliationSession.fromApiJson(first);
-        _activeSessions[bankAccountId] = session;
-        return session;
-      }
-    } catch (_) {}
-    return getReconciliationSession(bankAccountId);
+  /// Returns null when no reconciliation has been started yet for [bankAccountId].
+  Future<BankReconciliationSession?> loadLatestForAccount(
+    int bankAccountId,
+  ) async {
+    final dio = _dio;
+    if (dio == null) {
+      throw StateError('API client is not initialized.');
+    }
+    final response = await dio.get(
+      Endpoints.bankReconciliations,
+      queryParameters: {'bankAccountId': bankAccountId.toString()},
+    );
+    final raw = response.data;
+    final List? list = raw is List
+        ? raw
+        : (raw is Map ? (raw['data'] ?? raw['content']) as List? : null);
+    if (list != null && list.isNotEmpty && list.first is Map) {
+      final first = Map<String, dynamic>.from(list.first as Map);
+      final session = BankReconciliationSession.fromApiJson(first);
+      _activeSessions[bankAccountId] = session;
+      return session;
+    }
+    return null;
   }
 
   /// Auto-match via POST /api/v1/bank-reconciliations/{id}/auto-match
   Future<BankReconciliationSession> autoMatchReconciliation(
     BankReconciliationSession session,
   ) async {
-    if (session.reconciliationId != null) {
-      try {
-        await _dio?.post(
-          '${Endpoints.bankReconciliations}/${session.reconciliationId}/auto-match',
+    final dio = _dio;
+    final reconId = session.reconciliationId;
+    if (dio != null && reconId != null) {
+      await dio.post('${Endpoints.bankReconciliations}/$reconId/auto-match');
+      final updated = await dio.get('${Endpoints.bankReconciliations}/$reconId');
+      if (updated.data is Map) {
+        return BankReconciliationSession.fromApiJson(
+          Map<String, dynamic>.from(updated.data as Map),
         );
-        final updated = await _dio?.get(
-          '${Endpoints.bankReconciliations}/${session.reconciliationId}',
-        );
-        if (updated != null && updated.data is Map) {
-          return BankReconciliationSession.fromApiJson(
-            Map<String, dynamic>.from(updated.data as Map),
-          );
-        }
-      } catch (_) {}
+      }
+      throw StateError('Unexpected response from auto-match endpoint.');
     }
 
     for (final line in session.statementLines) {
@@ -445,23 +479,24 @@ class BankingService {
     required String statementLineId,
     required String bookLineId,
   }) async {
+    final dio = _dio;
+    final reconId = session.reconciliationId;
     final stmtIdNum = int.tryParse(statementLineId);
     final bookIdNum = int.tryParse(bookLineId);
-    if (session.reconciliationId != null && stmtIdNum != null && bookIdNum != null) {
-      try {
-        final response = await _dio?.post(
-          '${Endpoints.bankReconciliations}/${session.reconciliationId}/match',
-          data: {
-            'statementLineId': stmtIdNum,
-            'journalLineId': bookIdNum,
-          },
+    if (dio != null && reconId != null && stmtIdNum != null && bookIdNum != null) {
+      final response = await dio.post(
+        '${Endpoints.bankReconciliations}/$reconId/match',
+        data: {
+          'statementLineId': stmtIdNum,
+          'journalLineId': bookIdNum,
+        },
+      );
+      if (response.data is Map) {
+        return BankReconciliationSession.fromApiJson(
+          Map<String, dynamic>.from(response.data as Map),
         );
-        if (response != null && response.data is Map) {
-          return BankReconciliationSession.fromApiJson(
-            Map<String, dynamic>.from(response.data as Map),
-          );
-        }
-      } catch (_) {}
+      }
+      throw StateError('Unexpected response from match endpoint.');
     }
 
     final stmt = session.statementLines.where((l) => l.id == statementLineId).firstOrNull;
@@ -483,17 +518,18 @@ class BankingService {
     BankReconciliationSession session,
     String statementLineId,
   ) async {
-    if (session.reconciliationId != null) {
-      try {
-        final response = await _dio?.post(
-          '${Endpoints.bankReconciliations}/${session.reconciliationId}/unmatch/$statementLineId',
+    final dio = _dio;
+    final reconId = session.reconciliationId;
+    if (dio != null && reconId != null) {
+      final response = await dio.post(
+        '${Endpoints.bankReconciliations}/$reconId/unmatch/$statementLineId',
+      );
+      if (response.data is Map) {
+        return BankReconciliationSession.fromApiJson(
+          Map<String, dynamic>.from(response.data as Map),
         );
-        if (response != null && response.data is Map) {
-          return BankReconciliationSession.fromApiJson(
-            Map<String, dynamic>.from(response.data as Map),
-          );
-        }
-      } catch (_) {}
+      }
+      throw StateError('Unexpected response from unmatch endpoint.');
     }
 
     final stmt = session.statementLines.where((l) => l.id == statementLineId).firstOrNull;
@@ -518,22 +554,23 @@ class BankingService {
     required String statementLineId,
     required String description,
   }) async {
+    final dio = _dio;
+    final reconId = session.reconciliationId;
     final stmtIdNum = int.tryParse(statementLineId);
-    if (session.reconciliationId != null && stmtIdNum != null) {
-      try {
-        final response = await _dio?.post(
-          '${Endpoints.bankReconciliations}/${session.reconciliationId}/bank-charge',
-          data: {
-            'statementLineId': stmtIdNum,
-            'description': description,
-          },
+    if (dio != null && reconId != null && stmtIdNum != null) {
+      final response = await dio.post(
+        '${Endpoints.bankReconciliations}/$reconId/bank-charge',
+        data: {
+          'statementLineId': stmtIdNum,
+          'description': description,
+        },
+      );
+      if (response.data is Map) {
+        return BankReconciliationSession.fromApiJson(
+          Map<String, dynamic>.from(response.data as Map),
         );
-        if (response != null && response.data is Map) {
-          return BankReconciliationSession.fromApiJson(
-            Map<String, dynamic>.from(response.data as Map),
-          );
-        }
-      } catch (_) {}
+      }
+      throw StateError('Unexpected response from bank-charge endpoint.');
     }
 
     final stmt = session.statementLines.where((l) => l.id == statementLineId).firstOrNull;
@@ -554,17 +591,18 @@ class BankingService {
   Future<BankReconciliationSession> completeReconciliationApi(
     BankReconciliationSession session,
   ) async {
-    if (session.reconciliationId != null) {
-      try {
-        final response = await _dio?.post(
-          '${Endpoints.bankReconciliations}/${session.reconciliationId}/complete',
+    final dio = _dio;
+    final reconId = session.reconciliationId;
+    if (dio != null && reconId != null) {
+      final response = await dio.post(
+        '${Endpoints.bankReconciliations}/$reconId/complete',
+      );
+      if (response.data is Map) {
+        return BankReconciliationSession.fromApiJson(
+          Map<String, dynamic>.from(response.data as Map),
         );
-        if (response != null && response.data is Map) {
-          return BankReconciliationSession.fromApiJson(
-            Map<String, dynamic>.from(response.data as Map),
-          );
-        }
-      } catch (_) {}
+      }
+      throw StateError('Unexpected response from complete endpoint.');
     }
     await finishReconciliation(session);
     return session;

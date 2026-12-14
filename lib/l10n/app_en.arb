@@ -2834,5 +2834,19 @@
   "accountTypeIncome": "Income",
   "@accountTypeIncome": { "description": "Income account type label" },
   "accountTypeExpense": "Expense",
-  "@accountTypeExpense": { "description": "Expense account type label" }
+  "@accountTypeExpense": { "description": "Expense account type label" },
+  "streetNameLabel": "Street Name",
+  "@streetNameLabel": { "description": "Customer street name label" },
+  "buildingNumberLabel": "Building No.",
+  "@buildingNumberLabel": { "description": "Customer building number label" },
+  "districtLabel": "District",
+  "@districtLabel": { "description": "Customer district label" },
+  "postalCodeLabel": "Postal Code",
+  "@postalCodeLabel": { "description": "Customer postal code label" },
+  "submitToZatcaLabel": "Submit to ZATCA",
+  "@submitToZatcaLabel": { "description": "Submit invoice to ZATCA button label" },
+  "downloadZatcaXmlLabel": "ZATCA XML",
+  "@downloadZatcaXmlLabel": { "description": "Download ZATCA XML button label" },
+  "zatcaStatusLabel": "ZATCA",
+  "@zatcaStatusLabel": { "description": "ZATCA status column/badge label" }
 }

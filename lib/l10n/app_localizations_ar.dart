@@ -4779,4 +4779,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountTypeExpense => 'المصروفات (Expense)';
+
+  @override
+  String get streetNameLabel => 'اسم الشارع';
+
+  @override
+  String get buildingNumberLabel => 'رقم المبنى';
+
+  @override
+  String get districtLabel => 'الحي';
+
+  @override
+  String get postalCodeLabel => 'الرمز البريدي';
+
+  @override
+  String get submitToZatcaLabel => 'إرسال إلى زاتكا';
+
+  @override
+  String get downloadZatcaXmlLabel => 'ملف ZATCA XML';
+
+  @override
+  String get zatcaStatusLabel => 'زاتكا';
 }

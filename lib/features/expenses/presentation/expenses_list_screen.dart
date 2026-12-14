@@ -1694,9 +1694,14 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
               ),
               const SizedBox(height: 8),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _PaidByBadge(paidBy: exp.paidBy),
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _PaidByBadge(paidBy: exp.paidBy),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Text(_formatDate(exp.expenseDate), style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
                 ],
               ),
@@ -1716,16 +1721,27 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
               ],
               const SizedBox(height: 10),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _ReceiptIndicator(
-                    missingReceipt: missingReceipt,
-                    count: attCount,
-                    onTap: () => _showDetailModal(exp),
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _ReceiptIndicator(
+                        missingReceipt: missingReceipt,
+                        count: attCount,
+                        onTap: () => _showDetailModal(exp),
+                      ),
+                    ),
                   ),
-                  Text(
-                    'AED ${_currencyFormat.format(exp.total)}',
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Text(
+                        'AED ${_currencyFormat.format(exp.total)}',
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                      ),
+                    ),
                   ),
                 ],
               ),

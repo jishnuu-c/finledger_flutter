@@ -1549,5 +1549,12 @@
   "accountTypeLiability": "الالتزامات (Liability)",
   "accountTypeEquity": "حقوق الملكية (Equity)",
   "accountTypeIncome": "الإيرادات (Income)",
-  "accountTypeExpense": "المصروفات (Expense)"
+  "accountTypeExpense": "المصروفات (Expense)",
+  "streetNameLabel": "اسم الشارع",
+  "buildingNumberLabel": "رقم المبنى",
+  "districtLabel": "الحي",
+  "postalCodeLabel": "الرمز البريدي",
+  "submitToZatcaLabel": "إرسال إلى زاتكا",
+  "downloadZatcaXmlLabel": "ملف ZATCA XML",
+  "zatcaStatusLabel": "زاتكا"
 }

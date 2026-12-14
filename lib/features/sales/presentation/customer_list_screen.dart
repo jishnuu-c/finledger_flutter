@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/has_permission.dart';
-import '../../../shared/widgets/status_chip.dart';
 import '../data/models/sales_models.dart';
 import '../data/services/sales_api_error.dart';
 import '../data/services/sales_service.dart';
@@ -311,6 +310,14 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
                               setState(() => _currentPage = 0);
                               _loadCustomers();
                             },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF0F172A),
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
                             child: Text(l.search),
                           ),
                           OutlinedButton(
@@ -491,8 +498,27 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
                     ),
                   ),
                 ),
-                StatusChip.fromStatusString(
-                  customer.isActive ? 'ACTIVE' : 'VOID',
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: customer.isActive
+                        ? const Color(0xFFDCFCE7)
+                        : const Color(0xFFFEE2E2),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    customer.isActive ? l.statusActive : l.statusInactive,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: customer.isActive
+                          ? const Color(0xFF166534)
+                          : const Color(0xFF991B1B),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -503,8 +529,11 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
               children: [
                 Text(
                   '${l.trnLabel}: ${(customer.trn == null || customer.trn!.isEmpty) ? l.nonRegistered : customer.trn!}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
+                    fontStyle: (customer.trn == null || customer.trn!.isEmpty)
+                        ? FontStyle.italic
+                        : FontStyle.normal,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -544,7 +573,7 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
                       customer.email!,
                       style: const TextStyle(
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: Color(0xFF2563EB),
                       ),
                     ),
                   if (customer.phone != null && customer.phone!.isNotEmpty)
@@ -630,6 +659,11 @@ class _CustomerFormSheetState extends State<_CustomerFormSheet> {
   final TextEditingController _emailCtrl = TextEditingController();
   final TextEditingController _phoneCtrl = TextEditingController();
   final TextEditingController _addressCtrl = TextEditingController();
+  final TextEditingController _streetNameCtrl = TextEditingController();
+  final TextEditingController _buildingNoCtrl = TextEditingController();
+  final TextEditingController _districtCtrl = TextEditingController();
+  final TextEditingController _cityCtrl = TextEditingController();
+  final TextEditingController _postalCodeCtrl = TextEditingController();
   final TextEditingController _termsCtrl = TextEditingController(text: '30');
   final TextEditingController _creditLimitCtrl =
       TextEditingController(text: '50000');
@@ -652,6 +686,11 @@ class _CustomerFormSheetState extends State<_CustomerFormSheet> {
       _emailCtrl.text = existing.email ?? '';
       _phoneCtrl.text = existing.phone ?? '';
       _addressCtrl.text = existing.billingAddress ?? '';
+      _streetNameCtrl.text = existing.streetName ?? '';
+      _buildingNoCtrl.text = existing.buildingNumber ?? '';
+      _districtCtrl.text = existing.district ?? '';
+      _cityCtrl.text = existing.city ?? '';
+      _postalCodeCtrl.text = existing.postalCode ?? '';
       _termsCtrl.text = existing.paymentTermsDays.toString();
       _creditLimitCtrl.text =
           existing.creditLimit?.toStringAsFixed(0) ?? '50000';
@@ -688,6 +727,11 @@ class _CustomerFormSheetState extends State<_CustomerFormSheet> {
     _emailCtrl.dispose();
     _phoneCtrl.dispose();
     _addressCtrl.dispose();
+    _streetNameCtrl.dispose();
+    _buildingNoCtrl.dispose();
+    _districtCtrl.dispose();
+    _cityCtrl.dispose();
+    _postalCodeCtrl.dispose();
     _termsCtrl.dispose();
     _creditLimitCtrl.dispose();
     super.dispose();
@@ -708,6 +752,11 @@ class _CustomerFormSheetState extends State<_CustomerFormSheet> {
         email: _emailCtrl.text,
         phone: _phoneCtrl.text,
         billingAddress: _addressCtrl.text,
+        streetName: _streetNameCtrl.text,
+        buildingNumber: _buildingNoCtrl.text,
+        district: _districtCtrl.text,
+        city: _cityCtrl.text,
+        postalCode: _postalCodeCtrl.text,
         countryCode: _country,
         currencyCode: _currency,
         paymentTermsDays: int.tryParse(_termsCtrl.text.trim()) ?? 30,
@@ -896,6 +945,57 @@ class _CustomerFormSheetState extends State<_CustomerFormSheet> {
                       maxLines: 2,
                       decoration: InputDecoration(
                         labelText: l.billingAddressLabel,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: _streetNameCtrl,
+                            decoration: InputDecoration(
+                              labelText: l.streetNameLabel,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextFormField(
+                            controller: _buildingNoCtrl,
+                            decoration: InputDecoration(
+                              labelText: l.buildingNumberLabel,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: _districtCtrl,
+                            decoration: InputDecoration(
+                              labelText: l.districtLabel,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextFormField(
+                            controller: _cityCtrl,
+                            decoration: InputDecoration(
+                              labelText: l.cityLabel,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _postalCodeCtrl,
+                      decoration: InputDecoration(
+                        labelText: l.postalCodeLabel,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -1140,6 +1240,8 @@ class _OpenInvoicesSheetState extends State<_OpenInvoicesSheet> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Expanded(
                                           child: Text(
@@ -1151,30 +1253,92 @@ class _OpenInvoicesSheetState extends State<_OpenInvoicesSheet> {
                                             ),
                                           ),
                                         ),
-                                        Text(
-                                          '${l.dueDate}: ${inv.dueDate}',
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: AppColors.textSecondary,
+                                        const SizedBox(width: 12),
+                                        Flexible(
+                                          child: Text(
+                                            '${l.dueDate}: ${inv.dueDate}',
+                                            textAlign: TextAlign.end,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppColors.textSecondary,
+                                            ),
                                           ),
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 8),
+                                    const SizedBox(height: 10),
                                     Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          '${l.totalAmount}: ${inv.currencyCode} ${widget.amtFmt.format(inv.total)}',
-                                          style: const TextStyle(fontSize: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                l.totalAmount,
+                                                style: const TextStyle(
+                                                  fontSize: 11,
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                alignment: AlignmentDirectional
+                                                    .centerStart,
+                                                child: Text(
+                                                  '${inv.currencyCode} ${widget.amtFmt.format(inv.total)}',
+                                                  style: const TextStyle(
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w600,
+                                                    color:
+                                                        AppColors.textPrimary,
+                                                    fontFeatures: [
+                                                      FontFeature
+                                                          .tabularFigures(),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                        Text(
-                                          '${l.balanceDue}: ${inv.currencyCode} ${widget.amtFmt.format(inv.balanceDue)}',
-                                          style: const TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.overdue,
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.end,
+                                            children: [
+                                              Text(
+                                                l.balanceDue,
+                                                style: const TextStyle(
+                                                  fontSize: 11,
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                alignment: AlignmentDirectional
+                                                    .centerEnd,
+                                                child: Text(
+                                                  '${inv.currencyCode} ${widget.amtFmt.format(inv.balanceDue)}',
+                                                  style: const TextStyle(
+                                                    fontSize: 13.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: AppColors.overdue,
+                                                    fontFeatures: [
+                                                      FontFeature
+                                                          .tabularFigures(),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ],
