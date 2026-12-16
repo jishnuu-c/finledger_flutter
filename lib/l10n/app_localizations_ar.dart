@@ -4800,4 +4800,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get zatcaStatusLabel => 'زاتكا';
+
+  @override
+  String get saudiNationalAddressTitle =>
+      'العنوان الوطني السعودي والسجل التجاري (المرحلة الثانية من زاتكا)';
+
+  @override
+  String get crNumberLabel => 'رقم السجل التجاري';
+
+  @override
+  String get zatcaPhase2Title =>
+      'الفوترة الإلكترونية - زاتكا (المرحلة الثانية)';
+
+  @override
+  String get zatcaPortalOtpLabel => 'رمز OTP لبوابة زاتكا';
+
+  @override
+  String get onboardWithZatcaLabel => 'الربط مع زاتكا';
+
+  @override
+  String get renewProductionCsidLabel => 'تجديد شهادة الإنتاج CSID';
+
+  @override
+  String get zatcaEnvironmentLabel => 'البيئة';
+
+  @override
+  String get icvCounterLabel => 'عداد ICV';
 }

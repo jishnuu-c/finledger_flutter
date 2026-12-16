@@ -61,6 +61,19 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
   final _emailCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _addressCtrl = TextEditingController();
+  final _crNumberCtrl = TextEditingController();
+  final _streetNameCtrl = TextEditingController();
+  final _buildingNumberCtrl = TextEditingController();
+  final _districtCtrl = TextEditingController();
+  final _cityCtrl = TextEditingController();
+  final _postalCodeCtrl = TextEditingController();
+  final _zatcaOtpCtrl = TextEditingController();
+
+  ZatcaStatusInfo? _zatcaStatus;
+  bool _onboardingZatca = false;
+  bool _renewingZatca = false;
+  String? _zatcaFeedback;
+  String? _zatcaError;
 
   String _countryCode = 'AE';
   String _baseCurrency = 'AED';
@@ -107,6 +120,13 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
     _emailCtrl.dispose();
     _phoneCtrl.dispose();
     _addressCtrl.dispose();
+    _crNumberCtrl.dispose();
+    _streetNameCtrl.dispose();
+    _buildingNumberCtrl.dispose();
+    _districtCtrl.dispose();
+    _cityCtrl.dispose();
+    _postalCodeCtrl.dispose();
+    _zatcaOtpCtrl.dispose();
     super.dispose();
   }
 
@@ -132,6 +152,12 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
         _emailCtrl.text = profile.email ?? '';
         _phoneCtrl.text = profile.phone ?? '';
         _addressCtrl.text = profile.address ?? '';
+        _crNumberCtrl.text = profile.crNumber ?? '';
+        _streetNameCtrl.text = profile.streetName ?? '';
+        _buildingNumberCtrl.text = profile.buildingNumber ?? '';
+        _districtCtrl.text = profile.district ?? '';
+        _cityCtrl.text = profile.city ?? '';
+        _postalCodeCtrl.text = profile.postalCode ?? '';
         _countryCode = _countries.contains(profile.countryCode)
             ? profile.countryCode
             : 'AE';
@@ -141,6 +167,7 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
         _fiscalYearStartMonth = profile.fiscalYearStartMonth.clamp(1, 12);
         _allowNegativeStock = profile.allowNegativeStock;
         setState(() => _isLoading = false);
+        _loadZatcaStatus();
       }
     } catch (e) {
       if (mounted) {
@@ -201,6 +228,81 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
     });
   }
 
+  Future<void> _loadZatcaStatus() async {
+    try {
+      final status = await _service.getZatcaStatus();
+      if (mounted) {
+        setState(() => _zatcaStatus = status);
+      }
+    } catch (_) {
+      // Non-fatal when ZATCA is not configured for non-SA companies
+    }
+  }
+
+  Future<void> _onboardZatca() async {
+    final otp = _zatcaOtpCtrl.text.trim();
+    if (otp.isEmpty || _onboardingZatca) return;
+    setState(() {
+      _onboardingZatca = true;
+      _zatcaFeedback = null;
+      _zatcaError = null;
+    });
+    try {
+      final status = await _service.onboardZatca(otp);
+      if (mounted) {
+        _zatcaOtpCtrl.clear();
+        setState(() {
+          _zatcaStatus = status;
+          _onboardingZatca = false;
+          _zatcaFeedback =
+              'Successfully onboarded with ZATCA (${status.environment}).';
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _onboardingZatca = false;
+          _zatcaError = extractSettingsErrorMessage(
+            e,
+            'ZATCA onboarding failed. Verify OTP and company TRN/address.',
+          );
+        });
+      }
+    }
+  }
+
+  Future<void> _renewZatcaCsid() async {
+    final otp = _zatcaOtpCtrl.text.trim();
+    if (otp.isEmpty || _renewingZatca) return;
+    setState(() {
+      _renewingZatca = true;
+      _zatcaFeedback = null;
+      _zatcaError = null;
+    });
+    try {
+      final status = await _service.renewZatcaCsid(otp);
+      if (mounted) {
+        _zatcaOtpCtrl.clear();
+        setState(() {
+          _zatcaStatus = status;
+          _renewingZatca = false;
+          _zatcaFeedback =
+              'Production CSID renewed successfully without resetting ICV/PIH.';
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _renewingZatca = false;
+          _zatcaError = extractSettingsErrorMessage(
+            e,
+            'ZATCA CSID renewal failed. Verify OTP.',
+          );
+        });
+      }
+    }
+  }
+
   Future<void> _saveCompany() async {
     final l10n = context.l10n;
     if (!(_formKey.currentState?.validate() ?? false) || _isSaving) return;
@@ -219,6 +321,12 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
           allowNegativeStock: _allowNegativeStock,
           isActive: _profile?.isActive ?? true,
           removeLogo: _removeLogo,
+          crNumber: _crNumberCtrl.text.trim(),
+          streetName: _streetNameCtrl.text.trim(),
+          buildingNumber: _buildingNumberCtrl.text.trim(),
+          district: _districtCtrl.text.trim(),
+          city: _cityCtrl.text.trim(),
+          postalCode: _postalCodeCtrl.text.trim(),
         ),
         logoBytes: _selectedLogoBytes,
         logoFilename: _selectedLogoFilename,
@@ -787,6 +895,49 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
                     ],
                     const SizedBox(height: 18),
                     addressField,
+                    const SizedBox(height: 20),
+                    Text(
+                      l10n.saudiNationalAddressTitle,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: _titleColor,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (isMobile) ...[
+                      _saudiField(l10n.crNumberLabel, _crNumberCtrl, '1010xxxxxx'),
+                      const SizedBox(height: 12),
+                      _saudiField(l10n.streetNameLabel, _streetNameCtrl, 'King Fahd Rd'),
+                      const SizedBox(height: 12),
+                      _saudiField(l10n.buildingNumberLabel, _buildingNumberCtrl, '1234'),
+                      const SizedBox(height: 12),
+                      _saudiField(l10n.districtLabel, _districtCtrl, 'Olaya'),
+                      const SizedBox(height: 12),
+                      _saudiField(l10n.cityLabel, _cityCtrl, 'Riyadh'),
+                      const SizedBox(height: 12),
+                      _saudiField(l10n.postalCodeLabel, _postalCodeCtrl, '12345'),
+                    ] else ...[
+                      Row(
+                        children: [
+                          Expanded(child: _saudiField(l10n.crNumberLabel, _crNumberCtrl, '1010xxxxxx')),
+                          const SizedBox(width: 16),
+                          Expanded(child: _saudiField(l10n.streetNameLabel, _streetNameCtrl, 'King Fahd Rd')),
+                          const SizedBox(width: 16),
+                          Expanded(child: _saudiField(l10n.buildingNumberLabel, _buildingNumberCtrl, '1234')),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(child: _saudiField(l10n.districtLabel, _districtCtrl, 'Olaya')),
+                          const SizedBox(width: 16),
+                          Expanded(child: _saudiField(l10n.cityLabel, _cityCtrl, 'Riyadh')),
+                          const SizedBox(width: 16),
+                          Expanded(child: _saudiField(l10n.postalCodeLabel, _postalCodeCtrl, '12345')),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     negativeStockCheckbox,
                     const SizedBox(height: 20),
@@ -794,8 +945,193 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 20),
+              _buildZatcaPhase2Card(context, isMobile),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _saudiField(
+    String label,
+    TextEditingController controller,
+    String hint,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: _labelColor,
+          ),
+        ),
+        const SizedBox(height: 6),
+        TextFormField(
+          controller: controller,
+          decoration: _angularDecoration(hintText: hint),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildZatcaPhase2Card(BuildContext context, bool isMobile) {
+    final l10n = context.l10n;
+    final zs = _zatcaStatus;
+    return Container(
+      padding: EdgeInsets.all(isMobile ? 16 : 24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                l10n.zatcaPhase2Title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: _titleColor,
+                ),
+              ),
+              if (zs != null)
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _zatcaPill(
+                      '${l10n.zatcaEnvironmentLabel}: ${zs.environment}',
+                      const Color(0xFFEFF6FF),
+                      const Color(0xFF1D4ED8),
+                    ),
+                    _zatcaPill(
+                      zs.productionOnboarded ? 'PRODUCTION' : 'COMPLIANCE',
+                      zs.productionOnboarded
+                          ? const Color(0xFFECFDF5)
+                          : const Color(0xFFFEF3C7),
+                      zs.productionOnboarded
+                          ? const Color(0xFF059669)
+                          : const Color(0xFFD97706),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          if (zs != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              '${l10n.icvCounterLabel}: ${zs.icvCounter}'
+              '${zs.csidExpiresAt != null && zs.csidExpiresAt!.isNotEmpty ? '  •  CSID: ${zs.csidExpiresAt}' : ''}',
+              style: const TextStyle(fontSize: 12.5, color: _subtitleColor),
+            ),
+          ],
+          const SizedBox(height: 14),
+          HasPermission(
+            permission: 'SETTINGS_EDIT',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.zatcaPortalOtpLabel,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: _labelColor,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: _zatcaOtpCtrl,
+                  onChanged: (_) => setState(() {}),
+                  decoration: _angularDecoration(hintText: '123456'),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  children: [
+                    ElevatedButton(
+                      onPressed:
+                          (_onboardingZatca || _zatcaOtpCtrl.text.trim().isEmpty)
+                              ? null
+                              : _onboardZatca,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _primaryBlue,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: Text(
+                        _onboardingZatca ? '...' : l10n.onboardWithZatcaLabel,
+                      ),
+                    ),
+                    if (zs?.productionOnboarded == true)
+                      OutlinedButton(
+                        onPressed:
+                            (_renewingZatca || _zatcaOtpCtrl.text.trim().isEmpty)
+                                ? null
+                                : _renewZatcaCsid,
+                        child: Text(
+                          _renewingZatca
+                              ? '...'
+                              : l10n.renewProductionCsidLabel,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          if (_zatcaFeedback != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              _zatcaFeedback!,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF059669),
+              ),
+            ),
+          ],
+          if (_zatcaError != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              _zatcaError!,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: _dangerRed,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _zatcaPill(String label, Color bg, Color fg) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: fg,
         ),
       ),
     );

@@ -2848,5 +2848,21 @@
   "downloadZatcaXmlLabel": "ZATCA XML",
   "@downloadZatcaXmlLabel": { "description": "Download ZATCA XML button label" },
   "zatcaStatusLabel": "ZATCA",
-  "@zatcaStatusLabel": { "description": "ZATCA status column/badge label" }
+  "@zatcaStatusLabel": { "description": "ZATCA status column/badge label" },
+  "saudiNationalAddressTitle": "Saudi National Address & CR (ZATCA Phase 2)",
+  "@saudiNationalAddressTitle": { "description": "Saudi National Address section header" },
+  "crNumberLabel": "CR Number",
+  "@crNumberLabel": { "description": "Commercial Registration number label" },
+  "zatcaPhase2Title": "ZATCA E-Invoicing (Fatoora Phase 2)",
+  "@zatcaPhase2Title": { "description": "ZATCA Phase 2 card title" },
+  "zatcaPortalOtpLabel": "ZATCA Portal OTP",
+  "@zatcaPortalOtpLabel": { "description": "ZATCA portal OTP input label" },
+  "onboardWithZatcaLabel": "Onboard with ZATCA",
+  "@onboardWithZatcaLabel": { "description": "Onboard with ZATCA button label" },
+  "renewProductionCsidLabel": "Renew Production CSID",
+  "@renewProductionCsidLabel": { "description": "Renew ZATCA Production CSID button label" },
+  "zatcaEnvironmentLabel": "Environment",
+  "@zatcaEnvironmentLabel": { "description": "ZATCA environment label" },
+  "icvCounterLabel": "ICV Counter",
+  "@icvCounterLabel": { "description": "ZATCA ICV counter label" }
 }

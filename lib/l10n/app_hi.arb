@@ -1556,5 +1556,13 @@
   "postalCodeLabel": "पिन कोड",
   "submitToZatcaLabel": "ZATCA को सबमिट करें",
   "downloadZatcaXmlLabel": "ZATCA XML",
-  "zatcaStatusLabel": "ZATCA"
+  "zatcaStatusLabel": "ZATCA",
+  "saudiNationalAddressTitle": "सऊदी राष्ट्रीय पता और CR (ZATCA चरण 2)",
+  "crNumberLabel": "CR संख्या",
+  "zatcaPhase2Title": "ZATCA ई-इनवॉइसिंग (Fatoora चरण 2)",
+  "zatcaPortalOtpLabel": "ZATCA पोर्टल OTP",
+  "onboardWithZatcaLabel": "ZATCA के साथ ऑनबोर्ड करें",
+  "renewProductionCsidLabel": "प्रोडक्शन CSID नवीनीकृत करें",
+  "zatcaEnvironmentLabel": "पर्यावरण",
+  "icvCounterLabel": "ICV काउंटर"
 }

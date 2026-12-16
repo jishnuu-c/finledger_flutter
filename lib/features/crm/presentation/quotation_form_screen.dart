@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/localization/locale_provider.dart';
+import '../../../core/services/file_download_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/has_permission.dart';
 import '../../sales/data/models/sales_models.dart';
@@ -514,8 +515,11 @@ class _QuotationFormScreenState extends State<QuotationFormScreen> {
       final bytes = await _crmService.downloadQuotationPdf(_editingId!);
       if (mounted) {
         setState(() => _isActioning = false);
-        _showSnackBar(
-          '${_currentQuotation?.quotationNo ?? 'Quotation'}.pdf (${(bytes.length / 1024).toStringAsFixed(1)} KB)',
+        await FileDownloadService.saveAndShowSnackBar(
+          context,
+          bytes: bytes,
+          fileName: '${_currentQuotation?.quotationNo ?? 'Quotation'}.pdf',
+          mimeType: 'application/pdf',
         );
       }
     } catch (e) {

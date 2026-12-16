@@ -6,17 +6,20 @@ import '../../data/services/expense_service.dart';
 
 class MobileCameraModal extends StatefulWidget {
   final ExpenseService expenseService;
+  final int? entityId;
   final ValueChanged<ExpenseAttachment> onReceiptCaptured;
 
   const MobileCameraModal({
     super.key,
     required this.expenseService,
+    this.entityId,
     required this.onReceiptCaptured,
   });
 
   static Future<void> show(
     BuildContext context, {
     required ExpenseService expenseService,
+    int? entityId,
     required ValueChanged<ExpenseAttachment> onReceiptCaptured,
   }) {
     return showDialog<void>(
@@ -24,6 +27,7 @@ class MobileCameraModal extends StatefulWidget {
       barrierDismissible: true,
       builder: (context) => MobileCameraModal(
         expenseService: expenseService,
+        entityId: entityId,
         onReceiptCaptured: onReceiptCaptured,
       ),
     );
@@ -46,18 +50,36 @@ class _MobileCameraModalState extends State<MobileCameraModal> {
   ];
 
   Future<void> _capturePhoto() async {
+    final targetId = widget.entityId;
+    if (targetId == null || targetId <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.error),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
     setState(() => _isCapturing = true);
-
-    await Future.delayed(const Duration(milliseconds: 600));
-
-    final attachment = await widget.expenseService.uploadAttachment(
-      _selectedReceiptName,
-      sizeBytes: 215000,
-    );
-
-    if (!mounted) return;
-    widget.onReceiptCaptured(attachment);
-    Navigator.of(context).pop();
+    try {
+      final attachment = await widget.expenseService.uploadAttachment(
+        _selectedReceiptName,
+        entityId: targetId,
+        bytes: const [],
+      );
+      if (!mounted) return;
+      widget.onReceiptCaptured(attachment);
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isCapturing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
   }
 
   @override

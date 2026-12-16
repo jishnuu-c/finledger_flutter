@@ -4816,4 +4816,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zatcaStatusLabel => 'ZATCA';
+
+  @override
+  String get saudiNationalAddressTitle =>
+      'Saudi National Address & CR (ZATCA Phase 2)';
+
+  @override
+  String get crNumberLabel => 'CR Number';
+
+  @override
+  String get zatcaPhase2Title => 'ZATCA E-Invoicing (Fatoora Phase 2)';
+
+  @override
+  String get zatcaPortalOtpLabel => 'ZATCA Portal OTP';
+
+  @override
+  String get onboardWithZatcaLabel => 'Onboard with ZATCA';
+
+  @override
+  String get renewProductionCsidLabel => 'Renew Production CSID';
+
+  @override
+  String get zatcaEnvironmentLabel => 'Environment';
+
+  @override
+  String get icvCounterLabel => 'ICV Counter';
 }

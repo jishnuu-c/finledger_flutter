@@ -9327,6 +9327,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ZATCA'**
   String get zatcaStatusLabel;
+
+  /// Saudi National Address section header
+  ///
+  /// In en, this message translates to:
+  /// **'Saudi National Address & CR (ZATCA Phase 2)'**
+  String get saudiNationalAddressTitle;
+
+  /// Commercial Registration number label
+  ///
+  /// In en, this message translates to:
+  /// **'CR Number'**
+  String get crNumberLabel;
+
+  /// ZATCA Phase 2 card title
+  ///
+  /// In en, this message translates to:
+  /// **'ZATCA E-Invoicing (Fatoora Phase 2)'**
+  String get zatcaPhase2Title;
+
+  /// ZATCA portal OTP input label
+  ///
+  /// In en, this message translates to:
+  /// **'ZATCA Portal OTP'**
+  String get zatcaPortalOtpLabel;
+
+  /// Onboard with ZATCA button label
+  ///
+  /// In en, this message translates to:
+  /// **'Onboard with ZATCA'**
+  String get onboardWithZatcaLabel;
+
+  /// Renew ZATCA Production CSID button label
+  ///
+  /// In en, this message translates to:
+  /// **'Renew Production CSID'**
+  String get renewProductionCsidLabel;
+
+  /// ZATCA environment label
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get zatcaEnvironmentLabel;
+
+  /// ZATCA ICV counter label
+  ///
+  /// In en, this message translates to:
+  /// **'ICV Counter'**
+  String get icvCounterLabel;
 }
 
 class _AppLocalizationsDelegate

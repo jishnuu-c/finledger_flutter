@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/file_download_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/has_permission.dart';
 import '../data/models/sales_models.dart';
@@ -580,14 +581,13 @@ class _CreateTaxInvoiceScreenState
       final bytes = await _salesService.getInvoicePdfBytes(created.id);
       if (!mounted) return;
       setState(() => _previewingPdf = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '${created.invoiceNo} PDF (${bytes.length} bytes)',
-          ),
-          backgroundColor: AppColors.paid,
-        ),
+      await FileDownloadService.saveAndShowSnackBar(
+        context,
+        bytes: bytes,
+        fileName: '${created.invoiceNo}.pdf',
+        mimeType: 'application/pdf',
       );
+      if (!mounted) return;
       await showDialog<void>(
         context: context,
         builder: (_) => InvoicePdfPreviewDialog(invoice: created),

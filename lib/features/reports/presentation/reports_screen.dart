@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/localization/locale_provider.dart';
+import '../../../core/services/file_download_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../auth/presentation/providers/auth_provider.dart';
 import '../data/services/report_service.dart';
 
-class ReportsScreen extends StatelessWidget {
+class ReportsScreen extends ConsumerWidget {
   const ReportsScreen({super.key});
 
   IconData _iconFor(String code) {
@@ -36,22 +39,34 @@ class ReportsScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _exportBoardPack(BuildContext context) async {
-    final filename = await ReportService().exportReport(
-      reportCode: 'pnl',
-      format: 'pdf',
-    );
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${context.l10n.boardPackSuccess}: $filename'),
-        backgroundColor: AppColors.paid,
-      ),
-    );
+  Future<void> _exportBoardPack(BuildContext context, WidgetRef ref) async {
+    try {
+      final dioClient = ref.read(dioClientProvider);
+      final exported = await ReportService(dioClient: dioClient).exportReportBytes(
+        reportCode: 'pnl',
+        format: 'pdf',
+      );
+      if (!context.mounted) return;
+      await FileDownloadService.saveAndShowSnackBar(
+        context,
+        bytes: exported.bytes,
+        fileName: exported.fileName,
+        mimeType: 'application/pdf',
+        messagePrefix: context.l10n.boardPackSuccess,
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          backgroundColor: AppColors.overdue,
+        ),
+      );
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final reports = ReportService.availableReports;
     final isMobile = MediaQuery.of(context).size.width < 768;
 
@@ -116,7 +131,7 @@ class ReportsScreen extends StatelessWidget {
                 ],
               );
               final exportBtn = OutlinedButton.icon(
-                onPressed: () => _exportBoardPack(context),
+                onPressed: () => _exportBoardPack(context, ref),
                 icon: const Icon(
                   Icons.picture_as_pdf_outlined,
                   size: 16,

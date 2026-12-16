@@ -1091,7 +1091,9 @@ class _PipelineBoardScreenState extends State<PipelineBoardScreen> {
 
     return DefaultTabController(
       length: columns.length,
-      child: Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final tabsCol = Column(
         children: [
           Container(
             color: Colors.white,
@@ -1233,6 +1235,17 @@ class _PipelineBoardScreenState extends State<PipelineBoardScreen> {
             ),
           ),
         ],
+      );
+          if (constraints.maxHeight < 220) {
+            return SingleChildScrollView(
+              child: SizedBox(
+                height: 480,
+                child: tabsCol,
+              ),
+            );
+          }
+          return tabsCol;
+        },
       ),
     );
   }

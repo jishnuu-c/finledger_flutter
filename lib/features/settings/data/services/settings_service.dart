@@ -81,6 +81,40 @@ class SettingsService {
   }
 
   // =========================================================================
+  // ZATCA PHASE 2
+  // =========================================================================
+
+  /// GET /api/v1/zatca/status
+  Future<ZatcaStatusInfo> getZatcaStatus() async {
+    final resp = await dioClient.dio.get(Endpoints.zatcaStatus);
+    return ZatcaStatusInfo.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  /// POST /api/v1/zatca/onboard
+  Future<ZatcaStatusInfo> onboardZatca(String otp) async {
+    final resp = await dioClient.dio.post(
+      Endpoints.zatcaOnboard,
+      data: {'otp': otp.trim()},
+    );
+    return ZatcaStatusInfo.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  /// POST /api/v1/zatca/renew
+  Future<ZatcaStatusInfo> renewZatcaCsid(String otp) async {
+    final resp = await dioClient.dio.post(
+      Endpoints.zatcaRenew,
+      data: {'otp': otp.trim()},
+    );
+    return ZatcaStatusInfo.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  // =========================================================================
   // USERS
   // =========================================================================
 

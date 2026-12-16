@@ -88,6 +88,12 @@ class CompanyProfile {
   final String? logoPath;
   final bool isActive;
   final bool allowNegativeStock;
+  final String? crNumber;
+  final String? streetName;
+  final String? buildingNumber;
+  final String? district;
+  final String? city;
+  final String? postalCode;
 
   const CompanyProfile({
     this.id = 0,
@@ -103,6 +109,12 @@ class CompanyProfile {
     this.logoPath,
     this.isActive = true,
     this.allowNegativeStock = false,
+    this.crNumber,
+    this.streetName,
+    this.buildingNumber,
+    this.district,
+    this.city,
+    this.postalCode,
   });
 
   factory CompanyProfile.fromJson(Map<String, dynamic> json) {
@@ -123,6 +135,12 @@ class CompanyProfile {
       logoPath: json['logoPath'] as String?,
       isActive: json['isActive'] as bool? ?? true,
       allowNegativeStock: json['allowNegativeStock'] as bool? ?? false,
+      crNumber: json['crNumber'] as String?,
+      streetName: json['streetName'] as String?,
+      buildingNumber: json['buildingNumber'] as String?,
+      district: json['district'] as String?,
+      city: json['city'] as String?,
+      postalCode: json['postalCode'] as String?,
     );
   }
 }
@@ -139,6 +157,12 @@ class CompanyUpdateRequest {
   final bool allowNegativeStock;
   final bool isActive;
   final bool removeLogo;
+  final String? crNumber;
+  final String? streetName;
+  final String? buildingNumber;
+  final String? district;
+  final String? city;
+  final String? postalCode;
 
   const CompanyUpdateRequest({
     required this.legalName,
@@ -152,6 +176,12 @@ class CompanyUpdateRequest {
     this.allowNegativeStock = false,
     this.isActive = true,
     this.removeLogo = false,
+    this.crNumber,
+    this.streetName,
+    this.buildingNumber,
+    this.district,
+    this.city,
+    this.postalCode,
   });
 
   Map<String, dynamic> toJson() => {
@@ -167,7 +197,50 @@ class CompanyUpdateRequest {
         'allowNegativeStock': allowNegativeStock,
         'isActive': isActive,
         'removeLogo': removeLogo,
+        if (crNumber != null && crNumber!.trim().isNotEmpty)
+          'crNumber': crNumber!.trim(),
+        if (streetName != null && streetName!.trim().isNotEmpty)
+          'streetName': streetName!.trim(),
+        if (buildingNumber != null && buildingNumber!.trim().isNotEmpty)
+          'buildingNumber': buildingNumber!.trim(),
+        if (district != null && district!.trim().isNotEmpty)
+          'district': district!.trim(),
+        if (city != null && city!.trim().isNotEmpty) 'city': city!.trim(),
+        if (postalCode != null && postalCode!.trim().isNotEmpty)
+          'postalCode': postalCode!.trim(),
       };
+}
+
+class ZatcaStatusInfo {
+  final String environment; // 'SANDBOX' | 'SIMULATION' | 'PRODUCTION'
+  final bool complianceOnboarded;
+  final bool productionOnboarded;
+  final int icvCounter;
+  final String? onboardedAt;
+  final String? csidExpiresAt;
+  final bool expiringSoon;
+
+  const ZatcaStatusInfo({
+    this.environment = 'SANDBOX',
+    this.complianceOnboarded = false,
+    this.productionOnboarded = false,
+    this.icvCounter = 0,
+    this.onboardedAt,
+    this.csidExpiresAt,
+    this.expiringSoon = false,
+  });
+
+  factory ZatcaStatusInfo.fromJson(Map<String, dynamic> json) {
+    return ZatcaStatusInfo(
+      environment: json['environment']?.toString() ?? 'SANDBOX',
+      complianceOnboarded: json['complianceOnboarded'] as bool? ?? false,
+      productionOnboarded: json['productionOnboarded'] as bool? ?? false,
+      icvCounter: (json['icvCounter'] as num?)?.toInt() ?? 0,
+      onboardedAt: json['onboardedAt']?.toString(),
+      csidExpiresAt: json['csidExpiresAt']?.toString(),
+      expiringSoon: json['expiringSoon'] as bool? ?? false,
+    );
+  }
 }
 
 class PermissionItem {

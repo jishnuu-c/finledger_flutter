@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/file_download_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/has_permission.dart';
 import '../data/models/sales_models.dart';
@@ -213,13 +214,11 @@ class _SalesInvoicesListScreenState
       final bytes = await _salesService.downloadZatcaXmlBytes(invoice.id);
       if (!mounted) return;
       setState(() => _zatcaXmlLoadingId = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'ZATCA XML downloaded (${bytes.length} bytes) for ${invoice.invoiceNo}',
-          ),
-          backgroundColor: AppColors.paid,
-        ),
+      await FileDownloadService.saveAndShowSnackBar(
+        context,
+        bytes: bytes,
+        fileName: '${invoice.invoiceNo}-zatca.xml',
+        mimeType: 'application/xml',
       );
     } catch (e) {
       if (!mounted) return;
@@ -515,6 +514,86 @@ class _SalesInvoicesListScreenState
     final parsed = DateTime.tryParse(raw.trim());
     if (parsed == null) return raw;
     return DateFormat('dd-MM-yyyy', 'en_US').format(parsed);
+  }
+
+  Widget _zatcaStatusChip(BuildContext context, Invoice inv) {
+    final raw = (inv.zatcaStatus ?? '').trim().toUpperCase();
+    if (raw.isEmpty) return const SizedBox.shrink();
+
+    Color bg;
+    Color fg;
+    Color border;
+    switch (raw) {
+      case 'CLEARED':
+        bg = const Color(0xFFECFDF5);
+        fg = const Color(0xFF059669);
+        border = const Color(0xFFA7F3D0);
+        break;
+      case 'REPORTED':
+        bg = const Color(0xFFEFF6FF);
+        fg = const Color(0xFF2563EB);
+        border = const Color(0xFFBFDBFE);
+        break;
+      case 'WARNING':
+        bg = const Color(0xFFFEF3C7);
+        fg = const Color(0xFFD97706);
+        border = const Color(0xFFFDE68A);
+        break;
+      case 'REJECTED':
+        bg = const Color(0xFFFEF2F2);
+        fg = const Color(0xFFDC2626);
+        border = const Color(0xFFFECACA);
+        break;
+      default:
+        bg = const Color(0xFFF1F5F9);
+        fg = const Color(0xFF475569);
+        border = const Color(0xFFE2E8F0);
+    }
+
+    final hasError = raw == 'REJECTED' ||
+        (inv.zatcaError != null && inv.zatcaError!.trim().isNotEmpty);
+
+    final chip = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: border),
+      ),
+      child: Text(
+        '${context.l10n.zatcaStatusLabel}: $raw',
+        style: TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w600,
+          color: fg,
+        ),
+      ),
+    );
+
+    if (!hasError) return chip;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () {
+        showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text('${context.l10n.zatcaStatusLabel} — ${inv.invoiceNo}'),
+            content: Text(
+              inv.zatcaError != null && inv.zatcaError!.trim().isNotEmpty
+                  ? inv.zatcaError!
+                  : 'ZATCA status: $raw',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(context.l10n.close),
+              ),
+            ],
+          ),
+        );
+      },
+      child: chip,
+    );
   }
 
   Widget _statusChip(BuildContext context, String status) {
@@ -1163,7 +1242,17 @@ class _SalesInvoicesListScreenState
                           ),
                         ),
                       ),
-                      DataCell(_statusChip(context, inv.status)),
+                      DataCell(
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            _statusChip(context, inv.status),
+                            _zatcaStatusChip(context, inv),
+                          ],
+                        ),
+                      ),
                       DataCell(
                         Row(
                           mainAxisSize: MainAxisSize.min,
@@ -1327,7 +1416,15 @@ class _SalesInvoicesListScreenState
                       ],
                     ),
                   ),
-                  _statusChip(context, inv.status),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      _statusChip(context, inv.status),
+                      _zatcaStatusChip(context, inv),
+                    ],
+                  ),
                 ],
               ),
               const SizedBox(height: 6),

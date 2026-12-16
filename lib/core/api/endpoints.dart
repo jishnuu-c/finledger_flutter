@@ -80,6 +80,9 @@ class Endpoints {
   static const String companies = '/companies';
   static const String companyCurrent = '/companies/current';
   static const String companyCurrentLogo = '/companies/current/logo';
+  static const String zatcaStatus = '/zatca/status';
+  static const String zatcaOnboard = '/zatca/onboard';
+  static const String zatcaRenew = '/zatca/renew';
   static const String users = '/users';
   static const String roles = '/roles';
   static const String rolePermissions = '/roles/permissions';
@@ -89,6 +92,7 @@ class Endpoints {
   static const String currencies = '/currencies';
   static const String exchangeRates = '/currencies/exchange-rates';
   static const String expenseCategoriesAll = '/expense-categories/all';
+  static const String attachments = '/attachments';
   static const String numberSeries = '/number-series';
   static const String auditLogs = '/audit-logs';
 }

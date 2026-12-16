@@ -1,7 +1,9 @@
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/api/dio_client.dart';
 import '../../../../core/api/endpoints.dart';
+import '../../../../core/services/file_download_service.dart';
 import '../models/report_models.dart';
 
 class ReportService {
@@ -395,17 +397,39 @@ class ReportService {
         );
       case 'trial-balance':
         if (json['lines'] == null) return null;
+        final tbLines = (json['lines'] as List).whereType<Map>().map((e) {
+          final m = Map<String, dynamic>.from(e);
+          final accCode = m['accountCode']?.toString();
+          final accName = m['accountName']?.toString() ?? '';
+          return ReportRow(
+            accountId: (m['accountId'] as num?)?.toInt(),
+            accountCode: accCode,
+            accountName:
+                accCode != null && accCode.isNotEmpty && !accName.startsWith(accCode)
+                    ? '$accCode $accName'
+                    : accName,
+            currentAmount:
+                (m['debitBalance'] as num? ?? m['debit'] as num? ?? 0.0)
+                    .toDouble(),
+            comparativeAmount:
+                (m['creditBalance'] as num? ?? m['credit'] as num? ?? 0.0)
+                    .toDouble(),
+            indentLevel: 1,
+          );
+        }).toList();
+        final isBalanced = json['isBalanced'] != false;
         return FinancialReportData(
           reportCode: 'trial-balance',
           reportTitle: 'Trial Balance',
-          periodDescription: 'As of ${json['asOfDate'] ?? ''} · $currency',
+          periodDescription:
+              'As of ${json['asOfDate'] ?? ''} · $currency · ${isBalanced ? 'Balanced' : 'Out of Balance'}',
           currentColumnHeader: 'Debit ($currency)',
           comparativeColumnHeader: 'Credit ($currency)',
           sections: [
             ReportSection(
               title: 'Accounts',
               rows: [
-                ...mapLines(json['lines']),
+                ...tbLines,
                 ReportRow(
                   accountName: 'Trial Balance Totals',
                   currentAmount: (json['totalDebit'] as num?)?.toDouble() ?? 0,
@@ -423,38 +447,55 @@ class ReportService {
         final listKey = json['customers'] != null ? 'customers' : 'vendors';
         final rawRows = json[listKey];
         if (rawRows is! List) return null;
+        final ageingRows = rawRows.whereType<Map>().map((e) {
+          final m = Map<String, dynamic>.from(e);
+          return ReportRow(
+            accountCode: m['customerCode']?.toString() ?? m['vendorCode']?.toString(),
+            accountName: m['customerName']?.toString() ??
+                m['vendorName']?.toString() ??
+                '',
+            currentAmount:
+                (m['totalOutstanding'] as num? ?? m['total'] as num? ?? 0.0)
+                    .toDouble(),
+            comparativeAmount:
+                (m['daysOver90'] as num? ?? m['days90Plus'] as num?)?.toDouble(),
+            indentLevel: 1,
+          );
+        }).toList();
         return FinancialReportData(
           reportCode: code,
           reportTitle: code == 'ar-ageing'
               ? 'Aged Receivables Summary'
               : 'Aged Payables Summary',
           periodDescription: 'As of ${json['asOfDate'] ?? ''} · $currency',
-          currentColumnHeader: 'Total',
-          comparativeColumnHeader: '90+ Days',
+          currentColumnHeader: 'Total Outstanding ($currency)',
+          comparativeColumnHeader: '90+ Days ($currency)',
           sections: [
             ReportSection(
               title: code == 'ar-ageing' ? 'Customers' : 'Vendors',
-              rows: rawRows.whereType<Map>().map((e) {
-                final m = Map<String, dynamic>.from(e);
-                return ReportRow(
-                  accountName: m['customerName']?.toString() ??
-                      m['vendorName']?.toString() ??
-                      '',
-                  currentAmount: (m['total'] as num?)?.toDouble() ?? 0.0,
-                  comparativeAmount:
-                      (m['daysOver90'] as num? ?? m['days90Plus'] as num?)
-                          ?.toDouble(),
-                  indentLevel: 1,
-                );
-              }).toList(),
+              rows: [
+                ...ageingRows,
+                if (json['grandTotal'] != null)
+                  ReportRow(
+                    accountName: 'Grand Total',
+                    currentAmount:
+                        (json['grandTotal'] as num?)?.toDouble() ?? 0.0,
+                    comparativeAmount:
+                        (json['totalOver90'] as num?)?.toDouble() ?? 0.0,
+                    isTotal: true,
+                    isHighlight: true,
+                  ),
+              ],
             ),
           ],
         );
       case 'general-ledger':
-        if (json['entries'] == null && json['transactions'] == null) {
+        final rawGlLines =
+            json['lines'] ?? json['entries'] ?? json['transactions'];
+        if (rawGlLines is! List) {
           return null;
         }
-        final txs = (json['entries'] ?? json['transactions']) as List;
+        final txs = rawGlLines;
         return FinancialReportData(
           reportCode: 'general-ledger',
           reportTitle: 'General Ledger',
@@ -598,7 +639,7 @@ class ReportService {
                   final m = Map<String, dynamic>.from(e);
                   return ReportRow(
                     accountName:
-                        '${m['stageName'] ?? ''} (${m['opportunityCount'] ?? 0})',
+                        '${m['stageName'] ?? ''} (${m['dealCount'] ?? m['opportunityCount'] ?? 0})',
                     currentAmount: (m['totalValue'] as num?)?.toDouble() ?? 0.0,
                     comparativeAmount:
                         (m['weightedValue'] as num?)?.toDouble() ?? 0.0,
@@ -997,7 +1038,7 @@ class ReportService {
     return const [];
   }
 
-  Future<String> exportReport({
+  Future<({String fileName, Uint8List bytes})> exportReportBytes({
     required String reportCode,
     required String format,
     Map<String, dynamic>? additionalParams,
@@ -1015,12 +1056,30 @@ class ReportService {
       },
       options: Options(responseType: ResponseType.bytes),
     );
-    final bytes = resp.data;
-    if (bytes == null || bytes.isEmpty) {
+    final rawBytes = resp.data;
+    if (rawBytes == null || rawBytes.isEmpty) {
       throw StateError('Empty export file returned by server.');
     }
     final disposition = resp.headers.value('content-disposition') ?? '';
     final match = RegExp(r'filename="([^"]+)"').firstMatch(disposition);
-    return match?.group(1) ?? '$segment-report.$format';
+    final fileName = match?.group(1) ?? '$segment-report.$format';
+    return (fileName: fileName, bytes: Uint8List.fromList(rawBytes));
+  }
+
+  Future<String> exportReport({
+    required String reportCode,
+    required String format,
+    Map<String, dynamic>? additionalParams,
+  }) async {
+    final exported = await exportReportBytes(
+      reportCode: reportCode,
+      format: format,
+      additionalParams: additionalParams,
+    );
+    final saved = await FileDownloadService.saveBytes(
+      bytes: exported.bytes,
+      fileName: exported.fileName,
+    );
+    return saved.fileName;
   }
 }

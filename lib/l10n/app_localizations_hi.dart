@@ -4820,4 +4820,29 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get zatcaStatusLabel => 'ZATCA';
+
+  @override
+  String get saudiNationalAddressTitle =>
+      'सऊदी राष्ट्रीय पता और CR (ZATCA चरण 2)';
+
+  @override
+  String get crNumberLabel => 'CR संख्या';
+
+  @override
+  String get zatcaPhase2Title => 'ZATCA ई-इनवॉइसिंग (Fatoora चरण 2)';
+
+  @override
+  String get zatcaPortalOtpLabel => 'ZATCA पोर्टल OTP';
+
+  @override
+  String get onboardWithZatcaLabel => 'ZATCA के साथ ऑनबोर्ड करें';
+
+  @override
+  String get renewProductionCsidLabel => 'प्रोडक्शन CSID नवीनीकृत करें';
+
+  @override
+  String get zatcaEnvironmentLabel => 'पर्यावरण';
+
+  @override
+  String get icvCounterLabel => 'ICV काउंटर';
 }

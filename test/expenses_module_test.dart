@@ -77,7 +77,7 @@ void main() {
       expect(rejected.rejectionReason, 'Missing tax invoice');
 
       // Reimburse Approved claim
-      final reimbursed = await service.reimburseExpense(5);
+      final reimbursed = await service.reimburseExpense(5, bankAccountId: 1);
       expect(reimbursed.status, 'REIMBURSED');
     });
 
@@ -87,7 +87,7 @@ void main() {
       final approvedCount = await service.bulkApprove([1, 2]);
       expect(approvedCount, 2);
 
-      final reimbursedCount = await service.bulkReimburse([5]);
+      final reimbursedCount = await service.bulkReimburse([5], bankAccountId: 1);
       expect(reimbursedCount, 1);
     });
 

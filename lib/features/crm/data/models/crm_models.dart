@@ -742,7 +742,8 @@ class LeadConvertResponse {
       contactName: json['contactName'] as String?,
       convertedAt: json['convertedAt'] as String?,
       matchedExistingCustomer:
-          json['matchedExistingCustomer'] as bool? ?? false,
+          (json['matchedExistingCustomer'] ?? json['matchedExisting']) as bool? ??
+              false,
     );
   }
 }

@@ -1556,5 +1556,13 @@
   "postalCodeLabel": "الرمز البريدي",
   "submitToZatcaLabel": "إرسال إلى زاتكا",
   "downloadZatcaXmlLabel": "ملف ZATCA XML",
-  "zatcaStatusLabel": "زاتكا"
+  "zatcaStatusLabel": "زاتكا",
+  "saudiNationalAddressTitle": "العنوان الوطني السعودي والسجل التجاري (المرحلة الثانية من زاتكا)",
+  "crNumberLabel": "رقم السجل التجاري",
+  "zatcaPhase2Title": "الفوترة الإلكترونية - زاتكا (المرحلة الثانية)",
+  "zatcaPortalOtpLabel": "رمز OTP لبوابة زاتكا",
+  "onboardWithZatcaLabel": "الربط مع زاتكا",
+  "renewProductionCsidLabel": "تجديد شهادة الإنتاج CSID",
+  "zatcaEnvironmentLabel": "البيئة",
+  "icvCounterLabel": "عداد ICV"
 }

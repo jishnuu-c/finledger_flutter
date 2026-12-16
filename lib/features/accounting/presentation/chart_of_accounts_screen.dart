@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/localization/locale_provider.dart';
+import '../../../../core/services/file_download_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/has_permission.dart';
 import '../../settings/data/services/settings_api_error.dart';
@@ -181,7 +182,14 @@ class _ChartOfAccountsScreenState extends State<ChartOfAccountsScreen> {
     });
     final csv = [headers.join(','), ...rows].join('\r\n');
     await Clipboard.setData(ClipboardData(text: csv));
-    _showSnackBar('${l10n.coaExportedMsg} (${list.length})');
+    if (!mounted) return;
+    await FileDownloadService.saveAndShowSnackBar(
+      context,
+      bytes: Uint8List.fromList(utf8.encode(csv)),
+      fileName: 'chart-of-accounts.csv',
+      mimeType: 'text/csv',
+      messagePrefix: '${l10n.coaExportedMsg} (${list.length})',
+    );
   }
 
   List<String> _parseCsvLine(String line) {

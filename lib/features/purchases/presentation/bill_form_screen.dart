@@ -516,7 +516,7 @@ class _BillFormScreenState extends ConsumerState<BillFormScreen> {
           BillLineRequest(
             lineNo: i + 1,
             itemId: lDraft.itemId,
-            warehouseId: lDraft.itemId != null ? _warehouseId : null,
+            warehouseId: _warehouseId,
             description: lDraft.descriptionController.text.trim(),
             quantity: _parseDouble(lDraft.quantityController, fallback: 1),
             unitPrice: _parseDouble(lDraft.unitPriceController),

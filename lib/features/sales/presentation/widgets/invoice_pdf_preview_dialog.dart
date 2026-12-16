@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/localization/locale_provider.dart';
+import '../../../../core/services/file_download_service.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/models/sales_models.dart';
+import '../../data/services/sales_service.dart';
 
-class InvoicePdfPreviewDialog extends StatelessWidget {
+class InvoicePdfPreviewDialog extends ConsumerStatefulWidget {
   final Invoice invoice;
 
   const InvoicePdfPreviewDialog({
@@ -13,11 +17,66 @@ class InvoicePdfPreviewDialog extends StatelessWidget {
   });
 
   @override
+  ConsumerState<InvoicePdfPreviewDialog> createState() =>
+      _InvoicePdfPreviewDialogState();
+}
+
+class _InvoicePdfPreviewDialogState
+    extends ConsumerState<InvoicePdfPreviewDialog> {
+  bool _downloading = false;
+
+  Future<void> _handleDownload() async {
+    final invoice = widget.invoice;
+    if (invoice.id <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${invoice.invoiceNo} (${context.l10n.statusDraft})'),
+          backgroundColor: AppColors.primary,
+        ),
+      );
+      return;
+    }
+    if (_downloading) return;
+    setState(() => _downloading = true);
+    try {
+      final bytes = await SalesService(
+        dioClient: ref.read(dioClientProvider),
+      ).getInvoicePdfBytes(invoice.id);
+      if (!mounted) return;
+      await FileDownloadService.saveAndShowSnackBar(
+        context,
+        bytes: bytes,
+        fileName: '${invoice.invoiceNo}.pdf',
+        mimeType: 'application/pdf',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _downloading = false);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final invoice = widget.invoice;
     final currencyFormatter = NumberFormat('#,##0.00', 'en_US');
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final isMobile = screenWidth < 680;
+    final company = ref.watch(authNotifierProvider).user?.company;
+    final companyName = (company?.name ?? '').trim();
+    final companyTrn = (company?.trn ?? '').trim();
+    final companyCountry = (company?.country ?? '').trim();
+    final docHeading =
+        invoice.docType.toUpperCase() == 'CREDIT_NOTE' ? 'CREDIT NOTE' : 'TAX INVOICE';
 
     return Dialog(
       backgroundColor: Colors.white,
@@ -55,15 +114,14 @@ class InvoicePdfPreviewDialog extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: context.l10n.downloadPrintPdf,
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Downloading ${invoice.invoiceNo}.pdf...'),
-                        backgroundColor: AppColors.success,
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.download_rounded, size: 20, color: AppColors.textSecondary),
+                  onPressed: _downloading ? null : _handleDownload,
+                  icon: _downloading
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.download_rounded, size: 20, color: AppColors.textSecondary),
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
@@ -105,14 +163,17 @@ class InvoicePdfPreviewDialog extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'BSB Trading LLC',
-                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0F1B33)),
-                            ),
-                            const SizedBox(height: 2),
-                            const Text('TRN: 100345678900003', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
-                            const Text('Al Quoz Industrial Area 3, Dubai, UAE', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                            const Text('Email: finance@bsbtrading.ae | Tel: +971 4 345 6789', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                            if (companyName.isNotEmpty)
+                              Text(
+                                companyName,
+                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0F1B33)),
+                              ),
+                            if (companyTrn.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text('TRN: $companyTrn', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+                            ],
+                            if (companyCountry.isNotEmpty)
+                              Text(companyCountry, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                             const SizedBox(height: 12),
                             Container(
                               width: double.infinity,
@@ -125,9 +186,9 @@ class InvoicePdfPreviewDialog extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    'TAX INVOICE',
-                                    style: TextStyle(
+                                  Text(
+                                    docHeading,
+                                    style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w900,
                                       color: Color(0xFF2563EB),
@@ -148,36 +209,44 @@ class InvoicePdfPreviewDialog extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'BSB Trading LLC',
-                                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF0F1B33)),
-                                ),
-                                const SizedBox(height: 4),
-                                const Text('TRN: 100345678900003', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                                const Text('Al Quoz Industrial Area 3, Dubai, UAE', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-                                const Text('Email: finance@bsbtrading.ae | Tel: +971 4 345 6789', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-                              ],
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (companyName.isNotEmpty)
+                                    Text(
+                                      companyName,
+                                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF0F1B33)),
+                                    ),
+                                  if (companyTrn.isNotEmpty) ...[
+                                    const SizedBox(height: 4),
+                                    Text('TRN: $companyTrn', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                                  ],
+                                  if (companyCountry.isNotEmpty)
+                                    Text(companyCountry, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                                ],
+                              ),
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                const Text(
-                                  'TAX INVOICE',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w900,
-                                    color: Color(0xFF2563EB),
-                                    letterSpacing: 0.8,
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    docHeading,
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w900,
+                                      color: Color(0xFF2563EB),
+                                      letterSpacing: 0.8,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text('Invoice No: ${invoice.invoiceNo}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                                Text('Date: ${invoice.invoiceDate}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                                Text('Due Date: ${invoice.dueDate}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                              ],
+                                  const SizedBox(height: 4),
+                                  Text('Invoice No: ${invoice.invoiceNo}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                  Text('Date: ${invoice.invoiceDate}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                  Text('Due Date: ${invoice.dueDate}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -210,26 +279,31 @@ class InvoicePdfPreviewDialog extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(context.l10n.invoiceTo, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppColors.textMuted)),
-                                const SizedBox(height: 4),
-                                Text(invoice.customerName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                                if (invoice.customerTrn != null)
-                                  Text('TRN: ${invoice.customerTrn}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                                if (invoice.customerAddress != null)
-                                  Text(invoice.customerAddress!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                              ],
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(context.l10n.invoiceTo, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppColors.textMuted)),
+                                  const SizedBox(height: 4),
+                                  Text(invoice.customerName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                                  if (invoice.customerTrn != null)
+                                    Text('TRN: ${invoice.customerTrn}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                  if (invoice.customerAddress != null)
+                                    Text(invoice.customerAddress!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                ],
+                              ),
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(context.l10n.paymentTermsHeader, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppColors.textMuted)),
-                                const SizedBox(height: 4),
-                                Text(invoice.paymentTerms, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                                Text('Currency: ${invoice.currencyCode}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                              ],
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(context.l10n.paymentTermsHeader, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppColors.textMuted)),
+                                  const SizedBox(height: 4),
+                                  Text(invoice.paymentTerms, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                                  Text('Currency: ${invoice.currencyCode}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                ],
+                              ),
                             ),
                           ],
                         ),

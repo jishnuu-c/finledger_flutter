@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart' as legacy_provider;
 import '../../../core/api/dio_client.dart';
 import '../../../core/localization/locale_provider.dart';
+import '../../../core/services/file_download_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
 import '../data/models/report_models.dart';
@@ -229,7 +230,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
           : _compareOption == 'Prior Period'
               ? 'PRIOR_PERIOD'
               : null;
-      await _service.exportReport(
+      final exported = await _service.exportReportBytes(
         reportCode: _currentReportCode,
         format: format,
         additionalParams: {
@@ -248,11 +249,11 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
       );
       if (!mounted) return;
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.reportExportedMsg(format.toUpperCase())),
-          backgroundColor: const Color(0xFF16A34A),
-        ),
+      await FileDownloadService.saveAndShowSnackBar(
+        context,
+        bytes: exported.bytes,
+        fileName: exported.fileName,
+        messagePrefix: l10n.reportExportedMsg(format.toUpperCase()),
       );
     } catch (e) {
       if (!mounted) return;

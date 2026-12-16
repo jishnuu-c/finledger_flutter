@@ -129,8 +129,32 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 FilledButton(
                   onPressed: () async {
                     Navigator.pop(sheetCtx);
-                    await _service.reimburseExpense(exp.id);
-                    if (mounted) _loadExpenses();
+                    try {
+                      final banks = await _service.getBankAccounts();
+                      if (banks.isEmpty) {
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.error),
+                            backgroundColor: AppColors.error,
+                          ),
+                        );
+                        return;
+                      }
+                      await _service.reimburseExpense(
+                        exp.id,
+                        bankAccountId: banks.first.id,
+                      );
+                      if (mounted) _loadExpenses();
+                    } catch (e) {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(e.toString()),
+                          backgroundColor: AppColors.error,
+                        ),
+                      );
+                    }
                   },
                   child: Text(l10n.reimburse),
                 ),
