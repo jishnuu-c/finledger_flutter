@@ -154,7 +154,7 @@ class _NewOpportunityDialogState extends State<NewOpportunityDialog> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text('Sales Owner', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  Text(context.l10n.salesOwner, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   DropdownButtonFormField<String>(
                     isExpanded: true,
@@ -179,12 +179,12 @@ class _NewOpportunityDialogState extends State<NewOpportunityDialog> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Expected Value (AED) *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text('${context.l10n.expectedValueAed} *', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 4),
                             TextFormField(
                               controller: _valueController,
                               keyboardType: TextInputType.number,
-                              validator: (v) => (v == null || double.tryParse(v) == null) ? 'Invalid amount' : null,
+                              validator: (v) => (v == null || double.tryParse(v) == null) ? context.l10n.invalidAmount : null,
                               decoration: const InputDecoration(
                                 border: OutlineInputBorder(),
                                 contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -198,7 +198,7 @@ class _NewOpportunityDialogState extends State<NewOpportunityDialog> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Win Probability: $_probability%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text('${context.l10n.winProbability}: $_probability%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                             Slider(
                               value: _probability.toDouble(),
                               min: 10,
@@ -221,7 +221,7 @@ class _NewOpportunityDialogState extends State<NewOpportunityDialog> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Initial Stage', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(context.l10n.initialStage, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 4),
                             DropdownButtonFormField<String>(
                               isExpanded: true,
@@ -246,7 +246,7 @@ class _NewOpportunityDialogState extends State<NewOpportunityDialog> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Sales Owner', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(context.l10n.salesOwner, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 4),
                             DropdownButtonFormField<String>(
                               isExpanded: true,
@@ -273,7 +273,7 @@ class _NewOpportunityDialogState extends State<NewOpportunityDialog> {
                 const SizedBox(height: 12),
 
                 // Close Date
-                const Text('Expected Close (e.g. 15-Dec)', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                Text(context.l10n.expectedCloseDateLabel, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
                 TextFormField(
                   controller: _closeDateController,

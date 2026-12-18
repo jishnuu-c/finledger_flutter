@@ -443,16 +443,20 @@ class _PipelineBoardScreenState extends State<PipelineBoardScreen> {
                             Wrap(
                               spacing: 8,
                               children: [
-                                Text('Total: ${importResult!.totalRows}'),
+                                Text('${l10n.total}: ${importResult!.totalRows}'),
                                 Text(
-                                  '${importResult!.importedCount} imported',
+                                  l10n.importedCountLabel(
+                                    importResult!.importedCount,
+                                  ),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                     color: Color(0xFF16A34A),
                                   ),
                                 ),
                                 Text(
-                                  '${importResult!.skippedCount} skipped',
+                                  l10n.skippedCountLabel(
+                                    importResult!.skippedCount,
+                                  ),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                     color: Color(0xFFD97706),
@@ -1410,7 +1414,7 @@ class _PipelineBoardScreenState extends State<PipelineBoardScreen> {
                   headingRowColor:
                       WidgetStateProperty.all(const Color(0xFFF8FAFC)),
                   columns: [
-                    const DataColumn(label: Text('Opp #')),
+                    DataColumn(label: Text(l10n.oppNoCol)),
                     DataColumn(label: Text(l10n.titleLabel)),
                     DataColumn(label: Text(l10n.customer)),
                     DataColumn(label: Text(l10n.stageLabel)),

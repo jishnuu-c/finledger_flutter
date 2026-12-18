@@ -225,7 +225,7 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
             if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Imported $count bank statement line(s)'),
+                content: Text(context.l10n.importedStatementLinesMsg(count)),
                 backgroundColor: const Color(0xFF10B981),
                 behavior: SnackBarBehavior.floating,
               ),
@@ -242,7 +242,7 @@ class _BankReconciliationScreenState extends State<BankReconciliationScreen> {
           setState(() {});
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Imported $count bank statement line(s)'),
+              content: Text(context.l10n.importedStatementLinesMsg(count)),
               backgroundColor: const Color(0xFF10B981),
               behavior: SnackBarBehavior.floating,
             ),

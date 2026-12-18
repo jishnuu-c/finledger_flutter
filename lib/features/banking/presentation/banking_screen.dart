@@ -94,7 +94,7 @@ class _BankingScreenState extends ConsumerState<BankingScreen> {
           if (!context.mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Imported $count bank statement line(s)'),
+              content: Text(context.l10n.importedStatementLinesMsg(count)),
               backgroundColor: AppColors.paid,
               behavior: SnackBarBehavior.floating,
             ),

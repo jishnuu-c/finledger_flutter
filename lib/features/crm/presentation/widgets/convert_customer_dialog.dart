@@ -224,16 +224,16 @@ class _ConvertCustomerDialogState extends State<ConvertCustomerDialog> {
                 // Currency selector
                 Row(
                   children: [
-                    const Text('Billing Currency: ', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    Text('${context.l10n.billingCurrencyLabel}: ', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                     const SizedBox(width: 8),
                     Expanded(
                       child: DropdownButton<String>(
                         isExpanded: true,
                         value: _currency,
-                        items: const [
-                          DropdownMenuItem(value: 'AED', child: Text('AED (UAE Dirham)')),
-                          DropdownMenuItem(value: 'SAR', child: Text('SAR (Saudi Riyal)')),
-                          DropdownMenuItem(value: 'USD', child: Text('USD (US Dollar)')),
+                        items: [
+                          DropdownMenuItem(value: 'AED', child: Text(context.l10n.currencyAedParen)),
+                          DropdownMenuItem(value: 'SAR', child: Text(context.l10n.currencySarParen)),
+                          DropdownMenuItem(value: 'USD', child: Text(context.l10n.currencyUsdParen)),
                         ],
                         onChanged: (val) {
                           if (val != null) setState(() => _currency = val);
@@ -246,7 +246,7 @@ class _ConvertCustomerDialogState extends State<ConvertCustomerDialog> {
 
                 // Buttons
                 Align(
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: Wrap(
                     alignment: WrapAlignment.end,
                     spacing: 12,

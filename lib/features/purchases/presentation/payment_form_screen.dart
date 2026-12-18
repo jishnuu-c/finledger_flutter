@@ -681,7 +681,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
                   TextFormField(
                     key: const Key('payment_amount_field'),
                     controller: _amountController,
-                    textAlign: TextAlign.right,
+                    textAlign: TextAlign.end,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
@@ -977,7 +977,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
                             child: TextFormField(
                               key: Key('alloc_bill_${bill.id}'),
                               controller: row.controller,
-                              textAlign: TextAlign.right,
+                              textAlign: TextAlign.end,
                               style: const TextStyle(
                                 fontFamily: 'monospace',
                                 fontWeight: FontWeight.w700,
@@ -1325,7 +1325,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> {
                 child: TextFormField(
                   key: Key('alloc_bill_${bill.id}'),
                   controller: row.controller,
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: _angularDec().copyWith(

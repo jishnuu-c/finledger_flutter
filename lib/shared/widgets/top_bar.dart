@@ -587,12 +587,12 @@ class _TopBarState extends ConsumerState<TopBar> {
                             offset: const Offset(0, 40),
                             itemBuilder: (context) => [
                               PopupMenuItem<String>(
-                                value: company?.name ?? 'BSB Trading LLC',
+                                value: company?.name ?? context.l10n.companyLabel,
                                 child: Row(
                                   children: [
                                     Flexible(
                                       child: Text(
-                                        company?.name ?? 'BSB Trading LLC',
+                                        company?.name ?? context.l10n.companyLabel,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w600,
@@ -626,7 +626,7 @@ class _TopBarState extends ConsumerState<TopBar> {
                                                   : 105)),
                                     ),
                                     child: Text(
-                                      company?.name ?? 'BSB Trading LLC',
+                                      company?.name ?? context.l10n.companyLabel,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -674,7 +674,7 @@ class _TopBarState extends ConsumerState<TopBar> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      user?.fullName ?? 'FinLedger User',
+                                      user?.fullName ?? context.l10n.colUser,
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 13,
@@ -692,7 +692,7 @@ class _TopBarState extends ConsumerState<TopBar> {
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
-                                        user?.role ?? 'User',
+                                        user?.role ?? context.l10n.colUser,
                                         style: const TextStyle(
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w600,

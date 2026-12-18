@@ -971,18 +971,12 @@ class _BillFormScreenState extends ConsumerState<BillFormScreen> {
                     initialValue: _currencyCode,
                     isExpanded: true,
                     decoration: _angularDec(),
-                    items: const [
-                      DropdownMenuItem(value: 'AED', child: Text('AED - UAE Dirham')),
-                      DropdownMenuItem(value: 'USD', child: Text('USD - US Dollar')),
-                      DropdownMenuItem(value: 'EUR', child: Text('EUR - Euro')),
-                      DropdownMenuItem(
-                        value: 'GBP',
-                        child: Text('GBP - British Pound'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'SAR',
-                        child: Text('SAR - Saudi Riyal'),
-                      ),
+                    items: [
+                      DropdownMenuItem(value: 'AED', child: Text(l.currencyAED)),
+                      DropdownMenuItem(value: 'USD', child: Text(l.currencyUSD)),
+                      DropdownMenuItem(value: 'EUR', child: Text(l.currencyEUR)),
+                      DropdownMenuItem(value: 'GBP', child: Text(l.currencyGBP)),
+                      DropdownMenuItem(value: 'SAR', child: Text(l.currencySAR)),
                     ],
                     onChanged: (val) {
                       if (val != null) setState(() => _currencyCode = val);
@@ -1265,7 +1259,7 @@ class _BillFormScreenState extends ConsumerState<BillFormScreen> {
                             child: TextFormField(
                               key: Key('bill_line_qty_$index'),
                               controller: line.quantityController,
-                              textAlign: TextAlign.right,
+                              textAlign: TextAlign.end,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                 decimal: true,
@@ -1288,7 +1282,7 @@ class _BillFormScreenState extends ConsumerState<BillFormScreen> {
                             child: TextFormField(
                               key: Key('bill_line_price_$index'),
                               controller: line.unitPriceController,
-                              textAlign: TextAlign.right,
+                              textAlign: TextAlign.end,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                 decimal: true,

@@ -761,7 +761,7 @@ class _StockTransferFormScreenState extends State<StockTransferFormScreen> {
                                   style: _thStyle,
                                 ),
                               ),
-                              Expanded(flex: 2, child: Text(l.sourceAvailableCol, textAlign: TextAlign.right, style: _thStyle)),
+                              Expanded(flex: 2, child: Text(l.sourceAvailableCol, textAlign: TextAlign.end, style: _thStyle)),
                               Expanded(
                                 flex: 3,
                                 child: Text.rich(
@@ -769,12 +769,12 @@ class _StockTransferFormScreenState extends State<StockTransferFormScreen> {
                                     text: '${l.transferQuantityCol} ',
                                     children: const [TextSpan(text: '*', style: TextStyle(color: Color(0xFFEF4444)))],
                                   ),
-                                  textAlign: TextAlign.right,
+                                  textAlign: TextAlign.end,
                                   style: _thStyle,
                                 ),
                               ),
-                              Expanded(flex: 2, child: Text('${l.unitCost.toUpperCase()} (AED)', textAlign: TextAlign.right, style: _thStyle)),
-                              Expanded(flex: 2, child: Text('${l.totalValue.toUpperCase()} (AED)', textAlign: TextAlign.right, style: _thStyle)),
+                              Expanded(flex: 2, child: Text('${l.unitCost.toUpperCase()} (AED)', textAlign: TextAlign.end, style: _thStyle)),
+                              Expanded(flex: 2, child: Text('${l.totalValue.toUpperCase()} (AED)', textAlign: TextAlign.end, style: _thStyle)),
                               const SizedBox(width: 40),
                             ],
                           ),
@@ -814,7 +814,7 @@ class _StockTransferFormScreenState extends State<StockTransferFormScreen> {
           Expanded(
             flex: 5,
             child: Padding(
-              padding: const EdgeInsets.only(right: 12),
+              padding: const EdgeInsetsDirectional.only(end: 12),
               child: Container(
                 height: 40,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -853,7 +853,7 @@ class _StockTransferFormScreenState extends State<StockTransferFormScreen> {
               padding: const EdgeInsets.only(top: 10),
               child: Text(
                 '${_qtyFormat.format(line.availableQty)}${unit.isNotEmpty ? ' $unit' : ''}',
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.end,
                 style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: Color(0xFF64748B)),
               ),
             ),
@@ -870,7 +870,7 @@ class _StockTransferFormScreenState extends State<StockTransferFormScreen> {
                   child: TextField(
                     controller: line.qtyController,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    textAlign: TextAlign.right,
+                    textAlign: TextAlign.end,
                     onChanged: (_) => setState(() {}),
                     style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
                     decoration: InputDecoration(
@@ -890,7 +890,7 @@ class _StockTransferFormScreenState extends State<StockTransferFormScreen> {
                   const SizedBox(height: 4),
                   Text(
                     '⚠️ ${l.exceedsAvailableStock} (${_qtyFormat.format(line.availableQty)} $unit)',
-                    textAlign: TextAlign.right,
+                    textAlign: TextAlign.end,
                     style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFFDC2626)),
                   ),
                 ],
@@ -904,7 +904,7 @@ class _StockTransferFormScreenState extends State<StockTransferFormScreen> {
               padding: const EdgeInsets.only(top: 10),
               child: Text(
                 _currency4Format.format(line.unitCost),
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.end,
                 style: const TextStyle(fontSize: 13.5, color: Color(0xFF64748B)),
               ),
             ),
@@ -916,7 +916,7 @@ class _StockTransferFormScreenState extends State<StockTransferFormScreen> {
               padding: const EdgeInsets.only(top: 10),
               child: Text(
                 _currency2Format.format(line.totalCost),
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.end,
                 style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
               ),
             ),
@@ -1014,7 +1014,7 @@ class _StockTransferFormScreenState extends State<StockTransferFormScreen> {
                       child: TextField(
                         controller: line.qtyController,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        textAlign: TextAlign.right,
+                        textAlign: TextAlign.end,
                         onChanged: (_) => setState(() {}),
                         style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                         decoration: InputDecoration(

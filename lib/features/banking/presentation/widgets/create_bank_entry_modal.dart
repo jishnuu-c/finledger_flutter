@@ -187,22 +187,22 @@ class _CreateBankEntryModalState extends State<CreateBankEntryModal> {
                   decoration: const InputDecoration(
                     contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem(
                       value: '6150 - Bank Service Charges & Fees',
-                      child: Text('6150 - Bank Service Charges & Fees', style: TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis),
+                      child: Text(context.l10n.bankChargesAccountLabel, style: const TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis),
                     ),
                     DropdownMenuItem(
                       value: '6160 - Interest Expense',
-                      child: Text('6160 - Interest Expense', style: TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis),
+                      child: Text(context.l10n.interestExpenseAccountLabel, style: const TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis),
                     ),
                     DropdownMenuItem(
                       value: '6170 - Foreign Exchange Loss',
-                      child: Text('6170 - Foreign Exchange Loss', style: TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis),
+                      child: Text(context.l10n.fxLossAccountLabel, style: const TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis),
                     ),
                     DropdownMenuItem(
                       value: '5210 - General Admin Expenses',
-                      child: Text('5210 - General Admin Expenses', style: TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis),
+                      child: Text(context.l10n.adminExpensesAccountLabel, style: const TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis),
                     ),
                   ],
                   onChanged: (val) {

@@ -251,7 +251,7 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
           });
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Scanned & added: ${item.sku} - ${item.name}'),
+              content: Text(context.l10n.scannedAndAddedMsg('${item.sku} - ${item.name}')),
               backgroundColor: const Color(0xFF16A34A),
             ),
           );
@@ -297,7 +297,7 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Loaded all ${_availableItems.length} items from $_adjWarehouseCode for physical count.'),
+        content: Text(context.l10n.loadedItemsForCountMsg(_availableItems.length, _adjWarehouseCode)),
         backgroundColor: const Color(0xFF2563EB),
       ),
     );
@@ -342,7 +342,7 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
       context.go('/inventory/items');
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error saving adjustment: $e'), backgroundColor: const Color(0xFFDC2626)),
+        SnackBar(content: Text(context.l10n.errorSavingAdjustmentMsg('$e')), backgroundColor: const Color(0xFFDC2626)),
       );
     }
   }
@@ -391,7 +391,7 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
       context.go('/inventory/items');
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error saving transfer: $e'), backgroundColor: const Color(0xFFDC2626)),
+        SnackBar(content: Text(context.l10n.errorSavingTransferMsg('$e')), backgroundColor: const Color(0xFFDC2626)),
       );
     }
   }
@@ -876,11 +876,11 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                           children: [
                             Expanded(flex: 3, child: Text('${context.l10n.colItem} *', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
                             Expanded(flex: 6, child: Text(context.l10n.description, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                            Expanded(flex: 2, child: Text(context.l10n.systemQty, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                            Expanded(flex: 2, child: Text(context.l10n.countedQty, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                            Expanded(flex: 2, child: Text(context.l10n.difference, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                            Expanded(flex: 2, child: Text(context.l10n.colAvgCost, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                            Expanded(flex: 3, child: Text(context.l10n.valueImpactAed, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
+                            Expanded(flex: 2, child: Text(context.l10n.systemQty, textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
+                            Expanded(flex: 2, child: Text(context.l10n.countedQty, textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
+                            Expanded(flex: 2, child: Text(context.l10n.difference, textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
+                            Expanded(flex: 2, child: Text(context.l10n.colAvgCost, textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
+                            Expanded(flex: 3, child: Text(context.l10n.valueImpactAed, textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
                             const SizedBox(width: 32),
                           ],
                         ),
@@ -961,7 +961,7 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                                   flex: 2,
                                   child: Text(
                                     '${line.systemQty}',
-                                    textAlign: TextAlign.right,
+                                    textAlign: TextAlign.end,
                                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
                                   ),
                                 ),
@@ -970,7 +970,7 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                                 Expanded(
                                   flex: 2,
                                   child: Align(
-                                    alignment: Alignment.centerRight,
+                                    alignment: AlignmentDirectional.centerEnd,
                                     child: SizedBox(
                                       width: 72,
                                       height: 36,
@@ -1001,7 +1001,7 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                                   flex: 2,
                                   child: Text(
                                     '${diff > 0 ? '+' : ''}$diff',
-                                    textAlign: TextAlign.right,
+                                    textAlign: TextAlign.end,
                                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: diffColor),
                                   ),
                                 ),
@@ -1011,7 +1011,7 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                                   flex: 2,
                                   child: Text(
                                     _currencyFormat.format(line.avgCost),
-                                    textAlign: TextAlign.right,
+                                    textAlign: TextAlign.end,
                                     style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                                   ),
                                 ),
@@ -1021,7 +1021,7 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                                   flex: 3,
                                   child: Text(
                                     _currencyFormat.format(line.valueImpact),
-                                    textAlign: TextAlign.right,
+                                    textAlign: TextAlign.end,
                                     style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.bold,
@@ -1162,8 +1162,8 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                       child: Row(
                         children: [
                           Expanded(flex: 5, child: Text(context.l10n.colAccount, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                          Expanded(flex: 3, child: Text(context.l10n.debit, textAlign: TextAlign.right, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                          Expanded(flex: 3, child: Text(context.l10n.credit, textAlign: TextAlign.right, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
+                          Expanded(flex: 3, child: Text(context.l10n.debit, textAlign: TextAlign.end, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
+                          Expanded(flex: 3, child: Text(context.l10n.credit, textAlign: TextAlign.end, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
                         ],
                       ),
                     ),
@@ -1177,8 +1177,8 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         child: Row(
                           children: [
-                            const Expanded(flex: 5, child: Text('5150 Inventory Adjustments', style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary))),
-                            Expanded(flex: 3, child: Text(_currencyFormat.format(absImpact), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
+                            Expanded(flex: 5, child: Text(context.l10n.inventoryAdjustmentsAccountLabel, style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary))),
+                            Expanded(flex: 3, child: Text(_currencyFormat.format(absImpact), textAlign: TextAlign.end, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
                             const Expanded(flex: 3, child: Text('', textAlign: TextAlign.right)),
                           ],
                         ),
@@ -1188,9 +1188,9 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         child: Row(
                           children: [
-                            const Expanded(flex: 5, child: Text('1300 Inventory', style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary))),
+                            Expanded(flex: 5, child: Text(context.l10n.inventoryAssetAccountLabel, style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary))),
                             const Expanded(flex: 3, child: Text('', textAlign: TextAlign.right)),
-                            Expanded(flex: 3, child: Text(_currencyFormat.format(absImpact), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
+                            Expanded(flex: 3, child: Text(_currencyFormat.format(absImpact), textAlign: TextAlign.end, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
                           ],
                         ),
                       ),
@@ -1199,8 +1199,8 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         child: Row(
                           children: [
-                            const Expanded(flex: 5, child: Text('1300 Inventory', style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary))),
-                            Expanded(flex: 3, child: Text(_currencyFormat.format(absImpact), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
+                            Expanded(flex: 5, child: Text(context.l10n.inventoryAssetAccountLabel, style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary))),
+                            Expanded(flex: 3, child: Text(_currencyFormat.format(absImpact), textAlign: TextAlign.end, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
                             const Expanded(flex: 3, child: Text('', textAlign: TextAlign.right)),
                           ],
                         ),
@@ -1210,9 +1210,9 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         child: Row(
                           children: [
-                            const Expanded(flex: 5, child: Text('5150 Inventory Adjustments', style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary))),
+                            Expanded(flex: 5, child: Text(context.l10n.inventoryAdjustmentsAccountLabel, style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary))),
                             const Expanded(flex: 3, child: Text('', textAlign: TextAlign.right)),
-                            Expanded(flex: 3, child: Text(_currencyFormat.format(absImpact), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
+                            Expanded(flex: 3, child: Text(_currencyFormat.format(absImpact), textAlign: TextAlign.end, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
                           ],
                         ),
                       ),
@@ -1550,10 +1550,10 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                           children: [
                             Expanded(flex: 3, child: Text('${context.l10n.colItem} *', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
                             Expanded(flex: 6, child: Text(context.l10n.description, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                            Expanded(flex: 2, child: Text(context.l10n.availableQty, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                            Expanded(flex: 2, child: Text(context.l10n.transferQty, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                            Expanded(flex: 2, child: Text(context.l10n.unitCost, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
-                            Expanded(flex: 3, child: Text(context.l10n.transferValueAed, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
+                            Expanded(flex: 2, child: Text(context.l10n.availableQty, textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
+                            Expanded(flex: 2, child: Text(context.l10n.transferQty, textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
+                            Expanded(flex: 2, child: Text(context.l10n.unitCost, textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
+                            Expanded(flex: 3, child: Text(context.l10n.transferValueAed, textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary))),
                             const SizedBox(width: 32),
                           ],
                         ),
@@ -1625,7 +1625,7 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                                   flex: 2,
                                   child: Text(
                                     '${line.availableQty}',
-                                    textAlign: TextAlign.right,
+                                    textAlign: TextAlign.end,
                                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
                                   ),
                                 ),
@@ -1634,7 +1634,7 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                                 Expanded(
                                   flex: 2,
                                   child: Align(
-                                    alignment: Alignment.centerRight,
+                                    alignment: AlignmentDirectional.centerEnd,
                                     child: SizedBox(
                                       width: 72,
                                       height: 36,
@@ -1665,7 +1665,7 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                                   flex: 2,
                                   child: Text(
                                     _currencyFormat.format(line.unitCost),
-                                    textAlign: TextAlign.right,
+                                    textAlign: TextAlign.end,
                                     style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                                   ),
                                 ),
@@ -1675,7 +1675,7 @@ class _StockAdjustmentTransferScreenState extends State<StockAdjustmentTransferS
                                   flex: 3,
                                   child: Text(
                                     _currencyFormat.format(line.transferValue),
-                                    textAlign: TextAlign.right,
+                                    textAlign: TextAlign.end,
                                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                                   ),
                                 ),

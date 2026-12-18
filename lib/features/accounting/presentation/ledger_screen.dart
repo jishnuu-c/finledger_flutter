@@ -648,11 +648,11 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                     _LedgerHeaderCell(l.voucherEntryNoCol),
                     _LedgerHeaderCell(l.reference),
                     _LedgerHeaderCell(l.description),
-                    _LedgerHeaderCell(l.debit, align: TextAlign.right),
-                    _LedgerHeaderCell(l.credit, align: TextAlign.right),
+                    _LedgerHeaderCell(l.debit, align: TextAlign.end),
+                    _LedgerHeaderCell(l.credit, align: TextAlign.end),
                     _LedgerHeaderCell(
                       l.runningBalanceLabel,
-                      align: TextAlign.right,
+                      align: TextAlign.end,
                     ),
                   ],
                 ),
@@ -668,11 +668,11 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                     ),
                     const _LedgerBodyCell(''),
                     const _LedgerBodyCell(''),
-                    const _LedgerBodyCell('—', align: TextAlign.right),
-                    const _LedgerBodyCell('—', align: TextAlign.right),
+                    const _LedgerBodyCell('—', align: TextAlign.end),
+                    const _LedgerBodyCell('—', align: TextAlign.end),
                     _LedgerBodyCell(
                       _amtFmt.format(rep.openingBalance),
-                      align: TextAlign.right,
+                      align: TextAlign.end,
                       mono: true,
                       bold: true,
                       italic: true,
@@ -722,17 +722,17 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                         ),
                         _LedgerBodyCell(
                           line.debit > 0 ? _amtFmt.format(line.debit) : '—',
-                          align: TextAlign.right,
+                          align: TextAlign.end,
                           mono: true,
                         ),
                         _LedgerBodyCell(
                           line.credit > 0 ? _amtFmt.format(line.credit) : '—',
-                          align: TextAlign.right,
+                          align: TextAlign.end,
                           mono: true,
                         ),
                         _LedgerBodyCell(
                           _amtFmt.format(line.runningBalance),
-                          align: TextAlign.right,
+                          align: TextAlign.end,
                           mono: true,
                           bold: true,
                         ),
@@ -752,24 +752,24 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                     const _LedgerBodyCell(''),
                     _LedgerBodyCell(
                       '${l.periodTotalsClosingLabel}:',
-                      align: TextAlign.right,
+                      align: TextAlign.end,
                       bold: true,
                     ),
                     _LedgerBodyCell(
                       _amtFmt.format(rep.totalDebit),
-                      align: TextAlign.right,
+                      align: TextAlign.end,
                       mono: true,
                       bold: true,
                     ),
                     _LedgerBodyCell(
                       _amtFmt.format(rep.totalCredit),
-                      align: TextAlign.right,
+                      align: TextAlign.end,
                       mono: true,
                       bold: true,
                     ),
                     _LedgerBodyCell(
                       _amtFmt.format(rep.closingBalance),
-                      align: TextAlign.right,
+                      align: TextAlign.end,
                       mono: true,
                       bold: true,
                       color: _highlightBlue,
@@ -1165,7 +1165,7 @@ class _LedgerHeaderCell extends StatelessWidget {
   final String text;
   final TextAlign align;
 
-  const _LedgerHeaderCell(this.text, {this.align = TextAlign.left});
+  const _LedgerHeaderCell(this.text, {this.align = TextAlign.start});
 
   @override
   Widget build(BuildContext context) {
@@ -1194,7 +1194,7 @@ class _LedgerBodyCell extends StatelessWidget {
 
   const _LedgerBodyCell(
     this.text, {
-    this.align = TextAlign.left,
+    this.align = TextAlign.start,
     this.mono = false,
     this.bold = false,
     this.italic = false,

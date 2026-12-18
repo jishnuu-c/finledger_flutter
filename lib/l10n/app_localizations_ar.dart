@@ -4826,4 +4826,139 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get icvCounterLabel => 'عداد ICV';
+
+  @override
+  String get loginFeatureVatInvoicing =>
+      'فوترة ضريبية متوافقة مع ضريبة القيمة المضافة للهيئة الاتحادية للضرائب';
+
+  @override
+  String get loginFeatureBankRecon =>
+      'تسوية آلية لكشوفات الحسابات المصرفية المتعددة';
+
+  @override
+  String get loginFeatureGeneralLedger =>
+      'دفتر الأستاذ العام بالقيد المزدوج والأرباح والخسائر في الوقت الفعلي';
+
+  @override
+  String get noneZeroPct => 'بدون / 0%';
+
+  @override
+  String get taxInvoiceHeading => 'فاتورة ضريبية';
+
+  @override
+  String get creditNoteHeading => 'إشعار دائن';
+
+  @override
+  String get invoiceDefaultNotes =>
+      'شكراً لتعاملكم معنا. يستحق السداد وفق الشروط المتفق عليها.';
+
+  @override
+  String get addressLabel => 'العنوان';
+
+  @override
+  String importedStatementLinesMsg(int count) {
+    return 'تم استيراد $count سطر(أسطر) من كشف الحساب المصرفي';
+  }
+
+  @override
+  String get bankChargesAccountLabel => '6150 - رسوم وعمولات الخدمات المصرفية';
+
+  @override
+  String get interestExpenseAccountLabel => '6160 - مصروفات الفوائد';
+
+  @override
+  String get fxLossAccountLabel => '6170 - خسائر فروق العملة';
+
+  @override
+  String get adminExpensesAccountLabel => '5210 - المصروفات الإدارية والعمومية';
+
+  @override
+  String get oppNoCol => 'رقم الفرصة';
+
+  @override
+  String get billingCurrencyLabel => 'عملة الفوترة';
+
+  @override
+  String importedCountLabel(int count) {
+    return 'تم استيراد $count';
+  }
+
+  @override
+  String skippedCountLabel(int count) {
+    return 'تم تخطي $count';
+  }
+
+  @override
+  String get rejectionReasonHint =>
+      'مثال: فاتورة ضريبية صالحة مفقودة، تجاوز البدل اليومي، خارج السياسة...';
+
+  @override
+  String get claimTotalLabel => 'إجمالي المطالبة';
+
+  @override
+  String get commentLabel => 'تعليق';
+
+  @override
+  String get maxLabel => 'الحد الأقصى';
+
+  @override
+  String get nonBillableLabel => 'غير قابل للفوترة';
+
+  @override
+  String get billableLabel => 'قابل للفوترة';
+
+  @override
+  String get noTaxLabel => 'بدون ضريبة';
+
+  @override
+  String get lineLabel => 'بند';
+
+  @override
+  String scannedAndAddedMsg(String item) {
+    return 'تم المسح والإضافة: $item';
+  }
+
+  @override
+  String loadedItemsForCountMsg(int count, String warehouse) {
+    return 'تم تحميل جميع الأصناف ($count) من $warehouse للجرد الفعلي.';
+  }
+
+  @override
+  String errorSavingAdjustmentMsg(String error) {
+    return 'خطأ في حفظ التسوية: $error';
+  }
+
+  @override
+  String errorSavingTransferMsg(String error) {
+    return 'خطأ في حفظ التحويل: $error';
+  }
+
+  @override
+  String get inventoryAdjustmentsAccountLabel => '5150 تسويات المخزون';
+
+  @override
+  String get inventoryAssetAccountLabel => '1300 المخزون';
+
+  @override
+  String get zatcaProductionBadge => 'الإنتاج';
+
+  @override
+  String get zatcaComplianceBadge => 'الامتثال';
+
+  @override
+  String zatcaOnboardSuccessMsg(String env) {
+    return 'تم الربط بنجاح مع زاتكا ($env).';
+  }
+
+  @override
+  String get zatcaOnboardFailedMsg =>
+      'فشل الربط مع زاتكا. يرجى التحقق من رمز OTP والرقم الضريبي وعنوان الشركة.';
+
+  @override
+  String get zatcaRenewSuccessMsg =>
+      'تم تجديد شهادة الإنتاج CSID بنجاح دون إعادة تعيين عداد ICV/PIH.';
+
+  @override
+  String get zatcaRenewFailedMsg =>
+      'فشل تجديد شهادة زاتكا CSID. يرجى التحقق من رمز OTP.';
 }

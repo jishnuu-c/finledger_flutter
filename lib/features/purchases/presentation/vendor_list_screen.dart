@@ -833,19 +833,19 @@ class _VendorFormSheetState extends State<_VendorFormSheet> {
                     TextFormField(
                       controller: _phoneCtrl,
                       keyboardType: TextInputType.phone,
-                      decoration: const InputDecoration(labelText: 'Phone'),
+                      decoration: InputDecoration(labelText: l.phone),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _addressCtrl,
                       maxLines: 2,
-                      decoration: const InputDecoration(labelText: 'Address'),
+                      decoration: InputDecoration(labelText: l.addressLabel),
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: _currency,
                       decoration: InputDecoration(
-                        labelText: '${l.currencyAed} *',
+                        labelText: '${l.currency} *',
                       ),
                       items: const ['AED', 'USD', 'EUR', 'GBP', 'SAR']
                           .map((c) => DropdownMenuItem(value: c, child: Text(c)))

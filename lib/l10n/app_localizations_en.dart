@@ -4841,4 +4841,137 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get icvCounterLabel => 'ICV Counter';
+
+  @override
+  String get loginFeatureVatInvoicing => 'UAE FTA VAT Compliant Tax Invoicing';
+
+  @override
+  String get loginFeatureBankRecon =>
+      'Automated Multi-Bank Statement Reconciliation';
+
+  @override
+  String get loginFeatureGeneralLedger =>
+      'Real-Time Double-Entry General Ledger & P&L';
+
+  @override
+  String get noneZeroPct => 'None / 0%';
+
+  @override
+  String get taxInvoiceHeading => 'TAX INVOICE';
+
+  @override
+  String get creditNoteHeading => 'CREDIT NOTE';
+
+  @override
+  String get invoiceDefaultNotes =>
+      'Thank you for your business. Payment is due within agreed terms.';
+
+  @override
+  String get addressLabel => 'Address';
+
+  @override
+  String importedStatementLinesMsg(int count) {
+    return 'Imported $count bank statement line(s)';
+  }
+
+  @override
+  String get bankChargesAccountLabel => '6150 - Bank Service Charges & Fees';
+
+  @override
+  String get interestExpenseAccountLabel => '6160 - Interest Expense';
+
+  @override
+  String get fxLossAccountLabel => '6170 - Foreign Exchange Loss';
+
+  @override
+  String get adminExpensesAccountLabel => '5210 - General Admin Expenses';
+
+  @override
+  String get oppNoCol => 'Opp #';
+
+  @override
+  String get billingCurrencyLabel => 'Billing Currency';
+
+  @override
+  String importedCountLabel(int count) {
+    return '$count imported';
+  }
+
+  @override
+  String skippedCountLabel(int count) {
+    return '$count skipped';
+  }
+
+  @override
+  String get rejectionReasonHint =>
+      'e.g. Missing valid tax invoice, per diem exceeded, out of policy...';
+
+  @override
+  String get claimTotalLabel => 'Claim Total';
+
+  @override
+  String get commentLabel => 'Comment';
+
+  @override
+  String get maxLabel => 'Max';
+
+  @override
+  String get nonBillableLabel => 'Non-billable';
+
+  @override
+  String get billableLabel => 'Billable';
+
+  @override
+  String get noTaxLabel => 'No Tax';
+
+  @override
+  String get lineLabel => 'Line';
+
+  @override
+  String scannedAndAddedMsg(String item) {
+    return 'Scanned & added: $item';
+  }
+
+  @override
+  String loadedItemsForCountMsg(int count, String warehouse) {
+    return 'Loaded all $count items from $warehouse for physical count.';
+  }
+
+  @override
+  String errorSavingAdjustmentMsg(String error) {
+    return 'Error saving adjustment: $error';
+  }
+
+  @override
+  String errorSavingTransferMsg(String error) {
+    return 'Error saving transfer: $error';
+  }
+
+  @override
+  String get inventoryAdjustmentsAccountLabel => '5150 Inventory Adjustments';
+
+  @override
+  String get inventoryAssetAccountLabel => '1300 Inventory';
+
+  @override
+  String get zatcaProductionBadge => 'PRODUCTION';
+
+  @override
+  String get zatcaComplianceBadge => 'COMPLIANCE';
+
+  @override
+  String zatcaOnboardSuccessMsg(String env) {
+    return 'Successfully onboarded with ZATCA ($env).';
+  }
+
+  @override
+  String get zatcaOnboardFailedMsg =>
+      'ZATCA onboarding failed. Verify OTP and company TRN/address.';
+
+  @override
+  String get zatcaRenewSuccessMsg =>
+      'Production CSID renewed successfully without resetting ICV/PIH.';
+
+  @override
+  String get zatcaRenewFailedMsg => 'ZATCA CSID renewal failed. Verify OTP.';
 }

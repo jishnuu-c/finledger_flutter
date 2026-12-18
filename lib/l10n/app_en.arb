@@ -2864,5 +2864,106 @@
   "zatcaEnvironmentLabel": "Environment",
   "@zatcaEnvironmentLabel": { "description": "ZATCA environment label" },
   "icvCounterLabel": "ICV Counter",
-  "@icvCounterLabel": { "description": "ZATCA ICV counter label" }
+  "@icvCounterLabel": { "description": "ZATCA ICV counter label" },
+  "loginFeatureVatInvoicing": "UAE FTA VAT Compliant Tax Invoicing",
+  "@loginFeatureVatInvoicing": { "description": "Login screen feature highlight 1" },
+  "loginFeatureBankRecon": "Automated Multi-Bank Statement Reconciliation",
+  "@loginFeatureBankRecon": { "description": "Login screen feature highlight 2" },
+  "loginFeatureGeneralLedger": "Real-Time Double-Entry General Ledger & P&L",
+  "@loginFeatureGeneralLedger": { "description": "Login screen feature highlight 3" },
+  "noneZeroPct": "None / 0%",
+  "@noneZeroPct": { "description": "Zero percent tax rate dropdown option" },
+  "taxInvoiceHeading": "TAX INVOICE",
+  "@taxInvoiceHeading": { "description": "Tax Invoice PDF preview heading" },
+  "creditNoteHeading": "CREDIT NOTE",
+  "@creditNoteHeading": { "description": "Credit Note PDF preview heading" },
+  "invoiceDefaultNotes": "Thank you for your business. Payment is due within agreed terms.",
+  "@invoiceDefaultNotes": { "description": "Default invoice footer notes" },
+  "addressLabel": "Address",
+  "@addressLabel": { "description": "Generic address field label" },
+  "importedStatementLinesMsg": "Imported {count} bank statement line(s)",
+  "@importedStatementLinesMsg": {
+    "description": "Toast after importing bank statement lines",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "bankChargesAccountLabel": "6150 - Bank Service Charges & Fees",
+  "@bankChargesAccountLabel": { "description": "Bank service charges GL account option" },
+  "interestExpenseAccountLabel": "6160 - Interest Expense",
+  "@interestExpenseAccountLabel": { "description": "Interest expense GL account option" },
+  "fxLossAccountLabel": "6170 - Foreign Exchange Loss",
+  "@fxLossAccountLabel": { "description": "Foreign exchange loss GL account option" },
+  "adminExpensesAccountLabel": "5210 - General Admin Expenses",
+  "@adminExpensesAccountLabel": { "description": "General admin expenses GL account option" },
+  "oppNoCol": "Opp #",
+  "@oppNoCol": { "description": "Opportunity number table column header" },
+  "billingCurrencyLabel": "Billing Currency",
+  "@billingCurrencyLabel": { "description": "Billing currency label in convert customer dialog" },
+  "importedCountLabel": "{count} imported",
+  "@importedCountLabel": {
+    "description": "CSV import imported row count",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "skippedCountLabel": "{count} skipped",
+  "@skippedCountLabel": {
+    "description": "CSV import skipped row count",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "rejectionReasonHint": "e.g. Missing valid tax invoice, per diem exceeded, out of policy...",
+  "@rejectionReasonHint": { "description": "Hint text for expense rejection reason" },
+  "claimTotalLabel": "Claim Total",
+  "@claimTotalLabel": { "description": "Expense claim total label" },
+  "commentLabel": "Comment",
+  "@commentLabel": { "description": "Approval comment prefix" },
+  "maxLabel": "Max",
+  "@maxLabel": { "description": "Maximum limit prefix" },
+  "nonBillableLabel": "Non-billable",
+  "@nonBillableLabel": { "description": "Non-billable dropdown option" },
+  "billableLabel": "Billable",
+  "@billableLabel": { "description": "Billable checkbox/toggle label" },
+  "noTaxLabel": "No Tax",
+  "@noTaxLabel": { "description": "No tax dropdown option" },
+  "lineLabel": "Line",
+  "@lineLabel": { "description": "Line item prefix" },
+  "scannedAndAddedMsg": "Scanned & added: {item}",
+  "@scannedAndAddedMsg": {
+    "description": "Toast after barcode scan adds item",
+    "placeholders": { "item": { "type": "String" } }
+  },
+  "loadedItemsForCountMsg": "Loaded all {count} items from {warehouse} for physical count.",
+  "@loadedItemsForCountMsg": {
+    "description": "Toast after loading items for physical count",
+    "placeholders": {
+      "count": { "type": "int" },
+      "warehouse": { "type": "String" }
+    }
+  },
+  "errorSavingAdjustmentMsg": "Error saving adjustment: {error}",
+  "@errorSavingAdjustmentMsg": {
+    "description": "Error toast saving stock adjustment",
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "errorSavingTransferMsg": "Error saving transfer: {error}",
+  "@errorSavingTransferMsg": {
+    "description": "Error toast saving stock transfer",
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "inventoryAdjustmentsAccountLabel": "5150 Inventory Adjustments",
+  "@inventoryAdjustmentsAccountLabel": { "description": "GL preview account label" },
+  "inventoryAssetAccountLabel": "1300 Inventory",
+  "@inventoryAssetAccountLabel": { "description": "GL preview account label" },
+  "zatcaProductionBadge": "PRODUCTION",
+  "@zatcaProductionBadge": { "description": "ZATCA production onboarded badge" },
+  "zatcaComplianceBadge": "COMPLIANCE",
+  "@zatcaComplianceBadge": { "description": "ZATCA compliance stage badge" },
+  "zatcaOnboardSuccessMsg": "Successfully onboarded with ZATCA ({env}).",
+  "@zatcaOnboardSuccessMsg": {
+    "description": "ZATCA onboarding success message",
+    "placeholders": { "env": { "type": "String" } }
+  },
+  "zatcaOnboardFailedMsg": "ZATCA onboarding failed. Verify OTP and company TRN/address.",
+  "@zatcaOnboardFailedMsg": { "description": "ZATCA onboarding failure fallback message" },
+  "zatcaRenewSuccessMsg": "Production CSID renewed successfully without resetting ICV/PIH.",
+  "@zatcaRenewSuccessMsg": { "description": "ZATCA CSID renewal success message" },
+  "zatcaRenewFailedMsg": "ZATCA CSID renewal failed. Verify OTP.",
+  "@zatcaRenewFailedMsg": { "description": "ZATCA CSID renewal failure fallback message" }
 }

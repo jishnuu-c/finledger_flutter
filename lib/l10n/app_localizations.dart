@@ -9375,6 +9375,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ICV Counter'**
   String get icvCounterLabel;
+
+  /// Login screen feature highlight 1
+  ///
+  /// In en, this message translates to:
+  /// **'UAE FTA VAT Compliant Tax Invoicing'**
+  String get loginFeatureVatInvoicing;
+
+  /// Login screen feature highlight 2
+  ///
+  /// In en, this message translates to:
+  /// **'Automated Multi-Bank Statement Reconciliation'**
+  String get loginFeatureBankRecon;
+
+  /// Login screen feature highlight 3
+  ///
+  /// In en, this message translates to:
+  /// **'Real-Time Double-Entry General Ledger & P&L'**
+  String get loginFeatureGeneralLedger;
+
+  /// Zero percent tax rate dropdown option
+  ///
+  /// In en, this message translates to:
+  /// **'None / 0%'**
+  String get noneZeroPct;
+
+  /// Tax Invoice PDF preview heading
+  ///
+  /// In en, this message translates to:
+  /// **'TAX INVOICE'**
+  String get taxInvoiceHeading;
+
+  /// Credit Note PDF preview heading
+  ///
+  /// In en, this message translates to:
+  /// **'CREDIT NOTE'**
+  String get creditNoteHeading;
+
+  /// Default invoice footer notes
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your business. Payment is due within agreed terms.'**
+  String get invoiceDefaultNotes;
+
+  /// Generic address field label
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get addressLabel;
+
+  /// Toast after importing bank statement lines
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {count} bank statement line(s)'**
+  String importedStatementLinesMsg(int count);
+
+  /// Bank service charges GL account option
+  ///
+  /// In en, this message translates to:
+  /// **'6150 - Bank Service Charges & Fees'**
+  String get bankChargesAccountLabel;
+
+  /// Interest expense GL account option
+  ///
+  /// In en, this message translates to:
+  /// **'6160 - Interest Expense'**
+  String get interestExpenseAccountLabel;
+
+  /// Foreign exchange loss GL account option
+  ///
+  /// In en, this message translates to:
+  /// **'6170 - Foreign Exchange Loss'**
+  String get fxLossAccountLabel;
+
+  /// General admin expenses GL account option
+  ///
+  /// In en, this message translates to:
+  /// **'5210 - General Admin Expenses'**
+  String get adminExpensesAccountLabel;
+
+  /// Opportunity number table column header
+  ///
+  /// In en, this message translates to:
+  /// **'Opp #'**
+  String get oppNoCol;
+
+  /// Billing currency label in convert customer dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Billing Currency'**
+  String get billingCurrencyLabel;
+
+  /// CSV import imported row count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} imported'**
+  String importedCountLabel(int count);
+
+  /// CSV import skipped row count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skipped'**
+  String skippedCountLabel(int count);
+
+  /// Hint text for expense rejection reason
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Missing valid tax invoice, per diem exceeded, out of policy...'**
+  String get rejectionReasonHint;
+
+  /// Expense claim total label
+  ///
+  /// In en, this message translates to:
+  /// **'Claim Total'**
+  String get claimTotalLabel;
+
+  /// Approval comment prefix
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get commentLabel;
+
+  /// Maximum limit prefix
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get maxLabel;
+
+  /// Non-billable dropdown option
+  ///
+  /// In en, this message translates to:
+  /// **'Non-billable'**
+  String get nonBillableLabel;
+
+  /// Billable checkbox/toggle label
+  ///
+  /// In en, this message translates to:
+  /// **'Billable'**
+  String get billableLabel;
+
+  /// No tax dropdown option
+  ///
+  /// In en, this message translates to:
+  /// **'No Tax'**
+  String get noTaxLabel;
+
+  /// Line item prefix
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get lineLabel;
+
+  /// Toast after barcode scan adds item
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned & added: {item}'**
+  String scannedAndAddedMsg(String item);
+
+  /// Toast after loading items for physical count
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded all {count} items from {warehouse} for physical count.'**
+  String loadedItemsForCountMsg(int count, String warehouse);
+
+  /// Error toast saving stock adjustment
+  ///
+  /// In en, this message translates to:
+  /// **'Error saving adjustment: {error}'**
+  String errorSavingAdjustmentMsg(String error);
+
+  /// Error toast saving stock transfer
+  ///
+  /// In en, this message translates to:
+  /// **'Error saving transfer: {error}'**
+  String errorSavingTransferMsg(String error);
+
+  /// GL preview account label
+  ///
+  /// In en, this message translates to:
+  /// **'5150 Inventory Adjustments'**
+  String get inventoryAdjustmentsAccountLabel;
+
+  /// GL preview account label
+  ///
+  /// In en, this message translates to:
+  /// **'1300 Inventory'**
+  String get inventoryAssetAccountLabel;
+
+  /// ZATCA production onboarded badge
+  ///
+  /// In en, this message translates to:
+  /// **'PRODUCTION'**
+  String get zatcaProductionBadge;
+
+  /// ZATCA compliance stage badge
+  ///
+  /// In en, this message translates to:
+  /// **'COMPLIANCE'**
+  String get zatcaComplianceBadge;
+
+  /// ZATCA onboarding success message
+  ///
+  /// In en, this message translates to:
+  /// **'Successfully onboarded with ZATCA ({env}).'**
+  String zatcaOnboardSuccessMsg(String env);
+
+  /// ZATCA onboarding failure fallback message
+  ///
+  /// In en, this message translates to:
+  /// **'ZATCA onboarding failed. Verify OTP and company TRN/address.'**
+  String get zatcaOnboardFailedMsg;
+
+  /// ZATCA CSID renewal success message
+  ///
+  /// In en, this message translates to:
+  /// **'Production CSID renewed successfully without resetting ICV/PIH.'**
+  String get zatcaRenewSuccessMsg;
+
+  /// ZATCA CSID renewal failure fallback message
+  ///
+  /// In en, this message translates to:
+  /// **'ZATCA CSID renewal failed. Verify OTP.'**
+  String get zatcaRenewFailedMsg;
 }
 
 class _AppLocalizationsDelegate

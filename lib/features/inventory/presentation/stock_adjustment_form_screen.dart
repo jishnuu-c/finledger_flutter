@@ -803,7 +803,7 @@ class _StockAdjustmentFormScreenState extends State<StockAdjustmentFormScreen> {
                   hintText: l.scanBarcodeExactHint,
                   hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
                   prefixIcon: const Padding(
-                    padding: EdgeInsets.only(left: 10, right: 6),
+                    padding: EdgeInsetsDirectional.only(start: 10, end: 6),
                     child: Text('🏷️', style: TextStyle(fontSize: 15)),
                   ),
                   prefixIconConstraints: const BoxConstraints(minWidth: 34, minHeight: 24),
@@ -1019,7 +1019,7 @@ class _StockAdjustmentFormScreenState extends State<StockAdjustmentFormScreen> {
                           child: Row(
                             children: [
                               Expanded(flex: 5, child: Text(l.colItem.toUpperCase(), style: _thStyle)),
-                              Expanded(flex: 2, child: Text(l.systemQty.toUpperCase(), textAlign: TextAlign.right, style: _thStyle)),
+                              Expanded(flex: 2, child: Text(l.systemQty.toUpperCase(), textAlign: TextAlign.end, style: _thStyle)),
                               Expanded(
                                 flex: 3,
                                 child: Text.rich(
@@ -1027,13 +1027,13 @@ class _StockAdjustmentFormScreenState extends State<StockAdjustmentFormScreen> {
                                     text: '${l.countedQty.toUpperCase()} ',
                                     children: const [TextSpan(text: '*', style: TextStyle(color: Color(0xFFEF4444)))],
                                   ),
-                                  textAlign: TextAlign.right,
+                                  textAlign: TextAlign.end,
                                   style: _thStyle,
                                 ),
                               ),
-                              Expanded(flex: 2, child: Text(l.differenceCol.toUpperCase(), textAlign: TextAlign.right, style: _thStyle)),
-                              Expanded(flex: 3, child: Text(l.unitPriceCol.toUpperCase(), textAlign: TextAlign.right, style: _thStyle)),
-                              Expanded(flex: 3, child: Text(l.valueImpactCol.toUpperCase(), textAlign: TextAlign.right, style: _thStyle)),
+                              Expanded(flex: 2, child: Text(l.differenceCol.toUpperCase(), textAlign: TextAlign.end, style: _thStyle)),
+                              Expanded(flex: 3, child: Text(l.unitPriceCol.toUpperCase(), textAlign: TextAlign.end, style: _thStyle)),
+                              Expanded(flex: 3, child: Text(l.valueImpactCol.toUpperCase(), textAlign: TextAlign.end, style: _thStyle)),
                               const SizedBox(width: 40),
                             ],
                           ),
@@ -1093,7 +1093,7 @@ class _StockAdjustmentFormScreenState extends State<StockAdjustmentFormScreen> {
             flex: 2,
             child: Text(
               _qtyFormat.format(line.systemQty),
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.end,
               style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: Color(0xFF64748B)),
             ),
           ),
@@ -1101,14 +1101,14 @@ class _StockAdjustmentFormScreenState extends State<StockAdjustmentFormScreen> {
           Expanded(
             flex: 3,
             child: Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: SizedBox(
                 width: 110,
                 height: 36,
                 child: TextField(
                   controller: line.countedQtyController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   onChanged: (_) => setState(() {}),
                   style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
                   decoration: InputDecoration(
@@ -1130,7 +1130,7 @@ class _StockAdjustmentFormScreenState extends State<StockAdjustmentFormScreen> {
           Expanded(
             flex: 2,
             child: Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: _DiffBadge(diff: diff, qtyFormat: _qtyFormat),
             ),
           ),
@@ -1139,7 +1139,7 @@ class _StockAdjustmentFormScreenState extends State<StockAdjustmentFormScreen> {
             flex: 3,
             child: Text(
               'AED ${_currency4Format.format(line.unitCost)}',
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.end,
               style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
             ),
           ),
@@ -1148,7 +1148,7 @@ class _StockAdjustmentFormScreenState extends State<StockAdjustmentFormScreen> {
             flex: 3,
             child: Text(
               'AED ${_currency2Format.format(impact)}',
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.end,
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
@@ -1245,7 +1245,7 @@ class _StockAdjustmentFormScreenState extends State<StockAdjustmentFormScreen> {
                       child: TextField(
                         controller: line.countedQtyController,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        textAlign: TextAlign.right,
+                        textAlign: TextAlign.end,
                         onChanged: (_) => setState(() {}),
                         style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                         decoration: InputDecoration(
@@ -1408,8 +1408,8 @@ class _StockAdjustmentFormScreenState extends State<StockAdjustmentFormScreen> {
                   child: Row(
                     children: [
                       Expanded(flex: 4, child: Text(l.colAccount, style: _jThStyle)),
-                      Expanded(flex: 2, child: Text('${l.debit} (AED)', textAlign: TextAlign.right, style: _jThStyle)),
-                      Expanded(flex: 2, child: Text('${l.credit} (AED)', textAlign: TextAlign.right, style: _jThStyle)),
+                      Expanded(flex: 2, child: Text('${l.debit} (AED)', textAlign: TextAlign.end, style: _jThStyle)),
+                      Expanded(flex: 2, child: Text('${l.credit} (AED)', textAlign: TextAlign.end, style: _jThStyle)),
                     ],
                   ),
                 ),
@@ -1432,7 +1432,7 @@ class _StockAdjustmentFormScreenState extends State<StockAdjustmentFormScreen> {
                           flex: 2,
                           child: Text(
                             j.debit > 0 ? _currency2Format.format(j.debit) : '-',
-                            textAlign: TextAlign.right,
+                            textAlign: TextAlign.end,
                             style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
                           ),
                         ),
@@ -1440,7 +1440,7 @@ class _StockAdjustmentFormScreenState extends State<StockAdjustmentFormScreen> {
                           flex: 2,
                           child: Text(
                             j.credit > 0 ? _currency2Format.format(j.credit) : '-',
-                            textAlign: TextAlign.right,
+                            textAlign: TextAlign.end,
                             style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
                           ),
                         ),

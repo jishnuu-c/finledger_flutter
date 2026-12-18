@@ -75,8 +75,9 @@ class _InvoicePdfPreviewDialogState
     final companyName = (company?.name ?? '').trim();
     final companyTrn = (company?.trn ?? '').trim();
     final companyCountry = (company?.country ?? '').trim();
-    final docHeading =
-        invoice.docType.toUpperCase() == 'CREDIT_NOTE' ? 'CREDIT NOTE' : 'TAX INVOICE';
+    final docHeading = invoice.docType.toUpperCase() == 'CREDIT_NOTE'
+        ? context.l10n.creditNoteHeading
+        : context.l10n.taxInvoiceHeading;
 
     return Dialog(
       backgroundColor: Colors.white,
@@ -170,7 +171,7 @@ class _InvoicePdfPreviewDialogState
                               ),
                             if (companyTrn.isNotEmpty) ...[
                               const SizedBox(height: 2),
-                              Text('TRN: $companyTrn', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+                              Text('${context.l10n.trnLabel}: $companyTrn', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
                             ],
                             if (companyCountry.isNotEmpty)
                               Text(companyCountry, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
@@ -196,9 +197,9 @@ class _InvoicePdfPreviewDialogState
                                     ),
                                   ),
                                   const SizedBox(height: 2),
-                                  Text('Invoice No: ${invoice.invoiceNo}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                                  Text('Date: ${invoice.invoiceDate}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-                                  Text('Due Date: ${invoice.dueDate}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                                  Text('${context.l10n.invoiceNo}: ${invoice.invoiceNo}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                                  Text('${context.l10n.date}: ${invoice.invoiceDate}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                                  Text('${context.l10n.dueDate}: ${invoice.dueDate}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
                                 ],
                               ),
                             ),
@@ -220,7 +221,7 @@ class _InvoicePdfPreviewDialogState
                                     ),
                                   if (companyTrn.isNotEmpty) ...[
                                     const SizedBox(height: 4),
-                                    Text('TRN: $companyTrn', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                                    Text('${context.l10n.trnLabel}: $companyTrn', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                                   ],
                                   if (companyCountry.isNotEmpty)
                                     Text(companyCountry, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
@@ -242,9 +243,9 @@ class _InvoicePdfPreviewDialogState
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  Text('Invoice No: ${invoice.invoiceNo}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                                  Text('Date: ${invoice.invoiceDate}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                                  Text('Due Date: ${invoice.dueDate}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                  Text('${context.l10n.invoiceNo}: ${invoice.invoiceNo}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                  Text('${context.l10n.date}: ${invoice.invoiceDate}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                  Text('${context.l10n.dueDate}: ${invoice.dueDate}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                                 ],
                               ),
                             ),
@@ -264,14 +265,14 @@ class _InvoicePdfPreviewDialogState
                             const SizedBox(height: 4),
                             Text(invoice.customerName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                             if (invoice.customerTrn != null)
-                              Text('TRN: ${invoice.customerTrn}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                              Text('${context.l10n.trnLabel}: ${invoice.customerTrn}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                             if (invoice.customerAddress != null)
                               Text(invoice.customerAddress!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                             const SizedBox(height: 12),
                             Text(context.l10n.paymentTermsHeader, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppColors.textMuted)),
                             const SizedBox(height: 4),
                             Text(invoice.paymentTerms, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                            Text('Currency: ${invoice.currencyCode}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                            Text('${context.l10n.currency}: ${invoice.currencyCode}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                           ],
                         ),
                       ] else ...[
@@ -287,7 +288,7 @@ class _InvoicePdfPreviewDialogState
                                   const SizedBox(height: 4),
                                   Text(invoice.customerName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                                   if (invoice.customerTrn != null)
-                                    Text('TRN: ${invoice.customerTrn}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                    Text('${context.l10n.trnLabel}: ${invoice.customerTrn}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                                   if (invoice.customerAddress != null)
                                     Text(invoice.customerAddress!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                                 ],
@@ -301,7 +302,7 @@ class _InvoicePdfPreviewDialogState
                                   Text(context.l10n.paymentTermsHeader, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppColors.textMuted)),
                                   const SizedBox(height: 4),
                                   Text(invoice.paymentTerms, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                                  Text('Currency: ${invoice.currencyCode}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                  Text('${context.l10n.currency}: ${invoice.currencyCode}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                                 ],
                               ),
                             ),
@@ -337,11 +338,11 @@ class _InvoicePdfPreviewDialogState
                                       child: Row(
                                         children: [
                                           Expanded(flex: 3, child: Text(context.l10n.itemDescription, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppColors.textSecondary))),
-                                          Expanded(flex: 1, child: Text(context.l10n.quantity, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppColors.textSecondary))),
-                                          Expanded(flex: 2, child: Text(context.l10n.unitPrice, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppColors.textSecondary))),
-                                          Expanded(flex: 1, child: Text(context.l10n.discPct, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppColors.textSecondary))),
-                                          Expanded(flex: 1, child: Text(context.l10n.tax, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppColors.textSecondary))),
-                                          Expanded(flex: 2, child: Text(context.l10n.amountAed, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppColors.textSecondary))),
+                                          Expanded(flex: 1, child: Text(context.l10n.quantity, textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppColors.textSecondary))),
+                                          Expanded(flex: 2, child: Text(context.l10n.unitPrice, textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppColors.textSecondary))),
+                                          Expanded(flex: 1, child: Text(context.l10n.discPct, textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppColors.textSecondary))),
+                                          Expanded(flex: 1, child: Text(context.l10n.tax, textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppColors.textSecondary))),
+                                          Expanded(flex: 2, child: Text('${context.l10n.amount} (${invoice.currencyCode})', textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppColors.textSecondary))),
                                         ],
                                       ),
                                     ),
@@ -363,11 +364,11 @@ class _InvoicePdfPreviewDialogState
                                                 ],
                                               ),
                                             ),
-                                            Expanded(flex: 1, child: Text(line.quantity.toStringAsFixed(0), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: AppColors.textPrimary))),
-                                            Expanded(flex: 2, child: Text(currencyFormatter.format(line.unitPrice), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: AppColors.textPrimary))),
-                                            Expanded(flex: 1, child: Text('${line.discountPct.toStringAsFixed(0)}%', textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: AppColors.textPrimary))),
-                                            Expanded(flex: 1, child: Text('${line.taxRatePct.toStringAsFixed(0)}%', textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: AppColors.textPrimary))),
-                                            Expanded(flex: 2, child: Text(currencyFormatter.format(line.lineTotal), textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.textPrimary))),
+                                            Expanded(flex: 1, child: Text(line.quantity.toStringAsFixed(0), textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, color: AppColors.textPrimary))),
+                                            Expanded(flex: 2, child: Text(currencyFormatter.format(line.unitPrice), textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, color: AppColors.textPrimary))),
+                                            Expanded(flex: 1, child: Text('${line.discountPct.toStringAsFixed(0)}%', textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, color: AppColors.textPrimary))),
+                                            Expanded(flex: 1, child: Text('${line.taxRatePct.toStringAsFixed(0)}%', textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, color: AppColors.textPrimary))),
+                                            Expanded(flex: 2, child: Text(currencyFormatter.format(line.lineTotal), textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.textPrimary))),
                                           ],
                                         ),
                                       ),
@@ -398,7 +399,7 @@ class _InvoicePdfPreviewDialogState
                                   Text(context.l10n.notesAndBankDetails, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppColors.textPrimary)),
                                   const SizedBox(height: 4),
                                   Text(
-                                    invoice.notes ?? 'Thank you for your business. Bank: Emirates NBD, IBAN AE07 0260 ...',
+                                    invoice.notes ?? context.l10n.invoiceDefaultNotes,
                                     style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
                                   ),
                                 ],
@@ -407,11 +408,11 @@ class _InvoicePdfPreviewDialogState
                             const SizedBox(height: 16),
                             Column(
                               children: [
-                                _buildPdfTotalRow('Subtotal', currencyFormatter.format(invoice.subtotal)),
-                                _buildPdfTotalRow('Discount', currencyFormatter.format(invoice.discountTotal)),
-                                _buildPdfTotalRow('VAT (5%)', currencyFormatter.format(invoice.taxTotal)),
+                                _buildPdfTotalRow(context.l10n.subtotal, currencyFormatter.format(invoice.subtotal)),
+                                _buildPdfTotalRow(context.l10n.discount, currencyFormatter.format(invoice.discountTotal)),
+                                _buildPdfTotalRow(context.l10n.vat, currencyFormatter.format(invoice.taxTotal)),
                                 const Divider(height: 12, color: AppColors.border),
-                                _buildPdfTotalRow('Total (AED)', currencyFormatter.format(invoice.total), isBold: true),
+                                _buildPdfTotalRow('${context.l10n.total} (${invoice.currencyCode})', currencyFormatter.format(invoice.total), isBold: true),
                               ],
                             ),
                           ],
@@ -435,7 +436,7 @@ class _InvoicePdfPreviewDialogState
                                     Text(context.l10n.notesAndBankDetails, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: AppColors.textPrimary)),
                                     const SizedBox(height: 4),
                                     Text(
-                                      invoice.notes ?? 'Thank you for your business. Bank: Emirates NBD, IBAN AE07 0260 ...',
+                                      invoice.notes ?? context.l10n.invoiceDefaultNotes,
                                       style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
                                     ),
                                   ],
@@ -447,11 +448,11 @@ class _InvoicePdfPreviewDialogState
                               flex: 4,
                               child: Column(
                                 children: [
-                                  _buildPdfTotalRow('Subtotal', currencyFormatter.format(invoice.subtotal)),
-                                  _buildPdfTotalRow('Discount', currencyFormatter.format(invoice.discountTotal)),
-                                  _buildPdfTotalRow('VAT (5%)', currencyFormatter.format(invoice.taxTotal)),
+                                  _buildPdfTotalRow(context.l10n.subtotal, currencyFormatter.format(invoice.subtotal)),
+                                  _buildPdfTotalRow(context.l10n.discount, currencyFormatter.format(invoice.discountTotal)),
+                                  _buildPdfTotalRow(context.l10n.vat, currencyFormatter.format(invoice.taxTotal)),
                                   const Divider(height: 12, color: AppColors.border),
-                                  _buildPdfTotalRow('Total (AED)', currencyFormatter.format(invoice.total), isBold: true),
+                                  _buildPdfTotalRow('${context.l10n.total} (${invoice.currencyCode})', currencyFormatter.format(invoice.total), isBold: true),
                                 ],
                               ),
                             ),

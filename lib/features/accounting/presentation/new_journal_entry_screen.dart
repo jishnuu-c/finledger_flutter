@@ -779,11 +779,11 @@ class _NewJournalEntryScreenState extends ConsumerState<NewJournalEntryScreen> {
                     _TableHeaderCell(l.costCenter.toUpperCase()),
                     _TableHeaderCell(
                       l.debit.toUpperCase(),
-                      align: TextAlign.right,
+                      align: TextAlign.end,
                     ),
                     _TableHeaderCell(
                       l.credit.toUpperCase(),
-                      align: TextAlign.right,
+                      align: TextAlign.end,
                     ),
                     _TableHeaderCell(
                       l.action.toUpperCase(),
@@ -916,7 +916,7 @@ class _NewJournalEntryScreenState extends ConsumerState<NewJournalEntryScreen> {
           child: TextFormField(
             key: Key('journal_line_debit_$index'),
             controller: line.debitController,
-            textAlign: TextAlign.right,
+            textAlign: TextAlign.end,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             style: const TextStyle(
               fontFamily: 'monospace',
@@ -935,7 +935,7 @@ class _NewJournalEntryScreenState extends ConsumerState<NewJournalEntryScreen> {
           child: TextFormField(
             key: Key('journal_line_credit_$index'),
             controller: line.creditController,
-            textAlign: TextAlign.right,
+            textAlign: TextAlign.end,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             style: const TextStyle(
               fontFamily: 'monospace',
@@ -1119,7 +1119,7 @@ class _NewJournalEntryScreenState extends ConsumerState<NewJournalEntryScreen> {
                   child: TextFormField(
                     key: Key('journal_line_debit_$index'),
                     controller: line.debitController,
-                    textAlign: TextAlign.right,
+                    textAlign: TextAlign.end,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     style: const TextStyle(
@@ -1142,7 +1142,7 @@ class _NewJournalEntryScreenState extends ConsumerState<NewJournalEntryScreen> {
                   child: TextFormField(
                     key: Key('journal_line_credit_$index'),
                     controller: line.creditController,
-                    textAlign: TextAlign.right,
+                    textAlign: TextAlign.end,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     style: const TextStyle(
@@ -1561,7 +1561,7 @@ class _TableHeaderCell extends StatelessWidget {
   final String text;
   final TextAlign align;
 
-  const _TableHeaderCell(this.text, {this.align = TextAlign.left});
+  const _TableHeaderCell(this.text, {this.align = TextAlign.start});
 
   @override
   Widget build(BuildContext context) {

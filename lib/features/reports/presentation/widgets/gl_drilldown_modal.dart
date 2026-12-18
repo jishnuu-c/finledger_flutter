@@ -453,7 +453,7 @@ class _GlDrilldownModalState extends State<GlDrilldownModal> {
                                         width: 90,
                                         child: Text(
                                           l10n.debit,
-                                          textAlign: TextAlign.right,
+                                          textAlign: TextAlign.end,
                                           style: const TextStyle(
                                             fontSize: 11.5,
                                             fontWeight: FontWeight.bold,
@@ -465,7 +465,7 @@ class _GlDrilldownModalState extends State<GlDrilldownModal> {
                                         width: 90,
                                         child: Text(
                                           l10n.credit,
-                                          textAlign: TextAlign.right,
+                                          textAlign: TextAlign.end,
                                           style: const TextStyle(
                                             fontSize: 11.5,
                                             fontWeight: FontWeight.bold,
@@ -477,7 +477,7 @@ class _GlDrilldownModalState extends State<GlDrilldownModal> {
                                         width: 105,
                                         child: Text(
                                           l10n.runningBalanceLabel,
-                                          textAlign: TextAlign.right,
+                                          textAlign: TextAlign.end,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
                                             fontSize: 11.5,
@@ -562,7 +562,7 @@ class _GlDrilldownModalState extends State<GlDrilldownModal> {
                                                     ? _currencyFormat
                                                         .format(item.debit)
                                                     : '—',
-                                                textAlign: TextAlign.right,
+                                                textAlign: TextAlign.end,
                                                 style: const TextStyle(
                                                   fontFamily: 'monospace',
                                                   fontSize: 12,
@@ -577,7 +577,7 @@ class _GlDrilldownModalState extends State<GlDrilldownModal> {
                                                     ? _currencyFormat
                                                         .format(item.credit)
                                                     : '—',
-                                                textAlign: TextAlign.right,
+                                                textAlign: TextAlign.end,
                                                 style: const TextStyle(
                                                   fontFamily: 'monospace',
                                                   fontSize: 12,
@@ -590,7 +590,7 @@ class _GlDrilldownModalState extends State<GlDrilldownModal> {
                                               child: Text(
                                                 _currencyFormat
                                                     .format(item.runningBalance),
-                                                textAlign: TextAlign.right,
+                                                textAlign: TextAlign.end,
                                                 style: const TextStyle(
                                                   fontFamily: 'monospace',
                                                   fontSize: 12,

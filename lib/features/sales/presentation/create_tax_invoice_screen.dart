@@ -902,18 +902,12 @@ class _CreateTaxInvoiceScreenState
                 initialValue: _currencyCode,
                 isExpanded: true,
                 decoration: _angularInputDec(),
-                items: const [
-                  DropdownMenuItem(value: 'AED', child: Text('AED - UAE Dirham')),
-                  DropdownMenuItem(value: 'USD', child: Text('USD - US Dollar')),
-                  DropdownMenuItem(value: 'EUR', child: Text('EUR - Euro')),
-                  DropdownMenuItem(
-                    value: 'GBP',
-                    child: Text('GBP - British Pound'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'SAR',
-                    child: Text('SAR - Saudi Riyal'),
-                  ),
+                items: [
+                  DropdownMenuItem(value: 'AED', child: Text(l.currencyAED)),
+                  DropdownMenuItem(value: 'USD', child: Text(l.currencyUSD)),
+                  DropdownMenuItem(value: 'EUR', child: Text(l.currencyEUR)),
+                  DropdownMenuItem(value: 'GBP', child: Text(l.currencyGBP)),
+                  DropdownMenuItem(value: 'SAR', child: Text(l.currencySAR)),
                 ],
                 onChanged: (val) {
                   if (val != null) setState(() => _currencyCode = val);
@@ -1415,9 +1409,9 @@ class _CreateTaxInvoiceScreenState
                               isExpanded: true,
                               decoration: _angularInputDec(),
                               items: [
-                                const DropdownMenuItem<int?>(
+                                DropdownMenuItem<int?>(
                                   value: null,
-                                  child: Text('None / 0%'),
+                                  child: Text(l.noneZeroPct),
                                 ),
                                 ..._taxRates.map(
                                   (tr) => DropdownMenuItem<int?>(

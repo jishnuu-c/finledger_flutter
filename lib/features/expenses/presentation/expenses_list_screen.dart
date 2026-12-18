@@ -333,7 +333,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                 maxLines: 3,
                 style: const TextStyle(fontSize: 13.5),
                 decoration: InputDecoration(
-                  hintText: 'e.g. Missing valid tax invoice, per diem exceeded, out of policy...',
+                  hintText: l.rejectionReasonHint,
                   hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF94A3B8)),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                 ),
@@ -708,7 +708,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Claim Total (AED):', style: TextStyle(fontWeight: FontWeight.w700)),
+                            Text('${l.claimTotalLabel} (AED):', style: const TextStyle(fontWeight: FontWeight.w700)),
                             Text(
                               'AED ${_currencyFormat.format(exp.total)}',
                               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF2563EB)),
@@ -794,7 +794,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                                       ),
                                       if (app.comment != null && app.comment!.isNotEmpty)
-                                        Text('Comment: "${app.comment}"', style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
+                                        Text('${l.commentLabel}: "${app.comment}"', style: const TextStyle(fontSize: 12, color: Color(0xFF475569))),
                                     ],
                                   ),
                                 ),
@@ -1044,7 +1044,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                               const SizedBox(height: 3),
                               FittedBox(
                                 fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
+                                alignment: AlignmentDirectional.centerStart,
                                 child: Text(
                                   c.value,
                                   style: TextStyle(
@@ -1429,9 +1429,9 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                         Expanded(flex: 3, child: Text(l.claimantPayeeCol, style: _thStyle)),
                         Expanded(flex: 4, child: Text(l.categoryDescriptionCol, style: _thStyle)),
                         Expanded(flex: 2, child: Center(child: Text('📎 ${l.receipt}', style: _thStyle))),
-                        Expanded(flex: 2, child: Text(l.netCol, textAlign: TextAlign.right, style: _thStyle)),
-                        Expanded(flex: 2, child: Text(l.vat, textAlign: TextAlign.right, style: _thStyle)),
-                        Expanded(flex: 2, child: Text('${l.total} (AED)', textAlign: TextAlign.right, style: _thStyle)),
+                        Expanded(flex: 2, child: Text(l.netCol, textAlign: TextAlign.end, style: _thStyle)),
+                        Expanded(flex: 2, child: Text(l.vat, textAlign: TextAlign.end, style: _thStyle)),
+                        Expanded(flex: 2, child: Text('${l.total} (AED)', textAlign: TextAlign.end, style: _thStyle)),
                         Expanded(flex: 2, child: Center(child: Text(l.status, style: _thStyle))),
                         Expanded(flex: 2, child: Center(child: Text(l.actions, style: _thStyle))),
                       ],
@@ -1506,7 +1506,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
           Expanded(
             flex: 2,
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: _PaidByBadge(paidBy: exp.paidBy),
             ),
           ),
@@ -1579,7 +1579,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
             flex: 2,
             child: Text(
               _currencyFormat.format(exp.subtotal),
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.end,
               style: const TextStyle(fontSize: 13, color: Color(0xFF334155)),
             ),
           ),
@@ -1587,7 +1587,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
             flex: 2,
             child: Text(
               _currencyFormat.format(exp.taxTotal),
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.end,
               style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
             ),
           ),
@@ -1595,7 +1595,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
             flex: 2,
             child: Text(
               _currencyFormat.format(exp.total),
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.end,
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
             ),
           ),

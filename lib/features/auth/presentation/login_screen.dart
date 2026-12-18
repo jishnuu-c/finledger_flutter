@@ -247,17 +247,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           const SizedBox(height: 36),
                           _buildFeaturePill(
                             icon: Icons.shield_outlined,
-                            text: 'UAE FTA VAT Compliant Tax Invoicing',
+                            text: l.loginFeatureVatInvoicing,
                           ),
                           const SizedBox(height: 12),
                           _buildFeaturePill(
                             icon: Icons.account_balance_outlined,
-                            text: 'Automated Multi-Bank Statement Reconciliation',
+                            text: l.loginFeatureBankRecon,
                           ),
                           const SizedBox(height: 12),
                           _buildFeaturePill(
                             icon: Icons.analytics_outlined,
-                            text: 'Real-Time Double-Entry General Ledger & P&L',
+                            text: l.loginFeatureGeneralLedger,
                           ),
                         ],
                       ),

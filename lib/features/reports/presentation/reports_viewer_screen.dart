@@ -1401,7 +1401,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                           child: Text(
                             col.label,
                             textAlign:
-                                col.isNumeric ? TextAlign.right : TextAlign.center,
+                                col.isNumeric ? TextAlign.end : TextAlign.center,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -1447,7 +1447,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                               child: Text(
                                 row.cells?.last ??
                                     _currencyFormat.format(row.currentAmount),
-                                textAlign: TextAlign.right,
+                                textAlign: TextAlign.end,
                                 style: const TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w800,
@@ -1480,8 +1480,8 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                                       ? row.cells![i]
                                       : '',
                                   textAlign: cols[i].isNumeric
-                                      ? TextAlign.right
-                                      : TextAlign.left,
+                                      ? TextAlign.end
+                                      : TextAlign.start,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 13.5,
@@ -1561,7 +1561,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                         flex: 2,
                         child: Text(
                           data.currentColumnHeader,
-                          textAlign: TextAlign.right,
+                          textAlign: TextAlign.end,
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -1574,7 +1574,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                           flex: 2,
                           child: Text(
                             data.comparativeColumnHeader,
-                            textAlign: TextAlign.right,
+                            textAlign: TextAlign.end,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -1587,7 +1587,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                           flex: 2,
                           child: Text(
                             data.comparativeColumnHeader,
-                            textAlign: TextAlign.right,
+                            textAlign: TextAlign.end,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -1599,7 +1599,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                           flex: 1,
                           child: Text(
                             'Change %',
-                            textAlign: TextAlign.right,
+                            textAlign: TextAlign.end,
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -1743,7 +1743,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
               flex: 2,
               child: Text(
                 _currencyFormat.format(row.comparativeAmount ?? 0),
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.end,
                 style: row.isHighlight
                     ? amountStyle.copyWith(
                         color: (row.comparativeAmount ?? 0) >= 0
@@ -1773,7 +1773,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
               flex: 2,
               child: Text(
                 _currencyFormat.format(row.currentAmount),
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.end,
                 style: amountStyle,
               ),
             ),
@@ -1783,7 +1783,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                 row.showDashForComparative
                     ? '-'
                     : _currencyFormat.format(row.comparativeAmount ?? 0),
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.end,
                 style: amountStyle.copyWith(
                   fontWeight: (row.comparativeAmount ?? 0) != 0
                       ? FontWeight.w700
@@ -1795,7 +1795,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
             Expanded(
               flex: 5,
               child: Padding(
-                padding: EdgeInsets.only(left: row.indentLevel * 18.0),
+                padding: EdgeInsetsDirectional.only(start: row.indentLevel * 18.0),
                 child: _buildAccountNameWidget(row, nameStyle: labelStyle),
               ),
             ),
@@ -1803,7 +1803,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
               flex: 2,
               child: Text(
                 _currencyFormat.format(row.currentAmount),
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.end,
                 style: amountStyle,
               ),
             ),
@@ -1814,7 +1814,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                   hasCompare
                       ? _currencyFormat.format(row.comparativeAmount!)
                       : '—',
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   style: amountStyle.copyWith(
                     color: (row.isTotal || row.isMajor || row.isHighlight)
                         ? amountStyle.color
@@ -1826,7 +1826,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                 flex: 1,
                 child: Text(
                   change != null ? '${change.toStringAsFixed(1)}%' : '—',
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,

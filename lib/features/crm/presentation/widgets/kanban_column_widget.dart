@@ -48,7 +48,7 @@ class KanbanColumnWidget extends StatelessWidget {
 
     return Container(
       width: 300,
-      margin: const EdgeInsets.only(right: 16),
+      margin: const EdgeInsetsDirectional.only(end: 16),
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(8),

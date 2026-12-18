@@ -1688,7 +1688,7 @@ class _QuotationFormScreenState extends State<QuotationFormScreen> {
                               if (mounted) setState(() => _isLoading = false);
                             }
                           },
-                          child: const Text('Open'),
+                          child: Text(l10n.statusOpen),
                         ),
                       ),
                     ],

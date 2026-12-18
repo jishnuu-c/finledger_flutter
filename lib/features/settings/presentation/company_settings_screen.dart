@@ -250,12 +250,12 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
     try {
       final status = await _service.onboardZatca(otp);
       if (mounted) {
+        final l10n = context.l10n;
         _zatcaOtpCtrl.clear();
         setState(() {
           _zatcaStatus = status;
           _onboardingZatca = false;
-          _zatcaFeedback =
-              'Successfully onboarded with ZATCA (${status.environment}).';
+          _zatcaFeedback = l10n.zatcaOnboardSuccessMsg(status.environment);
         });
       }
     } catch (e) {
@@ -264,7 +264,7 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
           _onboardingZatca = false;
           _zatcaError = extractSettingsErrorMessage(
             e,
-            'ZATCA onboarding failed. Verify OTP and company TRN/address.',
+            context.l10n.zatcaOnboardFailedMsg,
           );
         });
       }
@@ -282,12 +282,12 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
     try {
       final status = await _service.renewZatcaCsid(otp);
       if (mounted) {
+        final l10n = context.l10n;
         _zatcaOtpCtrl.clear();
         setState(() {
           _zatcaStatus = status;
           _renewingZatca = false;
-          _zatcaFeedback =
-              'Production CSID renewed successfully without resetting ICV/PIH.';
+          _zatcaFeedback = l10n.zatcaRenewSuccessMsg;
         });
       }
     } catch (e) {
@@ -296,7 +296,7 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
           _renewingZatca = false;
           _zatcaError = extractSettingsErrorMessage(
             e,
-            'ZATCA CSID renewal failed. Verify OTP.',
+            context.l10n.zatcaRenewFailedMsg,
           );
         });
       }
@@ -1017,7 +1017,9 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
                       const Color(0xFF1D4ED8),
                     ),
                     _zatcaPill(
-                      zs.productionOnboarded ? 'PRODUCTION' : 'COMPLIANCE',
+                      zs.productionOnboarded
+                          ? l10n.zatcaProductionBadge
+                          : l10n.zatcaComplianceBadge,
                       zs.productionOnboarded
                           ? const Color(0xFFECFDF5)
                           : const Color(0xFFFEF3C7),

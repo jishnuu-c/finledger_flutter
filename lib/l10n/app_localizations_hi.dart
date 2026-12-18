@@ -4845,4 +4845,138 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get icvCounterLabel => 'ICV काउंटर';
+
+  @override
+  String get loginFeatureVatInvoicing =>
+      'UAE FTA VAT अनुपालित कर चालान (Tax Invoicing)';
+
+  @override
+  String get loginFeatureBankRecon => 'स्वचालित मल्टी-बैंक स्टेटमेंट मिलान';
+
+  @override
+  String get loginFeatureGeneralLedger =>
+      'रीयल-टाइम डबल-एंट्री जनरल लेजर और लाभ-हानि';
+
+  @override
+  String get noneZeroPct => 'कोई नहीं / 0%';
+
+  @override
+  String get taxInvoiceHeading => 'कर चालान (TAX INVOICE)';
+
+  @override
+  String get creditNoteHeading => 'क्रेडिट नोट (CREDIT NOTE)';
+
+  @override
+  String get invoiceDefaultNotes =>
+      'आपके व्यवसाय के लिए धन्यवाद। भुगतान सहमत शर्तों के भीतर देय है।';
+
+  @override
+  String get addressLabel => 'पता';
+
+  @override
+  String importedStatementLinesMsg(int count) {
+    return '$count बैंक स्टेटमेंट लाइनें आयात की गईं';
+  }
+
+  @override
+  String get bankChargesAccountLabel => '6150 - बैंक सेवा शुल्क और फीस';
+
+  @override
+  String get interestExpenseAccountLabel => '6160 - ब्याज व्यय';
+
+  @override
+  String get fxLossAccountLabel => '6170 - विदेशी मुद्रा विनिमय हानि';
+
+  @override
+  String get adminExpensesAccountLabel => '5210 - सामान्य प्रशासनिक व्यय';
+
+  @override
+  String get oppNoCol => 'अवसर #';
+
+  @override
+  String get billingCurrencyLabel => 'बिलिंग मुद्रा';
+
+  @override
+  String importedCountLabel(int count) {
+    return '$count आयातित';
+  }
+
+  @override
+  String skippedCountLabel(int count) {
+    return '$count छोड़े गए';
+  }
+
+  @override
+  String get rejectionReasonHint =>
+      'जैसे: वैध कर चालान अनुपलब्ध, दैनिक भत्ता अधिक, नीति के बाहर...';
+
+  @override
+  String get claimTotalLabel => 'दावा कुल';
+
+  @override
+  String get commentLabel => 'टिप्पणी';
+
+  @override
+  String get maxLabel => 'अधिकतम';
+
+  @override
+  String get nonBillableLabel => 'गैर-बिलयोग्य';
+
+  @override
+  String get billableLabel => 'बिलयोग्य';
+
+  @override
+  String get noTaxLabel => 'कोई कर नहीं';
+
+  @override
+  String get lineLabel => 'पंक्ति';
+
+  @override
+  String scannedAndAddedMsg(String item) {
+    return 'स्कैन और जोड़ा गया: $item';
+  }
+
+  @override
+  String loadedItemsForCountMsg(int count, String warehouse) {
+    return 'भौतिक गणना के लिए $warehouse से सभी $count आइटम लोड किए गए।';
+  }
+
+  @override
+  String errorSavingAdjustmentMsg(String error) {
+    return 'समायोजन सहेजने में त्रुटि: $error';
+  }
+
+  @override
+  String errorSavingTransferMsg(String error) {
+    return 'स्थानांतरण सहेजने में त्रुटि: $error';
+  }
+
+  @override
+  String get inventoryAdjustmentsAccountLabel => '5150 इन्वेंटरी समायोजन';
+
+  @override
+  String get inventoryAssetAccountLabel => '1300 इन्वेंटरी';
+
+  @override
+  String get zatcaProductionBadge => 'प्रोडक्शन';
+
+  @override
+  String get zatcaComplianceBadge => 'अनुपालन';
+
+  @override
+  String zatcaOnboardSuccessMsg(String env) {
+    return 'ZATCA ($env) के साथ सफलतापूर्वक ऑनबोर्ड किया गया।';
+  }
+
+  @override
+  String get zatcaOnboardFailedMsg =>
+      'ZATCA ऑनबोर्डिंग विफल रही। OTP और कंपनी TRN/पता सत्यापित करें।';
+
+  @override
+  String get zatcaRenewSuccessMsg =>
+      'ICV/PIH रीसेट किए बिना प्रोडक्शन CSID सफलतापूर्वक नवीनीकृत किया गया।';
+
+  @override
+  String get zatcaRenewFailedMsg =>
+      'ZATCA CSID नवीनीकरण विफल रहा। OTP सत्यापित करें।';
 }

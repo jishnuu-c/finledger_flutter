@@ -838,7 +838,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
                       child: Container(
                         height: 40,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
-                        alignment: Alignment.centerLeft,
+                        alignment: AlignmentDirectional.centerStart,
                         decoration: BoxDecoration(
                           color: const Color(0xFFF8FAFC),
                           borderRadius: BorderRadius.circular(6),
@@ -931,7 +931,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
                               Expanded(flex: 3, child: Text('${l.description} *', style: _thStyle)),
                               Expanded(flex: 2, child: Text(l.costCenter, style: _thStyle)),
                               Expanded(flex: 2, child: Text(l.billableCustomerCol, style: _thStyle)),
-                              Expanded(flex: 2, child: Text('${l.netCol} ($_currencyCode) *', textAlign: TextAlign.right, style: _thStyle)),
+                              Expanded(flex: 2, child: Text('${l.netCol} ($_currencyCode) *', textAlign: TextAlign.end, style: _thStyle)),
                               Expanded(flex: 2, child: Text(l.vatCodeCol, style: _thStyle)),
                               const SizedBox(width: 36),
                             ],
@@ -1023,6 +1023,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
   }
 
   Widget _buildDesktopLineRow(int index) {
+    final l = context.l10n;
     final line = _lines[index];
     final overLimit = _isLineOverLimit(index);
 
@@ -1036,7 +1037,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
           Expanded(
             flex: 3,
             child: Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsetsDirectional.only(end: 8),
               child: Container(
                 height: 36,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1052,7 +1053,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
                           : 'No limit';
                       return DropdownMenuItem<int?>(
                         value: cat.id,
-                        child: Text('${cat.name} (Max: $limitLabel)', overflow: TextOverflow.ellipsis),
+                        child: Text('${cat.name} (${l.maxLabel}: $limitLabel)', overflow: TextOverflow.ellipsis),
                       );
                     }).toList(),
                     onChanged: (val) {
@@ -1073,7 +1074,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
           Expanded(
             flex: 3,
             child: Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsetsDirectional.only(end: 8),
               child: SizedBox(
                 height: 36,
                 child: TextField(
@@ -1081,7 +1082,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
                   onChanged: (_) => setState(() {}),
                   style: const TextStyle(fontSize: 12.5),
                   decoration: InputDecoration(
-                    hintText: 'Description...',
+                    hintText: l.description,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                   ),
@@ -1093,7 +1094,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
           Expanded(
             flex: 2,
             child: Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsetsDirectional.only(end: 8),
               child: Container(
                 height: 36,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1122,7 +1123,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
           Expanded(
             flex: 2,
             child: Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsetsDirectional.only(end: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1138,7 +1139,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
                             : null,
                         style: const TextStyle(fontSize: 12.5, color: Color(0xFF1E293B)),
                         items: [
-                          const DropdownMenuItem<int?>(value: null, child: Text('Non-billable')),
+                          DropdownMenuItem<int?>(value: null, child: Text(l.nonBillableLabel)),
                           ..._customers.map((c) => DropdownMenuItem<int?>(
                                 value: (c['id'] as num?)?.toInt(),
                                 child: Text((c['name'] as String?) ?? '', overflow: TextOverflow.ellipsis),
@@ -1159,7 +1160,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
                           onChanged: (v) => setState(() => line.isBillable = v ?? false),
                           visualDensity: VisualDensity.compact,
                         ),
-                        const Text('Billable', style: TextStyle(fontSize: 11)),
+                        Text(l.billableLabel, style: const TextStyle(fontSize: 11)),
                       ],
                     ),
                 ],
@@ -1170,13 +1171,13 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
           Expanded(
             flex: 2,
             child: Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsetsDirectional.only(end: 8),
               child: SizedBox(
                 height: 36,
                 child: TextField(
                   controller: line.amountController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   onChanged: (_) => setState(() {}),
                   style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
@@ -1206,7 +1207,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
                       : null,
                   style: const TextStyle(fontSize: 12, color: Color(0xFF1E293B)),
                   items: [
-                    const DropdownMenuItem<int?>(value: null, child: Text('No Tax')),
+                    DropdownMenuItem<int?>(value: null, child: Text(l.noTaxLabel)),
                     ..._taxRates.map((tr) {
                       final rate = (tr['rate'] as num?)?.toDouble() ?? 0.0;
                       return DropdownMenuItem<int?>(
@@ -1250,7 +1251,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
         children: [
           Row(
             children: [
-              Text('Line #${index + 1}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF64748B))),
+              Text('${l.lineLabel} #${index + 1}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF64748B))),
               const Spacer(),
               if (_lines.length > 1)
                 IconButton(
@@ -1297,7 +1298,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
                 child: TextField(
                   controller: line.amountController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   onChanged: (_) => setState(() {}),
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
@@ -1323,7 +1324,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
                           : null,
                       style: const TextStyle(fontSize: 12.5, color: Color(0xFF1E293B)),
                       items: [
-                        const DropdownMenuItem<int?>(value: null, child: Text('No Tax')),
+                        DropdownMenuItem<int?>(value: null, child: Text(l.noTaxLabel)),
                         ..._taxRates.map((tr) {
                           final rate = (tr['rate'] as num?)?.toDouble() ?? 0.0;
                           return DropdownMenuItem<int?>(
@@ -1488,7 +1489,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
             subtitle: l.lineManagerApprovalDesc,
           ),
           Padding(
-            padding: const EdgeInsets.only(left: 14),
+            padding: const EdgeInsetsDirectional.only(start: 14),
             child: Container(
               width: 2,
               height: 18,
@@ -1503,7 +1504,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
             subtitleColor: requiresFinance ? const Color(0xFFD97706) : const Color(0xFF64748B),
           ),
           Padding(
-            padding: const EdgeInsets.only(left: 14),
+            padding: const EdgeInsetsDirectional.only(start: 14),
             child: Container(width: 2, height: 18, color: const Color(0xFFE2E8F0)),
           ),
           _StepperRow(
@@ -1568,8 +1569,8 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
                   child: Row(
                     children: [
                       Expanded(flex: 4, child: Text(l.colAccount, style: _thStyle)),
-                      Expanded(flex: 2, child: Text(l.debit, textAlign: TextAlign.right, style: _thStyle)),
-                      Expanded(flex: 2, child: Text(l.credit, textAlign: TextAlign.right, style: _thStyle)),
+                      Expanded(flex: 2, child: Text(l.debit, textAlign: TextAlign.end, style: _thStyle)),
+                      Expanded(flex: 2, child: Text(l.credit, textAlign: TextAlign.end, style: _thStyle)),
                     ],
                   ),
                 ),
@@ -1593,7 +1594,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
                           flex: 2,
                           child: Text(
                             j.debit > 0 ? _currencyFormat.format(j.debit) : '',
-                            textAlign: TextAlign.right,
+                            textAlign: TextAlign.end,
                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
                           ),
                         ),
@@ -1601,7 +1602,7 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
                           flex: 2,
                           child: Text(
                             j.credit > 0 ? _currencyFormat.format(j.credit) : '',
-                            textAlign: TextAlign.right,
+                            textAlign: TextAlign.end,
                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
                           ),
                         ),
@@ -1615,8 +1616,8 @@ class _NewExpenseClaimScreenState extends State<NewExpenseClaimScreen> {
                   child: Row(
                     children: [
                       Expanded(flex: 4, child: Text('${l.total} ($_currencyCode):', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
-                      Expanded(flex: 2, child: Text(_currencyFormat.format(_grandTotal), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
-                      Expanded(flex: 2, child: Text(_currencyFormat.format(_grandTotal), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
+                      Expanded(flex: 2, child: Text(_currencyFormat.format(_grandTotal), textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
+                      Expanded(flex: 2, child: Text(_currencyFormat.format(_grandTotal), textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
                     ],
                   ),
                 ),

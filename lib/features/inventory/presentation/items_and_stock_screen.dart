@@ -435,7 +435,7 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
                           const SizedBox(height: 3),
                           FittedBox(
                             fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
+                            alignment: AlignmentDirectional.centerStart,
                             child: Text(
                               data.value,
                               style: TextStyle(
@@ -778,13 +778,13 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
                         Expanded(flex: 5, child: Text(l.nameCol, style: _thStyle)),
                         Expanded(flex: 3, child: Text(l.category.toUpperCase(), style: _thStyle)),
                         Expanded(flex: 3, child: Text(l.warehousesCol, style: _thStyle)),
-                        Expanded(flex: 2, child: Text(l.colOnHand, textAlign: TextAlign.right, style: _thStyle)),
-                        Expanded(flex: 2, child: Text(l.colReorderLevel, textAlign: TextAlign.right, style: _thStyle)),
-                        Expanded(flex: 3, child: Text(l.standardCost, textAlign: TextAlign.right, style: _thStyle)),
-                        Expanded(flex: 3, child: Text(l.stockValueCol, textAlign: TextAlign.right, style: _thStyle)),
+                        Expanded(flex: 2, child: Text(l.colOnHand, textAlign: TextAlign.end, style: _thStyle)),
+                        Expanded(flex: 2, child: Text(l.colReorderLevel, textAlign: TextAlign.end, style: _thStyle)),
+                        Expanded(flex: 3, child: Text(l.standardCost, textAlign: TextAlign.end, style: _thStyle)),
+                        Expanded(flex: 3, child: Text(l.stockValueCol, textAlign: TextAlign.end, style: _thStyle)),
                         Expanded(flex: 3, child: Center(child: Text(l.status.toUpperCase(), style: _thStyle))),
                         Expanded(flex: 3, child: Center(child: Text(l.generalLedgerEnquiry, textAlign: TextAlign.center, style: _thStyle))),
-                        Expanded(flex: 2, child: Align(alignment: Alignment.centerRight, child: Text(l.actions.toUpperCase(), style: _thStyle))),
+                        Expanded(flex: 2, child: Align(alignment: AlignmentDirectional.centerEnd, child: Text(l.actions.toUpperCase(), style: _thStyle))),
                       ],
                     ),
                   ),
@@ -822,7 +822,7 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
             Expanded(
               flex: 3,
               child: Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
@@ -844,7 +844,7 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
             Expanded(
               flex: 5,
               child: Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsetsDirectional.only(end: 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -903,7 +903,7 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
               flex: 2,
               child: Text(
                 _qtyFormat.format(item.onHand),
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.end,
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w700,
@@ -916,7 +916,7 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
               flex: 2,
               child: Text(
                 _qtyFormat.format(item.reorderLevel),
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.end,
                 style: const TextStyle(fontSize: 13.5, color: Color(0xFF64748B)),
               ),
             ),
@@ -925,7 +925,7 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
               flex: 3,
               child: Text(
                 'AED ${_currency4Format.format(item.avgCost)}',
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.end,
                 style: const TextStyle(fontSize: 13, color: Color(0xFF334155)),
               ),
             ),
@@ -934,7 +934,7 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
               flex: 3,
               child: Text(
                 'AED ${_currency2Format.format(item.stockValue)}',
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.end,
                 style: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
@@ -963,7 +963,7 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
             Expanded(
               flex: 2,
               child: Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: HasPermission(
                   permission: 'ITEM_EDIT',
                   child: TextButton(

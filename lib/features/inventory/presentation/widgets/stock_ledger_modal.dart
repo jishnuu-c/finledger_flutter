@@ -477,10 +477,10 @@ class _StockLedgerModalState extends State<StockLedgerModal> {
                                       Expanded(flex: 2, child: Text(l.warehouse, style: _thStyle)),
                                       Expanded(flex: 2, child: Text(l.type, style: _thStyle)),
                                       Expanded(flex: 2, child: Text(l.reference, style: _thStyle)),
-                                      Expanded(flex: 2, child: Text(l.qtyCol, textAlign: TextAlign.right, style: _thStyle)),
-                                      Expanded(flex: 2, child: Text(l.unitCostCol, textAlign: TextAlign.right, style: _thStyle)),
-                                      Expanded(flex: 2, child: Text(l.totalCostCol, textAlign: TextAlign.right, style: _thStyle)),
-                                      Expanded(flex: 2, child: Text(l.runningBalance, textAlign: TextAlign.right, style: _thStyle)),
+                                      Expanded(flex: 2, child: Text(l.qtyCol, textAlign: TextAlign.end, style: _thStyle)),
+                                      Expanded(flex: 2, child: Text(l.unitCostCol, textAlign: TextAlign.end, style: _thStyle)),
+                                      Expanded(flex: 2, child: Text(l.totalCostCol, textAlign: TextAlign.end, style: _thStyle)),
+                                      Expanded(flex: 2, child: Text(l.runningBalance, textAlign: TextAlign.end, style: _thStyle)),
                                     ],
                                   ),
                                 ),
@@ -507,7 +507,7 @@ class _StockLedgerModalState extends State<StockLedgerModal> {
                                           Expanded(
                                             flex: 2,
                                             child: Align(
-                                              alignment: Alignment.centerLeft,
+                                              alignment: AlignmentDirectional.centerStart,
                                               child: _WarehouseTag(
                                                 label: m.warehouseName.isNotEmpty ? m.warehouseName : m.warehouseCode,
                                               ),
@@ -516,7 +516,7 @@ class _StockLedgerModalState extends State<StockLedgerModal> {
                                           Expanded(
                                             flex: 2,
                                             child: Align(
-                                              alignment: Alignment.centerLeft,
+                                              alignment: AlignmentDirectional.centerStart,
                                               child: _MovementTypeBadge(type: m.movementType, isIn: isIn),
                                             ),
                                           ),
@@ -532,7 +532,7 @@ class _StockLedgerModalState extends State<StockLedgerModal> {
                                             flex: 2,
                                             child: Text(
                                               '${isIn ? '+' : ''}${_qtyFormat.format(m.quantity)}',
-                                              textAlign: TextAlign.right,
+                                              textAlign: TextAlign.end,
                                               style: TextStyle(
                                                 fontSize: 12.5,
                                                 fontWeight: FontWeight.w600,
@@ -544,7 +544,7 @@ class _StockLedgerModalState extends State<StockLedgerModal> {
                                             flex: 2,
                                             child: Text(
                                               'AED ${_currency4Format.format(m.unitCost)}',
-                                              textAlign: TextAlign.right,
+                                              textAlign: TextAlign.end,
                                               style: const TextStyle(fontSize: 12.5, color: Color(0xFF334155)),
                                             ),
                                           ),
@@ -552,7 +552,7 @@ class _StockLedgerModalState extends State<StockLedgerModal> {
                                             flex: 2,
                                             child: Text(
                                               'AED ${_currency2Format.format(m.totalCost)}',
-                                              textAlign: TextAlign.right,
+                                              textAlign: TextAlign.end,
                                               style: const TextStyle(fontSize: 12.5, color: Color(0xFF334155)),
                                             ),
                                           ),
@@ -560,7 +560,7 @@ class _StockLedgerModalState extends State<StockLedgerModal> {
                                             flex: 2,
                                             child: Text(
                                               _qtyFormat.format(m.balanceQty),
-                                              textAlign: TextAlign.right,
+                                              textAlign: TextAlign.end,
                                               style: const TextStyle(
                                                 fontSize: 12.5,
                                                 fontWeight: FontWeight.w700,
@@ -589,7 +589,7 @@ class _StockLedgerModalState extends State<StockLedgerModal> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
               child: Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: OutlinedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: OutlinedButton.styleFrom(
