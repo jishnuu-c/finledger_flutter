@@ -2982,7 +2982,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get warehouseNameLabel => 'Warehouse Name';
 
   @override
-  String get defaultWarehouseLabel => 'Set as default warehouse';
+  String get defaultWarehouseLabel => 'Default Warehouse';
 
   @override
   String get addPipelineStageLabel => 'Add Pipeline Stage';
@@ -4974,4 +4974,275 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zatcaRenewFailedMsg => 'ZATCA CSID renewal failed. Verify OTP.';
+
+  @override
+  String get rejectQuotationConfirmTitle => 'Reject Quotation';
+
+  @override
+  String get rejectQuotationConfirmBody =>
+      'Reject this quotation? Any reserved stock will be released.';
+
+  @override
+  String get quotationRejectedSuccess =>
+      'Quotation rejected and any reserved stock released.';
+
+  @override
+  String get useQuotationDateLabel => 'Use quotation date';
+
+  @override
+  String get useTodayLabel => 'Use today';
+
+  @override
+  String get leaveBlankTermsHint => 'Leave blank to use customer payment terms';
+
+  @override
+  String get notesPaymentTermsLabel => 'Notes / Payment Terms (Optional)';
+
+  @override
+  String get addInvoiceNotesHint => 'Add invoice notes or payment terms...';
+
+  @override
+  String get createDraftInvoiceLabel => 'Create Draft Invoice';
+
+  @override
+  String get convertedFromQuotationPrefix => 'Converted from Quotation';
+
+  @override
+  String get retryZatcaLabel => 'Retry ZATCA';
+
+  @override
+  String get deliveryNotesTitle => 'Delivery Notes';
+
+  @override
+  String get deliveryNoteTitle => 'Delivery Note';
+
+  @override
+  String get deliveryNotesSubtitle =>
+      'Track warehouse dispatches created from accepted quotations before invoicing';
+
+  @override
+  String get fromQuotationBtn => 'From Quotation';
+
+  @override
+  String get searchDeliveryHint => 'Search Delivery #...';
+
+  @override
+  String get deliveryNoCol => 'Delivery #';
+
+  @override
+  String get statusDispatched => 'DISPATCHED';
+
+  @override
+  String get statusInvoiced => 'INVOICED';
+
+  @override
+  String get readyBadge => 'Ready';
+
+  @override
+  String get shortageBadge => 'Shortage';
+
+  @override
+  String get backorderBadge => 'Backorder';
+
+  @override
+  String get noDeliveryNotesMsg =>
+      'No delivery notes found. Accept a quotation and tap Create Delivery Note.';
+
+  @override
+  String get allDeliveryNotesLabel => 'All Delivery Notes';
+
+  @override
+  String get dispatchStockLabel => 'Dispatch Stock';
+
+  @override
+  String get dispatchAvailableBackorderLabel =>
+      'Dispatch Available & Create Backorder';
+
+  @override
+  String backorderBannerMsg(int parentId) {
+    return 'This is a Backorder Delivery Note created for pending items from Delivery Note #$parentId.';
+  }
+
+  @override
+  String get viewOriginalDnLabel => 'View Original DN';
+
+  @override
+  String get insufficientStockTitle =>
+      'Insufficient stock in selected warehouse';
+
+  @override
+  String get insufficientStockSplitHint =>
+      'You can dispatch the available quantities now and automatically create a DRAFT Backorder for the remaining items.';
+
+  @override
+  String get insufficientStockDraftHint =>
+      'Keep this Delivery Note in DRAFT until stock arrives (Purchase Bill, Transfer, or Adjustment). It will show Ready once stocked.';
+
+  @override
+  String convertedToInvoiceBanner(String invoiceNo) {
+    return 'Converted to Sales Invoice $invoiceNo (stock & COGS already posted by this Delivery Note).';
+  }
+
+  @override
+  String get deliveryDateLabel => 'Delivery Date';
+
+  @override
+  String get driverNameLabel => 'Driver Name';
+
+  @override
+  String get driverNameHint => 'Driver full name';
+
+  @override
+  String get vehicleNoLabel => 'Vehicle #';
+
+  @override
+  String get vehicleNoHint => 'Plate / Vehicle #';
+
+  @override
+  String get shippingAddressLabel => 'Shipping Address';
+
+  @override
+  String get shippingAddressHint => 'Delivery destination';
+
+  @override
+  String get deliveryNotesHint => 'Delivery instructions or remarks';
+
+  @override
+  String get dispatchedItemsTitle => 'Dispatched Items';
+
+  @override
+  String get warehouseStockCol => 'Warehouse Stock';
+
+  @override
+  String get quotedCol => 'Quoted';
+
+  @override
+  String shortByLabel(String qty) {
+    return 'Short by $qty';
+  }
+
+  @override
+  String get dispatchConfirmBody =>
+      'Dispatch this Delivery Note? Stock will be deducted from the selected warehouse and COGS posted.';
+
+  @override
+  String get dispatchBackorderConfirmBody =>
+      'Dispatch available stock now and create a DRAFT Backorder Delivery Note for the remaining items?';
+
+  @override
+  String get voidDnConfirmBody => 'Void this Delivery Note?';
+
+  @override
+  String get dnSavedMsg => 'Delivery note saved';
+
+  @override
+  String dnDispatchedMsg(String dnNo) {
+    return 'Delivery Note $dnNo dispatched!';
+  }
+
+  @override
+  String get dnVoidedMsg => 'Delivery note voided';
+
+  @override
+  String get useDispatchDateLabel => 'Use dispatch date';
+
+  @override
+  String get dispatchedPrefix => 'Dispatched';
+
+  @override
+  String get createDeliveryNoteTitle => 'Create Delivery Note';
+
+  @override
+  String dnReadyMsg(String dnNo) {
+    return 'Delivery Note $dnNo ready!';
+  }
+
+  @override
+  String get reservedQtyCol => 'Reserved';
+
+  @override
+  String get availableQtyCol => 'Available';
+
+  @override
+  String get tabItemCategoriesLabel => 'Item Categories';
+
+  @override
+  String get stockItemCategoriesTitle => 'Stock Item Categories';
+
+  @override
+  String get addItemCategoryLabel => 'Add Item Category';
+
+  @override
+  String get editItemCategoryLabel => 'Edit Item Category';
+
+  @override
+  String get parentCategoryLabel => 'Parent Category (Optional)';
+
+  @override
+  String get noneTopLevelCategory => 'None (Top-level category)';
+
+  @override
+  String get incomeGlAccountLabel => 'Default Income Account (Optional)';
+
+  @override
+  String get inventoryGlAccountLabel => 'Default Inventory Account (Optional)';
+
+  @override
+  String get cogsGlAccountLabel => 'Default COGS Account (Optional)';
+
+  @override
+  String get noItemCategoriesMsg => 'No item categories configured yet.';
+
+  @override
+  String deleteItemCategoryConfirm(String name) {
+    return 'Delete item category \"$name\"?';
+  }
+
+  @override
+  String auditEntriesRecorded(int count) {
+    return '$count entries recorded';
+  }
+
+  @override
+  String get allActionsLabel => 'All Actions';
+
+  @override
+  String auditActionBlockedTitle(String status, String errorCode) {
+    return 'Action Blocked • HTTP $status • $errorCode';
+  }
+
+  @override
+  String auditShowChangedOnly(int changed, int total) {
+    return 'Show changed fields only ($changed of $total)';
+  }
+
+  @override
+  String get auditFieldCol => 'Field';
+
+  @override
+  String get auditPreviousValueCol => 'Previous Value';
+
+  @override
+  String get auditNewValueCol => 'New Value';
+
+  @override
+  String auditFieldsRecorded(int count) {
+    return '$count field(s) recorded';
+  }
+
+  @override
+  String get auditRemovedSuffix => '(removed)';
+
+  @override
+  String get arabicNameLabel => 'Arabic Name (الاسم بالعربية)';
+
+  @override
+  String get arabicNameHint => 'مثال: لابتوب ديل';
+
+  @override
+  String get arabicNameRequiredMsg => 'Arabic Name is required';
+
+  @override
+  String get arabicNameMinLengthMsg =>
+      'Arabic Name must be at least 2 characters';
 }

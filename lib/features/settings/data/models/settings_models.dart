@@ -780,3 +780,35 @@ class AuditLogItem {
     );
   }
 }
+
+class SettingsItemCategory {
+  final int id;
+  final String name;
+  final int? parentId;
+  final String? parentName;
+  final int? incomeAccountId;
+  final int? inventoryAccountId;
+  final int? cogsAccountId;
+
+  const SettingsItemCategory({
+    required this.id,
+    required this.name,
+    this.parentId,
+    this.parentName,
+    this.incomeAccountId,
+    this.inventoryAccountId,
+    this.cogsAccountId,
+  });
+
+  factory SettingsItemCategory.fromJson(Map<String, dynamic> json) {
+    return SettingsItemCategory(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      name: json['name'] as String? ?? '',
+      parentId: (json['parentId'] as num?)?.toInt(),
+      parentName: json['parentName'] as String?,
+      incomeAccountId: (json['incomeAccountId'] as num?)?.toInt(),
+      inventoryAccountId: (json['inventoryAccountId'] as num?)?.toInt(),
+      cogsAccountId: (json['cogsAccountId'] as num?)?.toInt(),
+    );
+  }
+}

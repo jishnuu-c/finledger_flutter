@@ -5578,7 +5578,7 @@ abstract class AppLocalizations {
   /// **'Subject'**
   String get subjectLabel;
 
-  /// Optional due date field for task/activity
+  /// Optional due date input label
   ///
   /// In en, this message translates to:
   /// **'Due Date (Optional)'**
@@ -5890,10 +5890,10 @@ abstract class AppLocalizations {
   /// **'Warehouse Name'**
   String get warehouseNameLabel;
 
-  /// Switch label for default warehouse
+  /// Default warehouse dropdown option
   ///
   /// In en, this message translates to:
-  /// **'Set as default warehouse'**
+  /// **'Default Warehouse'**
   String get defaultWarehouseLabel;
 
   /// Button/sheet title to add CRM pipeline stage
@@ -9597,6 +9597,486 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ZATCA CSID renewal failed. Verify OTP.'**
   String get zatcaRenewFailedMsg;
+
+  /// Dialog title for rejecting a quotation
+  ///
+  /// In en, this message translates to:
+  /// **'Reject Quotation'**
+  String get rejectQuotationConfirmTitle;
+
+  /// Confirmation message for rejecting quotation
+  ///
+  /// In en, this message translates to:
+  /// **'Reject this quotation? Any reserved stock will be released.'**
+  String get rejectQuotationConfirmBody;
+
+  /// Success toast after rejecting quotation
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation rejected and any reserved stock released.'**
+  String get quotationRejectedSuccess;
+
+  /// Quick button to copy quotation date
+  ///
+  /// In en, this message translates to:
+  /// **'Use quotation date'**
+  String get useQuotationDateLabel;
+
+  /// Quick button to set today's date
+  ///
+  /// In en, this message translates to:
+  /// **'Use today'**
+  String get useTodayLabel;
+
+  /// Helper hint for optional due date
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to use customer payment terms'**
+  String get leaveBlankTermsHint;
+
+  /// Optional invoice notes label
+  ///
+  /// In en, this message translates to:
+  /// **'Notes / Payment Terms (Optional)'**
+  String get notesPaymentTermsLabel;
+
+  /// Placeholder for invoice notes
+  ///
+  /// In en, this message translates to:
+  /// **'Add invoice notes or payment terms...'**
+  String get addInvoiceNotesHint;
+
+  /// Confirm convert quotation to draft invoice button
+  ///
+  /// In en, this message translates to:
+  /// **'Create Draft Invoice'**
+  String get createDraftInvoiceLabel;
+
+  /// Default note prefix when converting quotation
+  ///
+  /// In en, this message translates to:
+  /// **'Converted from Quotation'**
+  String get convertedFromQuotationPrefix;
+
+  /// Retry ZATCA submission menu action
+  ///
+  /// In en, this message translates to:
+  /// **'Retry ZATCA'**
+  String get retryZatcaLabel;
+
+  /// Delivery Notes page & sidebar title
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Notes'**
+  String get deliveryNotesTitle;
+
+  /// Single Delivery Note title
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Note'**
+  String get deliveryNoteTitle;
+
+  /// Delivery Notes list subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Track warehouse dispatches created from accepted quotations before invoicing'**
+  String get deliveryNotesSubtitle;
+
+  /// Create delivery note from quotation button
+  ///
+  /// In en, this message translates to:
+  /// **'From Quotation'**
+  String get fromQuotationBtn;
+
+  /// Search delivery note placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Search Delivery #...'**
+  String get searchDeliveryHint;
+
+  /// Delivery number column header
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery #'**
+  String get deliveryNoCol;
+
+  /// Dispatched delivery note status
+  ///
+  /// In en, this message translates to:
+  /// **'DISPATCHED'**
+  String get statusDispatched;
+
+  /// Invoiced delivery note status
+  ///
+  /// In en, this message translates to:
+  /// **'INVOICED'**
+  String get statusInvoiced;
+
+  /// Stock ready badge on draft delivery note
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get readyBadge;
+
+  /// Stock shortage badge on draft delivery note
+  ///
+  /// In en, this message translates to:
+  /// **'Shortage'**
+  String get shortageBadge;
+
+  /// Backorder tag on delivery note
+  ///
+  /// In en, this message translates to:
+  /// **'Backorder'**
+  String get backorderBadge;
+
+  /// Empty state for delivery notes list
+  ///
+  /// In en, this message translates to:
+  /// **'No delivery notes found. Accept a quotation and tap Create Delivery Note.'**
+  String get noDeliveryNotesMsg;
+
+  /// Back button to all delivery notes
+  ///
+  /// In en, this message translates to:
+  /// **'All Delivery Notes'**
+  String get allDeliveryNotesLabel;
+
+  /// Dispatch stock button label
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch Stock'**
+  String get dispatchStockLabel;
+
+  /// Split dispatch and create backorder button
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch Available & Create Backorder'**
+  String get dispatchAvailableBackorderLabel;
+
+  /// Banner shown on a backorder delivery note
+  ///
+  /// In en, this message translates to:
+  /// **'This is a Backorder Delivery Note created for pending items from Delivery Note #{parentId}.'**
+  String backorderBannerMsg(int parentId);
+
+  /// Link to original delivery note
+  ///
+  /// In en, this message translates to:
+  /// **'View Original DN'**
+  String get viewOriginalDnLabel;
+
+  /// Warning banner title when warehouse stock is low
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient stock in selected warehouse'**
+  String get insufficientStockTitle;
+
+  /// Hint when partial stock can be dispatched
+  ///
+  /// In en, this message translates to:
+  /// **'You can dispatch the available quantities now and automatically create a DRAFT Backorder for the remaining items.'**
+  String get insufficientStockSplitHint;
+
+  /// Hint when no stock is available yet
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this Delivery Note in DRAFT until stock arrives (Purchase Bill, Transfer, or Adjustment). It will show Ready once stocked.'**
+  String get insufficientStockDraftHint;
+
+  /// Banner shown after delivery note is invoiced
+  ///
+  /// In en, this message translates to:
+  /// **'Converted to Sales Invoice {invoiceNo} (stock & COGS already posted by this Delivery Note).'**
+  String convertedToInvoiceBanner(String invoiceNo);
+
+  /// Delivery date input label
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Date'**
+  String get deliveryDateLabel;
+
+  /// Driver name input label
+  ///
+  /// In en, this message translates to:
+  /// **'Driver Name'**
+  String get driverNameLabel;
+
+  /// Driver name placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Driver full name'**
+  String get driverNameHint;
+
+  /// Vehicle number input label
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle #'**
+  String get vehicleNoLabel;
+
+  /// Vehicle number placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Plate / Vehicle #'**
+  String get vehicleNoHint;
+
+  /// Shipping address input label
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping Address'**
+  String get shippingAddressLabel;
+
+  /// Shipping address placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery destination'**
+  String get shippingAddressHint;
+
+  /// Delivery notes placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery instructions or remarks'**
+  String get deliveryNotesHint;
+
+  /// Dispatched items section title
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatched Items'**
+  String get dispatchedItemsTitle;
+
+  /// Warehouse stock column header
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse Stock'**
+  String get warehouseStockCol;
+
+  /// Quoted quantity column header
+  ///
+  /// In en, this message translates to:
+  /// **'Quoted'**
+  String get quotedCol;
+
+  /// Shortage amount label
+  ///
+  /// In en, this message translates to:
+  /// **'Short by {qty}'**
+  String shortByLabel(String qty);
+
+  /// Confirmation message before dispatching delivery note
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch this Delivery Note? Stock will be deducted from the selected warehouse and COGS posted.'**
+  String get dispatchConfirmBody;
+
+  /// Confirmation message before split dispatch
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch available stock now and create a DRAFT Backorder Delivery Note for the remaining items?'**
+  String get dispatchBackorderConfirmBody;
+
+  /// Confirmation message before voiding delivery note
+  ///
+  /// In en, this message translates to:
+  /// **'Void this Delivery Note?'**
+  String get voidDnConfirmBody;
+
+  /// Success toast after saving delivery note
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery note saved'**
+  String get dnSavedMsg;
+
+  /// Success toast after dispatching delivery note
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Note {dnNo} dispatched!'**
+  String dnDispatchedMsg(String dnNo);
+
+  /// Success toast after voiding delivery note
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery note voided'**
+  String get dnVoidedMsg;
+
+  /// Quick button to use dispatch date
+  ///
+  /// In en, this message translates to:
+  /// **'Use dispatch date'**
+  String get useDispatchDateLabel;
+
+  /// Dispatched date prefix
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatched'**
+  String get dispatchedPrefix;
+
+  /// Action label to create delivery note from quotation
+  ///
+  /// In en, this message translates to:
+  /// **'Create Delivery Note'**
+  String get createDeliveryNoteTitle;
+
+  /// Success toast after creating delivery note from quotation
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Note {dnNo} ready!'**
+  String dnReadyMsg(String dnNo);
+
+  /// Reserved stock quantity column header
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved'**
+  String get reservedQtyCol;
+
+  /// Available stock quantity column header
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get availableQtyCol;
+
+  /// Item Categories tab label in Master Setup
+  ///
+  /// In en, this message translates to:
+  /// **'Item Categories'**
+  String get tabItemCategoriesLabel;
+
+  /// Item categories section title
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Item Categories'**
+  String get stockItemCategoriesTitle;
+
+  /// Add Item Category button and sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Add Item Category'**
+  String get addItemCategoryLabel;
+
+  /// Edit Item Category sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Item Category'**
+  String get editItemCategoryLabel;
+
+  /// Parent category dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Parent Category (Optional)'**
+  String get parentCategoryLabel;
+
+  /// Top-level category option
+  ///
+  /// In en, this message translates to:
+  /// **'None (Top-level category)'**
+  String get noneTopLevelCategory;
+
+  /// Default income GL account dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Default Income Account (Optional)'**
+  String get incomeGlAccountLabel;
+
+  /// Default inventory GL account dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Default Inventory Account (Optional)'**
+  String get inventoryGlAccountLabel;
+
+  /// Default COGS GL account dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Default COGS Account (Optional)'**
+  String get cogsGlAccountLabel;
+
+  /// Empty state for item categories
+  ///
+  /// In en, this message translates to:
+  /// **'No item categories configured yet.'**
+  String get noItemCategoriesMsg;
+
+  /// Confirmation message before deleting an item category
+  ///
+  /// In en, this message translates to:
+  /// **'Delete item category \"{name}\"?'**
+  String deleteItemCategoryConfirm(String name);
+
+  /// Total audit log entries subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{count} entries recorded'**
+  String auditEntriesRecorded(int count);
+
+  /// All actions filter option in audit log
+  ///
+  /// In en, this message translates to:
+  /// **'All Actions'**
+  String get allActionsLabel;
+
+  /// Failed audit action banner title
+  ///
+  /// In en, this message translates to:
+  /// **'Action Blocked • HTTP {status} • {errorCode}'**
+  String auditActionBlockedTitle(String status, String errorCode);
+
+  /// Toggle label to show only changed fields in audit diff
+  ///
+  /// In en, this message translates to:
+  /// **'Show changed fields only ({changed} of {total})'**
+  String auditShowChangedOnly(int changed, int total);
+
+  /// Field column in audit diff
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get auditFieldCol;
+
+  /// Previous value column in audit diff
+  ///
+  /// In en, this message translates to:
+  /// **'Previous Value'**
+  String get auditPreviousValueCol;
+
+  /// New value column in audit diff
+  ///
+  /// In en, this message translates to:
+  /// **'New Value'**
+  String get auditNewValueCol;
+
+  /// Audit summary fallback when no changed fields
+  ///
+  /// In en, this message translates to:
+  /// **'{count} field(s) recorded'**
+  String auditFieldsRecorded(int count);
+
+  /// Suffix shown when a field value was removed in audit summary
+  ///
+  /// In en, this message translates to:
+  /// **'(removed)'**
+  String get auditRemovedSuffix;
+
+  /// Arabic item name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic Name (الاسم بالعربية)'**
+  String get arabicNameLabel;
+
+  /// Arabic item name placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'مثال: لابتوب ديل'**
+  String get arabicNameHint;
+
+  /// Validation error when Arabic Name is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic Name is required'**
+  String get arabicNameRequiredMsg;
+
+  /// Validation error when Arabic Name is too short
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic Name must be at least 2 characters'**
+  String get arabicNameMinLengthMsg;
 }
 
 class _AppLocalizationsDelegate

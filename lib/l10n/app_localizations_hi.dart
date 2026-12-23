@@ -2828,7 +2828,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get subjectLabel => 'विषय';
 
   @override
-  String get dueDateOptionalLabel => 'नियत तिथि (वैकल्पिक)';
+  String get dueDateOptionalLabel => 'देय तिथि (वैकल्पिक)';
 
   @override
   String get logCallLabel => 'कॉल लॉग';
@@ -2990,7 +2990,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get warehouseNameLabel => 'गोदाम का नाम';
 
   @override
-  String get defaultWarehouseLabel => 'डिफ़ॉल्ट गोदाम के रूप में सेट करें';
+  String get defaultWarehouseLabel => 'डिफ़ॉल्ट गोदाम';
 
   @override
   String get addPipelineStageLabel => 'पाइपलाइन चरण जोड़ें';
@@ -4979,4 +4979,276 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get zatcaRenewFailedMsg =>
       'ZATCA CSID नवीनीकरण विफल रहा। OTP सत्यापित करें।';
+
+  @override
+  String get rejectQuotationConfirmTitle => 'कोटेशन अस्वीकार करें';
+
+  @override
+  String get rejectQuotationConfirmBody =>
+      'क्या आप इस कोटेशन को अस्वीकार करना चाहते हैं? कोई भी आरक्षित स्टॉक जारी कर दिया जाएगा।';
+
+  @override
+  String get quotationRejectedSuccess =>
+      'कोटेशन अस्वीकार किया गया और आरक्षित स्टॉक जारी किया गया।';
+
+  @override
+  String get useQuotationDateLabel => 'कोटेशन तिथि का उपयोग करें';
+
+  @override
+  String get useTodayLabel => 'आज की तिथि उपयोग करें';
+
+  @override
+  String get leaveBlankTermsHint =>
+      'ग्राहक भुगतान शर्तों का उपयोग करने के लिए खाली छोड़ें';
+
+  @override
+  String get notesPaymentTermsLabel => 'नोट्स / भुगतान शर्तें (वैकल्पिक)';
+
+  @override
+  String get addInvoiceNotesHint => 'चालान नोट्स या भुगतान शर्तें जोड़ें...';
+
+  @override
+  String get createDraftInvoiceLabel => 'ड्राफ्ट चालान बनाएं';
+
+  @override
+  String get convertedFromQuotationPrefix => 'कोटेशन से परिवर्तित';
+
+  @override
+  String get retryZatcaLabel => 'ZATCA पुनः प्रयास करें';
+
+  @override
+  String get deliveryNotesTitle => 'डिलीवरी नोट्स';
+
+  @override
+  String get deliveryNoteTitle => 'डिलीवरी नोट';
+
+  @override
+  String get deliveryNotesSubtitle =>
+      'चालान बनाने से पहले स्वीकृत कोटेशन से बनाए गए गोदाम प्रेषण को ट्रैक करें';
+
+  @override
+  String get fromQuotationBtn => 'कोटेशन से';
+
+  @override
+  String get searchDeliveryHint => 'डिलीवरी # खोजें...';
+
+  @override
+  String get deliveryNoCol => 'डिलीवरी #';
+
+  @override
+  String get statusDispatched => 'प्रेषित (DISPATCHED)';
+
+  @override
+  String get statusInvoiced => 'चालानित (INVOICED)';
+
+  @override
+  String get readyBadge => 'तैयार';
+
+  @override
+  String get shortageBadge => 'कमी';
+
+  @override
+  String get backorderBadge => 'बैकऑर्डर';
+
+  @override
+  String get noDeliveryNotesMsg =>
+      'कोई डिलीवरी नोट नहीं मिला। कोटेशन स्वीकार करें और डिलीवरी नोट बनाएं पर टैप करें।';
+
+  @override
+  String get allDeliveryNotesLabel => 'सभी डिलीवरी नोट्स';
+
+  @override
+  String get dispatchStockLabel => 'स्टॉक प्रेषित करें';
+
+  @override
+  String get dispatchAvailableBackorderLabel =>
+      'उपलब्ध प्रेषित करें और बैकऑर्डर बनाएं';
+
+  @override
+  String backorderBannerMsg(int parentId) {
+    return 'यह डिलीवरी नोट #$parentId से लंबित वस्तुओं के लिए बनाया गया एक बैकऑर्डर डिलीवरी नोट है।';
+  }
+
+  @override
+  String get viewOriginalDnLabel => 'मूल DN देखें';
+
+  @override
+  String get insufficientStockTitle => 'चयनित गोदाम में अपर्याप्त स्टॉक';
+
+  @override
+  String get insufficientStockSplitHint =>
+      'आप अभी उपलब्ध मात्रा प्रेषित कर सकते हैं और शेष वस्तुओं के लिए स्वतः एक ड्राफ्ट बैकऑर्डर बना सकते हैं।';
+
+  @override
+  String get insufficientStockDraftHint =>
+      'स्टॉक आने तक (खरीद बिल, ट्रांसफर या समायोजन) इस डिलीवरी नोट को ड्राफ्ट में रखें। स्टॉक होने पर यह तैयार दिखेगा।';
+
+  @override
+  String convertedToInvoiceBanner(String invoiceNo) {
+    return 'बिक्री चालान $invoiceNo में परिवर्तित (स्टॉक और COGS इस डिलीवरी नोट द्वारा पहले ही पोस्ट किए जा चुके हैं)।';
+  }
+
+  @override
+  String get deliveryDateLabel => 'डिलीवरी तिथि';
+
+  @override
+  String get driverNameLabel => 'ड्राइवर का नाम';
+
+  @override
+  String get driverNameHint => 'ड्राइवर का पूरा नाम';
+
+  @override
+  String get vehicleNoLabel => 'वाहन #';
+
+  @override
+  String get vehicleNoHint => 'प्लेट / वाहन #';
+
+  @override
+  String get shippingAddressLabel => 'शिपिंग पता';
+
+  @override
+  String get shippingAddressHint => 'डिलीवरी गंतव्य';
+
+  @override
+  String get deliveryNotesHint => 'डिलीवरी निर्देश या टिप्पणियां';
+
+  @override
+  String get dispatchedItemsTitle => 'प्रेषित वस्तुएं';
+
+  @override
+  String get warehouseStockCol => 'गोदाम स्टॉक';
+
+  @override
+  String get quotedCol => 'कोटेशन मात्रा';
+
+  @override
+  String shortByLabel(String qty) {
+    return '$qty की कमी';
+  }
+
+  @override
+  String get dispatchConfirmBody =>
+      'इस डिलीवरी नोट को प्रेषित करें? चयनित गोदाम से स्टॉक घटाया जाएगा और COGS पोस्ट किया जाएगा।';
+
+  @override
+  String get dispatchBackorderConfirmBody =>
+      'अभी उपलब्ध स्टॉक प्रेषित करें और शेष वस्तुओं के लिए एक ड्राफ्ट बैकऑर्डर डिलीवरी नोट बनाएं?';
+
+  @override
+  String get voidDnConfirmBody => 'इस डिलीवरी नोट को रद्द करें?';
+
+  @override
+  String get dnSavedMsg => 'डिलीवरी नोट सहेजा गया';
+
+  @override
+  String dnDispatchedMsg(String dnNo) {
+    return 'डिलीवरी नोट $dnNo प्रेषित!';
+  }
+
+  @override
+  String get dnVoidedMsg => 'डिलीवरी नोट रद्द किया गया';
+
+  @override
+  String get useDispatchDateLabel => 'प्रेषण तिथि उपयोग करें';
+
+  @override
+  String get dispatchedPrefix => 'प्रेषित';
+
+  @override
+  String get createDeliveryNoteTitle => 'डिलीवरी नोट बनाएं';
+
+  @override
+  String dnReadyMsg(String dnNo) {
+    return 'डिलीवरी नोट $dnNo तैयार!';
+  }
+
+  @override
+  String get reservedQtyCol => 'आरक्षित';
+
+  @override
+  String get availableQtyCol => 'उपलब्ध';
+
+  @override
+  String get tabItemCategoriesLabel => 'आइटम श्रेणियाँ';
+
+  @override
+  String get stockItemCategoriesTitle => 'स्टॉक आइटम श्रेणियाँ';
+
+  @override
+  String get addItemCategoryLabel => 'आइटम श्रेणी जोड़ें';
+
+  @override
+  String get editItemCategoryLabel => 'आइटम श्रेणी संपादित करें';
+
+  @override
+  String get parentCategoryLabel => 'पैरेंट श्रेणी (वैकल्पिक)';
+
+  @override
+  String get noneTopLevelCategory => 'कोई नहीं (शीर्ष-स्तरीय श्रेणी)';
+
+  @override
+  String get incomeGlAccountLabel => 'डिफ़ॉल्ट आय खाता (वैकल्पिक)';
+
+  @override
+  String get inventoryGlAccountLabel => 'डिफ़ॉल्ट इन्वेंट्री खाता (वैकल्पिक)';
+
+  @override
+  String get cogsGlAccountLabel => 'डिफ़ॉल्ट COGS खाता (वैकल्पिक)';
+
+  @override
+  String get noItemCategoriesMsg =>
+      'अभी तक कोई आइटम श्रेणी कॉन्फ़िगर नहीं की गई है।';
+
+  @override
+  String deleteItemCategoryConfirm(String name) {
+    return 'आइटम श्रेणी \"$name\" हटाएं?';
+  }
+
+  @override
+  String auditEntriesRecorded(int count) {
+    return '$count प्रविष्टियाँ दर्ज';
+  }
+
+  @override
+  String get allActionsLabel => 'सभी क्रियाएं';
+
+  @override
+  String auditActionBlockedTitle(String status, String errorCode) {
+    return 'क्रिया अवरुद्ध • HTTP $status • $errorCode';
+  }
+
+  @override
+  String auditShowChangedOnly(int changed, int total) {
+    return 'केवल परिवर्तित फ़ील्ड दिखाएं ($total में से $changed)';
+  }
+
+  @override
+  String get auditFieldCol => 'फ़ील्ड';
+
+  @override
+  String get auditPreviousValueCol => 'पिछला मान';
+
+  @override
+  String get auditNewValueCol => 'नया मान';
+
+  @override
+  String auditFieldsRecorded(int count) {
+    return '$count फ़ील्ड दर्ज';
+  }
+
+  @override
+  String get auditRemovedSuffix => '(हटाया गया)';
+
+  @override
+  String get arabicNameLabel => 'अरबी नाम (الاسم بالعربية)';
+
+  @override
+  String get arabicNameHint => 'مثال: لابتوب ديل';
+
+  @override
+  String get arabicNameRequiredMsg => 'अरबी नाम आवश्यक है';
+
+  @override
+  String get arabicNameMinLengthMsg =>
+      'अरबी नाम कम से कम 2 अक्षरों का होना चाहिए';
 }

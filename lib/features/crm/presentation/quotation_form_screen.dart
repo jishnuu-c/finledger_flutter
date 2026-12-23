@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/localization/locale_provider.dart';
@@ -6,6 +7,7 @@ import '../../../core/services/file_download_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/has_permission.dart';
 import '../../sales/data/models/sales_models.dart';
+import '../../sales/data/services/delivery_note_service.dart';
 import '../../sales/data/services/sales_service.dart';
 import '../data/models/crm_models.dart';
 import '../data/services/crm_api_error.dart';
@@ -482,12 +484,270 @@ class _QuotationFormScreenState extends State<QuotationFormScreen> {
     }
   }
 
-  Future<void> _convertToInvoice() async {
+  Future<void> _rejectQuotation() async {
     final l10n = context.l10n;
     if (_editingId == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.rejectQuotationConfirmTitle),
+        content: Text(l10n.rejectQuotationConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFDC2626),
+            ),
+            child: Text(l10n.reject),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
     setState(() => _isActioning = true);
     try {
-      final res = await _crmService.convertQuotationToInvoice(_editingId!);
+      final updated = await _crmService.rejectQuotation(_editingId!);
+      if (mounted) {
+        setState(() {
+          _isActioning = false;
+          _currentQuotation = updated;
+        });
+        _showSnackBar(l10n.quotationRejectedSuccess);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isActioning = false);
+        _showSnackBar(
+          extractCrmErrorMessage(e, l10n.failedToLoadCrm),
+          isError: true,
+        );
+      }
+    }
+  }
+
+  Future<void> _createDeliveryNote() async {
+    final l10n = context.l10n;
+    if (_editingId == null || _isActioning) return;
+
+    setState(() => _isActioning = true);
+    try {
+      final dnService = ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(deliveryNoteServiceProvider);
+      final dn = await dnService.createFromQuotation(_editingId!);
+      if (!mounted) return;
+      setState(() => _isActioning = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.dnReadyMsg(dn.deliveryNo)),
+          backgroundColor: const Color(0xFF16A34A),
+        ),
+      );
+      context.go('/sales/delivery-notes/${dn.id}');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isActioning = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(extractCrmErrorMessage(e, l10n.failedToLoadCrm)),
+          backgroundColor: const Color(0xFFDC2626),
+        ),
+      );
+    }
+  }
+
+  Future<void> _convertToInvoice() async {
+    final l10n = context.l10n;
+    if (_editingId == null || _isActioning) return;
+
+    final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    var invoiceDate = today;
+    var dueDate = '';
+    final qNo = _currentQuotation?.quotationNo ?? '';
+    final notesCtrl = TextEditingController(
+      text: qNo.isNotEmpty ? '${l10n.convertedFromQuotationPrefix} $qNo' : '',
+    );
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: Text(l10n.convertToInvoiceLabel),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.invoiceDate,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF334155),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                InkWell(
+                  onTap: () async {
+                    final initial = DateTime.tryParse(invoiceDate) ?? DateTime.now();
+                    final picked = await showDatePicker(
+                      context: ctx,
+                      initialDate: initial,
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2035),
+                    );
+                    if (picked != null) {
+                      setDialogState(() {
+                        invoiceDate = DateFormat('yyyy-MM-dd').format(picked);
+                      });
+                    }
+                  },
+                  child: InputDecorator(
+                    decoration: _inputDecoration(),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(invoiceDate),
+                        const Icon(Icons.calendar_today_outlined, size: 16),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 12,
+                  children: [
+                    TextButton(
+                      onPressed: () =>
+                          setDialogState(() => invoiceDate = _quoteDate),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(l10n.useQuotationDateLabel),
+                    ),
+                    TextButton(
+                      onPressed: () => setDialogState(() => invoiceDate = today),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(l10n.useTodayLabel),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.dueDateOptionalLabel,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF334155),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                InkWell(
+                  onTap: () async {
+                    final initial = DateTime.tryParse(dueDate) ?? DateTime.now();
+                    final picked = await showDatePicker(
+                      context: ctx,
+                      initialDate: initial,
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2035),
+                    );
+                    if (picked != null) {
+                      setDialogState(() {
+                        dueDate = DateFormat('yyyy-MM-dd').format(picked);
+                      });
+                    }
+                  },
+                  child: InputDecorator(
+                    decoration: _inputDecoration(),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          dueDate.isEmpty ? '—' : dueDate,
+                          style: TextStyle(
+                            color: dueDate.isEmpty
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF0F172A),
+                          ),
+                        ),
+                        if (dueDate.isNotEmpty)
+                          GestureDetector(
+                            onTap: () => setDialogState(() => dueDate = ''),
+                            child: const Icon(Icons.close, size: 16),
+                          )
+                        else
+                          const Icon(Icons.calendar_today_outlined, size: 16),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.leaveBlankTermsHint,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: Color(0xFF64748B),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.notesPaymentTermsLabel,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF334155),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: notesCtrl,
+                  maxLines: 3,
+                  decoration: _inputDecoration(hintText: l10n.addInvoiceNotesHint),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF2563EB),
+              ),
+              child: Text(l10n.createDraftInvoiceLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final notesText = notesCtrl.text.trim();
+    notesCtrl.dispose();
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isActioning = true);
+    try {
+      final res = await _crmService.convertQuotationToInvoice(
+        _editingId!,
+        invoiceDate: invoiceDate,
+        dueDate: dueDate.isNotEmpty ? dueDate : null,
+        notes: notesText.isNotEmpty ? notesText : null,
+      );
       final refreshed = await _crmService.getQuotationById(_editingId!);
       if (mounted) {
         setState(() {
@@ -753,6 +1013,52 @@ class _QuotationFormScreenState extends State<QuotationFormScreen> {
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF16A34A),
                     foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 11,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                ),
+              ),
+            if (_editingId != null &&
+                (status == 'DRAFT' ||
+                    status == 'SENT' ||
+                    status == 'ACCEPTED'))
+              HasPermission.any(
+                permissions: const ['QUOTATION_SEND', 'QUOTATION_CREATE'],
+                child: OutlinedButton.icon(
+                  onPressed: _isActioning ? null : _rejectQuotation,
+                  icon: const Icon(Icons.close, size: 16, color: Color(0xFFDC2626)),
+                  label: Text(l10n.reject),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFDC2626),
+                    backgroundColor: Colors.white,
+                    side: const BorderSide(color: Color(0xFFFCA5A5)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 11,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                ),
+              ),
+            if (_editingId != null &&
+                status == 'ACCEPTED' &&
+                _currentQuotation?.invoiceId == null)
+              HasPermission(
+                permission: 'QUOTATION_CONVERT',
+                child: OutlinedButton.icon(
+                  onPressed: _isActioning ? null : _createDeliveryNote,
+                  icon: const Icon(Icons.local_shipping_outlined, size: 16),
+                  label: Text(l10n.deliveryNoteTitle),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF0F172A),
+                    side: const BorderSide(color: Color(0xFFCBD5E1)),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 11,

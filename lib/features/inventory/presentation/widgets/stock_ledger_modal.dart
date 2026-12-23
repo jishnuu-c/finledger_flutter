@@ -9,12 +9,16 @@ class StockLedgerModal extends StatefulWidget {
   final StockSummaryItem item;
   final InventoryService inventoryService;
   final List<Warehouse>? warehouses;
+  final String baseCurrency;
+  final int? initialWarehouseId;
 
   const StockLedgerModal({
     super.key,
     required this.item,
     required this.inventoryService,
     this.warehouses,
+    this.baseCurrency = 'AED',
+    this.initialWarehouseId,
   });
 
   static Future<void> show(
@@ -22,6 +26,8 @@ class StockLedgerModal extends StatefulWidget {
     required StockSummaryItem item,
     required InventoryService inventoryService,
     List<Warehouse>? warehouses,
+    String baseCurrency = 'AED',
+    int? initialWarehouseId,
   }) {
     return showDialog<void>(
       context: context,
@@ -30,6 +36,8 @@ class StockLedgerModal extends StatefulWidget {
         item: item,
         inventoryService: inventoryService,
         warehouses: warehouses,
+        baseCurrency: baseCurrency,
+        initialWarehouseId: initialWarehouseId,
       ),
     );
   }
@@ -54,6 +62,7 @@ class _StockLedgerModalState extends State<StockLedgerModal> {
   @override
   void initState() {
     super.initState();
+    _selectedWarehouseId = widget.initialWarehouseId;
     _warehouses = widget.warehouses ?? [];
     if (_warehouses.isEmpty) {
       widget.inventoryService.getWarehouses().then((list) {
@@ -270,7 +279,7 @@ class _StockLedgerModalState extends State<StockLedgerModal> {
                           children: [
                             TextSpan(text: '${l.avgCostCol}: '),
                             TextSpan(
-                              text: 'AED ${_currency4Format.format(widget.item.avgCost)}',
+                              text: '${widget.baseCurrency} ${_currency4Format.format(widget.item.avgCost)}',
                               style: const TextStyle(fontWeight: FontWeight.w700),
                             ),
                           ],
@@ -543,7 +552,7 @@ class _StockLedgerModalState extends State<StockLedgerModal> {
                                           Expanded(
                                             flex: 2,
                                             child: Text(
-                                              'AED ${_currency4Format.format(m.unitCost)}',
+                                              '${widget.baseCurrency} ${_currency4Format.format(m.unitCost)}',
                                               textAlign: TextAlign.end,
                                               style: const TextStyle(fontSize: 12.5, color: Color(0xFF334155)),
                                             ),
@@ -551,7 +560,7 @@ class _StockLedgerModalState extends State<StockLedgerModal> {
                                           Expanded(
                                             flex: 2,
                                             child: Text(
-                                              'AED ${_currency2Format.format(m.totalCost)}',
+                                              '${widget.baseCurrency} ${_currency2Format.format(m.totalCost)}',
                                               textAlign: TextAlign.end,
                                               style: const TextStyle(fontSize: 12.5, color: Color(0xFF334155)),
                                             ),

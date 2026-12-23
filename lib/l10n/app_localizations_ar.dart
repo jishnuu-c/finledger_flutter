@@ -2977,7 +2977,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get warehouseNameLabel => 'اسم المستودع';
 
   @override
-  String get defaultWarehouseLabel => 'تعيين كمستودع افتراضي';
+  String get defaultWarehouseLabel => 'المستودع الافتراضي';
 
   @override
   String get addPipelineStageLabel => 'إضافة مرحلة مبيعات';
@@ -4961,4 +4961,274 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get zatcaRenewFailedMsg =>
       'فشل تجديد شهادة زاتكا CSID. يرجى التحقق من رمز OTP.';
+
+  @override
+  String get rejectQuotationConfirmTitle => 'رفض عرض السعر';
+
+  @override
+  String get rejectQuotationConfirmBody =>
+      'هل تريد رفض عرض السعر هذا؟ سيتم تحرير أي مخزون محجوز.';
+
+  @override
+  String get quotationRejectedSuccess =>
+      'تم رفض عرض السعر وتحرير أي مخزون محجوز.';
+
+  @override
+  String get useQuotationDateLabel => 'استخدام تاريخ العرض';
+
+  @override
+  String get useTodayLabel => 'استخدام تاريخ اليوم';
+
+  @override
+  String get leaveBlankTermsHint =>
+      'اتركه فارغاً لاستخدام شروط الدفع الخاصة بالعميل';
+
+  @override
+  String get notesPaymentTermsLabel => 'الملاحظات / شروط الدفع (اختياري)';
+
+  @override
+  String get addInvoiceNotesHint => 'أضف ملاحظات الفاتورة أو شروط الدفع...';
+
+  @override
+  String get createDraftInvoiceLabel => 'إنشاء مسودة فاتورة';
+
+  @override
+  String get convertedFromQuotationPrefix => 'محوّلة من عرض السعر';
+
+  @override
+  String get retryZatcaLabel => 'إعادة المحاولة في زاتكا';
+
+  @override
+  String get deliveryNotesTitle => 'إشعارات التسليم';
+
+  @override
+  String get deliveryNoteTitle => 'إشعار تسليم';
+
+  @override
+  String get deliveryNotesSubtitle =>
+      'تتبع عمليات الصرف من المستودع المنشأة من عروض الأسعار المقبولة قبل الفوترة';
+
+  @override
+  String get fromQuotationBtn => 'من عرض سعر';
+
+  @override
+  String get searchDeliveryHint => 'ابحث برقم التسليم...';
+
+  @override
+  String get deliveryNoCol => 'رقم التسليم';
+
+  @override
+  String get statusDispatched => 'تم الصرف';
+
+  @override
+  String get statusInvoiced => 'مفوتر';
+
+  @override
+  String get readyBadge => 'جاهز';
+
+  @override
+  String get shortageBadge => 'نقص';
+
+  @override
+  String get backorderBadge => 'طلب متأخر';
+
+  @override
+  String get noDeliveryNotesMsg =>
+      'لا توجد إشعارات تسليم. اقبل عرض سعر ثم اضغط إنشاء إشعار تسليم.';
+
+  @override
+  String get allDeliveryNotesLabel => 'جميع إشعارات التسليم';
+
+  @override
+  String get dispatchStockLabel => 'صرف المخزون';
+
+  @override
+  String get dispatchAvailableBackorderLabel => 'صرف المتاح وإنشاء طلب متأخر';
+
+  @override
+  String backorderBannerMsg(int parentId) {
+    return 'هذا إشعار تسليم طلب متأخر للبنود المعلقة من إشعار التسليم رقم #$parentId.';
+  }
+
+  @override
+  String get viewOriginalDnLabel => 'عرض الإشعار الأصلي';
+
+  @override
+  String get insufficientStockTitle => 'المخزون غير كافٍ في المستودع المحدد';
+
+  @override
+  String get insufficientStockSplitHint =>
+      'يمكنك صرف الكميات المتاحة الآن وإنشاء مسودة طلب متأخر تلقائياً للبنود المتبقية.';
+
+  @override
+  String get insufficientStockDraftHint =>
+      'أبقِ إشعار التسليم هذا كمسودة حتى وصول المخزون (فاتورة شراء أو تحويل أو تسوية). سيظهر جاهزاً عند توفر المخزون.';
+
+  @override
+  String convertedToInvoiceBanner(String invoiceNo) {
+    return 'تم التحويل إلى فاتورة المبيعات $invoiceNo (تم ترحيل المخزون وتكلفة المبيعات مسبقاً عبر هذا الإشعار).';
+  }
+
+  @override
+  String get deliveryDateLabel => 'تاريخ التسليم';
+
+  @override
+  String get driverNameLabel => 'اسم السائق';
+
+  @override
+  String get driverNameHint => 'الاسم الكامل للسائق';
+
+  @override
+  String get vehicleNoLabel => 'رقم المركبة';
+
+  @override
+  String get vehicleNoHint => 'اللوحة / رقم المركبة';
+
+  @override
+  String get shippingAddressLabel => 'عنوان الشحن';
+
+  @override
+  String get shippingAddressHint => 'وجهة التسليم';
+
+  @override
+  String get deliveryNotesHint => 'تعليمات التسليم أو ملاحظات';
+
+  @override
+  String get dispatchedItemsTitle => 'الأصناف المصروفة';
+
+  @override
+  String get warehouseStockCol => 'مخزون المستودع';
+
+  @override
+  String get quotedCol => 'المطلوب بالعرض';
+
+  @override
+  String shortByLabel(String qty) {
+    return 'نقص بمقدار $qty';
+  }
+
+  @override
+  String get dispatchConfirmBody =>
+      'هل تريد صرف إشعار التسليم هذا؟ سيتم خصم المخزون من المستودع المحدد وترحيل تكلفة البضاعة المباعة.';
+
+  @override
+  String get dispatchBackorderConfirmBody =>
+      'هل تريد صرف المخزون المتاح الآن وإنشاء مسودة إشعار تسليم متأخر للبنود المتبقية؟';
+
+  @override
+  String get voidDnConfirmBody => 'هل تريد إلغاء إشعار التسليم هذا؟';
+
+  @override
+  String get dnSavedMsg => 'تم حفظ إشعار التسليم';
+
+  @override
+  String dnDispatchedMsg(String dnNo) {
+    return 'تم صرف إشعار التسليم $dnNo!';
+  }
+
+  @override
+  String get dnVoidedMsg => 'تم إلغاء إشعار التسليم';
+
+  @override
+  String get useDispatchDateLabel => 'استخدام تاريخ الصرف';
+
+  @override
+  String get dispatchedPrefix => 'تم الصرف';
+
+  @override
+  String get createDeliveryNoteTitle => 'إنشاء إشعار تسليم';
+
+  @override
+  String dnReadyMsg(String dnNo) {
+    return 'إشعار التسليم $dnNo جاهز!';
+  }
+
+  @override
+  String get reservedQtyCol => 'محجوز';
+
+  @override
+  String get availableQtyCol => 'متاح';
+
+  @override
+  String get tabItemCategoriesLabel => 'فئات الأصناف';
+
+  @override
+  String get stockItemCategoriesTitle => 'فئات أصناف المخزون';
+
+  @override
+  String get addItemCategoryLabel => 'إضافة فئة صنف';
+
+  @override
+  String get editItemCategoryLabel => 'تعديل فئة الصنف';
+
+  @override
+  String get parentCategoryLabel => 'الفئة الأب (اختياري)';
+
+  @override
+  String get noneTopLevelCategory => 'بدون (فئة رئيسية)';
+
+  @override
+  String get incomeGlAccountLabel => 'حساب الإيرادات الافتراضي (اختياري)';
+
+  @override
+  String get inventoryGlAccountLabel => 'حساب المخزون الافتراضي (اختياري)';
+
+  @override
+  String get cogsGlAccountLabel => 'حساب تكلفة المبيعات الافتراضي (اختياري)';
+
+  @override
+  String get noItemCategoriesMsg => 'لم يتم تكوين أي فئات أصناف بعد.';
+
+  @override
+  String deleteItemCategoryConfirm(String name) {
+    return 'هل تريد حذف فئة الصنف \"$name\"؟';
+  }
+
+  @override
+  String auditEntriesRecorded(int count) {
+    return '$count سجل مسجل';
+  }
+
+  @override
+  String get allActionsLabel => 'جميع الإجراءات';
+
+  @override
+  String auditActionBlockedTitle(String status, String errorCode) {
+    return 'تم حظر الإجراء • HTTP $status • $errorCode';
+  }
+
+  @override
+  String auditShowChangedOnly(int changed, int total) {
+    return 'عرض الحقول المتغيرة فقط ($changed من $total)';
+  }
+
+  @override
+  String get auditFieldCol => 'الحقل';
+
+  @override
+  String get auditPreviousValueCol => 'القيمة السابقة';
+
+  @override
+  String get auditNewValueCol => 'القيمة الجديدة';
+
+  @override
+  String auditFieldsRecorded(int count) {
+    return 'تم تسجيل $count حقل/حقول';
+  }
+
+  @override
+  String get auditRemovedSuffix => '(تمت الإزالة)';
+
+  @override
+  String get arabicNameLabel => 'الاسم بالعربية';
+
+  @override
+  String get arabicNameHint => 'مثال: لابتوب ديل';
+
+  @override
+  String get arabicNameRequiredMsg => 'الاسم بالعربية مطلوب';
+
+  @override
+  String get arabicNameMinLengthMsg =>
+      'يجب أن يكون الاسم بالعربية حرفين على الأقل';
 }

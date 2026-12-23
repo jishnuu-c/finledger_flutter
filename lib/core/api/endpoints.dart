@@ -29,6 +29,7 @@ class Endpoints {
   static const String customers = '/customers';
   static const String invoices = '/invoices';
   static const String receipts = '/receipts';
+  static const String deliveryNotes = '/delivery-notes';
 
   // Purchases
   static const String vendors = '/vendors';

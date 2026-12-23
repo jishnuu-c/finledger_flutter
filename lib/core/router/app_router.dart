@@ -15,6 +15,8 @@ import '../../features/sales/presentation/customer_list_screen.dart';
 import '../../features/sales/presentation/sales_invoices_list_screen.dart';
 import '../../features/sales/presentation/create_tax_invoice_screen.dart';
 import '../../features/sales/presentation/record_customer_receipt_screen.dart';
+import '../../features/sales/presentation/delivery_note_list_screen.dart';
+import '../../features/sales/presentation/delivery_note_form_screen.dart';
 import '../../features/purchases/presentation/purchases_screen.dart';
 import '../../features/purchases/presentation/bill_list_screen.dart';
 import '../../features/purchases/presentation/bill_form_screen.dart';
@@ -207,6 +209,23 @@ GoRouter createAppRouter(TokenService tokenService) {
             pageBuilder: (context, state) => const NoTransitionPage(
               child: RecordCustomerReceiptScreen(),
             ),
+          ),
+          GoRoute(
+            path: AppRoutes.salesDeliveryNotes,
+            name: 'deliveryNotes',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: DeliveryNoteListScreen(),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.salesDeliveryNoteDetail,
+            name: 'deliveryNoteDetail',
+            pageBuilder: (context, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+              return NoTransitionPage(
+                child: DeliveryNoteFormScreen(deliveryNoteId: id),
+              );
+            },
           ),
           GoRoute(
             path: AppRoutes.purchases,

@@ -14,6 +14,8 @@ class AppRoutes {
   static const String salesInvoices = '/sales/invoices';
   static const String salesInvoicesNew = '/sales/invoices/new';
   static const String salesReceiptsNew = '/sales/receipts/new';
+  static const String salesDeliveryNotes = '/sales/delivery-notes';
+  static const String salesDeliveryNoteDetail = '/sales/delivery-notes/:id';
   static const String purchases = '/purchases';
   static const String purchasesBills = '/purchases/bills';
   static const String purchasesBillsNew = '/purchases/bills/new';

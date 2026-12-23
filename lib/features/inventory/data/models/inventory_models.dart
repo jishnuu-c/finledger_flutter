@@ -76,10 +76,15 @@ class StockSummaryItem {
   final int id;
   final String sku;
   final String name;
+  final String nameAr;
   final int? categoryId;
   final String category;
   final Map<String, int> warehouseStock; // e.g. {'DXB-WH': 64, 'RUH-WH': 38}
+  final Map<String, double> whQuantities;
   final int onHand;
+  final double totalOnHand;
+  final double totalReserved;
+  final double totalAvailable;
   final int reorderLevel;
   final int reorderQty;
   final double avgCost;
@@ -92,10 +97,15 @@ class StockSummaryItem {
     required this.id,
     required this.sku,
     required this.name,
+    this.nameAr = '',
     this.categoryId,
     required this.category,
     required this.warehouseStock,
+    this.whQuantities = const {},
     required this.onHand,
+    double? totalOnHand,
+    this.totalReserved = 0.0,
+    double? totalAvailable,
     required this.reorderLevel,
     this.reorderQty = 0,
     required this.avgCost,
@@ -103,32 +113,47 @@ class StockSummaryItem {
     required this.status,
     this.barcode = '',
     this.unit = 'Units',
-  });
+  })  : totalOnHand = totalOnHand ?? 0.0,
+        totalAvailable = totalAvailable ?? 0.0;
+
+  double get effectiveOnHand => totalOnHand != 0.0 ? totalOnHand : onHand.toDouble();
+  double get effectiveAvailable =>
+      (totalReserved == 0.0 && totalAvailable == 0.0 && onHand != 0)
+          ? onHand.toDouble()
+          : totalAvailable;
 
   int getStockForWarehouse(String code) => warehouseStock[code] ?? 0;
 
   factory StockSummaryItem.fromJson(Map<String, dynamic> json) {
     final whMap = <String, int>{};
+    final whQtyMap = <String, double>{};
     final rawWh =
         json['warehouseQuantities'] ?? json['whQuantities'] ?? json['warehouseStock'];
     if (rawWh is Map) {
       rawWh.forEach((key, value) {
         if (value is num) {
           whMap[key.toString()] = value.toInt();
+          whQtyMap[key.toString()] = value.toDouble();
         }
       });
     }
 
-    final onHand = ((json['totalOnHand'] ?? json['onHand']) as num?)?.toInt() ?? 0;
+    final totalOnHand =
+        ((json['totalOnHand'] ?? json['onHand']) as num?)?.toDouble() ?? 0.0;
+    final onHand = totalOnHand.toInt();
+    final totalReserved = (json['totalReserved'] as num?)?.toDouble() ?? 0.0;
+    final totalAvailable =
+        (json['totalAvailable'] as num?)?.toDouble() ??
+            (totalOnHand - totalReserved);
     final reorder = (json['reorderLevel'] as num?)?.toInt() ?? 0;
     final avgCost = (json['avgCost'] as num?)?.toDouble() ?? 0.0;
-    final stockVal = ((json['totalStockValue'] ?? json['stockValue']) as num?)?.toDouble() ?? (onHand * avgCost);
+    final stockVal = ((json['totalStockValue'] ?? json['stockValue']) as num?)?.toDouble() ?? (totalOnHand * avgCost);
 
     String statusStr = json['status'] as String? ?? '';
     if (statusStr.isEmpty) {
-      if (onHand <= 0) {
+      if (totalOnHand <= 0) {
         statusStr = 'OUT_OF_STOCK';
-      } else if (onHand <= reorder) {
+      } else if (totalOnHand <= reorder) {
         statusStr = 'LOW_STOCK';
       } else {
         statusStr = 'IN_STOCK';
@@ -139,10 +164,15 @@ class StockSummaryItem {
       id: ((json['itemId'] ?? json['id']) as num?)?.toInt() ?? 0,
       sku: json['sku'] as String? ?? '',
       name: json['name'] as String? ?? '',
+      nameAr: json['nameAr'] as String? ?? '',
       categoryId: (json['categoryId'] as num?)?.toInt(),
       category: (json['categoryName'] as String?) ?? (json['category'] as String? ?? ''),
       warehouseStock: whMap,
+      whQuantities: whQtyMap,
       onHand: onHand,
+      totalOnHand: totalOnHand,
+      totalReserved: totalReserved,
+      totalAvailable: totalAvailable,
       reorderLevel: reorder,
       reorderQty: (json['reorderQty'] as num?)?.toInt() ?? 0,
       avgCost: avgCost,
@@ -157,9 +187,14 @@ class StockSummaryItem {
     'id': id,
     'sku': sku,
     'name': name,
+    'nameAr': nameAr,
     'category': category,
     'warehouseStock': warehouseStock,
+    'whQuantities': whQuantities,
     'onHand': onHand,
+    'totalOnHand': totalOnHand,
+    'totalReserved': totalReserved,
+    'totalAvailable': totalAvailable,
     'reorderLevel': reorderLevel,
     'reorderQty': reorderQty,
     'avgCost': avgCost,
@@ -589,6 +624,7 @@ class InventoryItemDetail {
   final String sku;
   final String? barcode;
   final String name;
+  final String nameAr;
   final int? categoryId;
   final String? categoryName;
   final String itemType; // 'INVENTORY', 'NON_INVENTORY', 'SERVICE'
@@ -610,6 +646,7 @@ class InventoryItemDetail {
     required this.sku,
     this.barcode,
     required this.name,
+    this.nameAr = '',
     this.categoryId,
     this.categoryName,
     this.itemType = 'INVENTORY',
@@ -633,6 +670,7 @@ class InventoryItemDetail {
       sku: json['sku'] as String? ?? '',
       barcode: json['barcode'] as String?,
       name: json['name'] as String? ?? '',
+      nameAr: json['nameAr'] as String? ?? json['name_ar'] as String? ?? '',
       categoryId: (json['categoryId'] as num?)?.toInt() ?? (json['category_id'] as num?)?.toInt(),
       categoryName: json['categoryName'] as String? ?? json['category'] as String?,
       itemType: json['itemType'] as String? ?? json['item_type'] as String? ?? 'INVENTORY',
@@ -653,9 +691,10 @@ class InventoryItemDetail {
 
   Map<String, dynamic> toRequestJson() => {
         'sku': sku,
-        if (barcode != null && barcode!.isNotEmpty) 'barcode': barcode,
+        'barcode': ?(barcode != null && barcode!.isNotEmpty ? barcode : null),
         'name': name,
-        if (categoryId != null) 'categoryId': categoryId,
+        'nameAr': nameAr,
+        'categoryId': ?categoryId,
         'itemType': itemType,
         'unit': unit,
         'costingMethod': costingMethod,

@@ -145,8 +145,17 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
     return _stockList.where((item) {
       return item.name.toLowerCase().contains(term) ||
           item.sku.toLowerCase().contains(term) ||
+          item.category.toLowerCase().contains(term) ||
           item.barcode.toLowerCase().contains(term);
     }).toList();
+  }
+
+  String _resolveBaseCurrency() {
+    try {
+      final c = ref.watch(authNotifierProvider).user?.company.currency;
+      if (c != null && c.isNotEmpty) return c;
+    } catch (_) {}
+    return 'AED';
   }
 
   double get _totalStockValue =>
@@ -166,6 +175,8 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
       item: item,
       inventoryService: _inventoryService,
       warehouses: _warehouses,
+      baseCurrency: _resolveBaseCurrency(),
+      initialWarehouseId: _selectedWarehouseId,
     );
   }
 
@@ -324,12 +335,13 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
 
   Widget _buildKpiGrid() {
     final l = context.l10n;
+    final baseCurrency = _resolveBaseCurrency();
     final cards = [
       _KpiCardData(
         emoji: '💰',
         iconBg: const Color(0xFFEFF6FF),
         label: l.totalStockValue.toUpperCase(),
-        value: 'AED ${_currency2Format.format(_totalStockValue)}',
+        value: '$baseCurrency ${_currency2Format.format(_totalStockValue)}',
         valueColor: const Color(0xFF0F172A),
         hint: l.acrossAllWarehouses,
       ),
@@ -758,7 +770,7 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
       clipBehavior: Clip.antiAlias,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          const minTableWidth = 1040.0;
+          const minTableWidth = 1200.0;
           final tableWidth = constraints.maxWidth < minTableWidth
               ? minTableWidth
               : constraints.maxWidth;
@@ -779,6 +791,8 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
                         Expanded(flex: 3, child: Text(l.category.toUpperCase(), style: _thStyle)),
                         Expanded(flex: 3, child: Text(l.warehousesCol, style: _thStyle)),
                         Expanded(flex: 2, child: Text(l.colOnHand, textAlign: TextAlign.end, style: _thStyle)),
+                        Expanded(flex: 2, child: Text(l.reservedQtyCol.toUpperCase(), textAlign: TextAlign.end, style: _thStyle)),
+                        Expanded(flex: 2, child: Text(l.availableQtyCol.toUpperCase(), textAlign: TextAlign.end, style: _thStyle)),
                         Expanded(flex: 2, child: Text(l.colReorderLevel, textAlign: TextAlign.end, style: _thStyle)),
                         Expanded(flex: 3, child: Text(l.standardCost, textAlign: TextAlign.end, style: _thStyle)),
                         Expanded(flex: 3, child: Text(l.stockValueCol, textAlign: TextAlign.end, style: _thStyle)),
@@ -807,9 +821,18 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
 
   Widget _buildDesktopRow(StockSummaryItem item) {
     final l = context.l10n;
-    final onHandColor = item.onHand <= 0
+    final baseCurrency = _resolveBaseCurrency();
+    final whEntries = item.whQuantities.isNotEmpty
+        ? item.whQuantities.entries
+        : item.warehouseStock.entries.map((e) => MapEntry(e.key, e.value.toDouble()));
+    final onHandVal = item.effectiveOnHand;
+    final availVal = item.effectiveAvailable;
+    final onHandColor = onHandVal <= 0
         ? const Color(0xFFDC2626)
-        : (item.onHand <= item.reorderLevel ? const Color(0xFFD97706) : const Color(0xFF0F172A));
+        : (onHandVal <= item.reorderLevel ? const Color(0xFFD97706) : const Color(0xFF0F172A));
+    final availColor = availVal <= 0
+        ? const Color(0xFFDC2626)
+        : (availVal <= item.reorderLevel ? const Color(0xFFD97706) : const Color(0xFF0F172A));
 
     return InkWell(
       onTap: () => _openStockLedger(item),
@@ -876,12 +899,12 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
             // WAREHOUSES
             Expanded(
               flex: 3,
-              child: item.warehouseStock.isEmpty
+              child: whEntries.isEmpty
                   ? Text(l.noneLabel, style: const TextStyle(fontSize: 12.5, color: Color(0xFF94A3B8)))
                   : Wrap(
                       spacing: 4,
                       runSpacing: 4,
-                      children: item.warehouseStock.entries
+                      children: whEntries
                           .map(
                             (e) => Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -902,12 +925,52 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
             Expanded(
               flex: 2,
               child: Text(
-                _qtyFormat.format(item.onHand),
+                _qtyFormat.format(onHandVal),
                 textAlign: TextAlign.end,
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w700,
                   color: onHandColor,
+                ),
+              ),
+            ),
+            // RESERVED
+            Expanded(
+              flex: 2,
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: item.totalReserved > 0
+                        ? const Color(0xFFFEF3C7)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    _qtyFormat.format(item.totalReserved),
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: item.totalReserved > 0
+                          ? const Color(0xFFB45309)
+                          : const Color(0xFF64748B),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // AVAILABLE
+            Expanded(
+              flex: 2,
+              child: Text(
+                _qtyFormat.format(availVal),
+                textAlign: TextAlign.end,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: availColor,
                 ),
               ),
             ),
@@ -924,7 +987,7 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
             Expanded(
               flex: 3,
               child: Text(
-                'AED ${_currency4Format.format(item.avgCost)}',
+                '$baseCurrency ${_currency4Format.format(item.avgCost)}',
                 textAlign: TextAlign.end,
                 style: const TextStyle(fontSize: 13, color: Color(0xFF334155)),
               ),
@@ -933,7 +996,7 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
             Expanded(
               flex: 3,
               child: Text(
-                'AED ${_currency2Format.format(item.stockValue)}',
+                '$baseCurrency ${_currency2Format.format(item.stockValue)}',
                 textAlign: TextAlign.end,
                 style: const TextStyle(
                   fontSize: 13.5,
@@ -993,9 +1056,18 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
 
   Widget _buildMobileItemCard(StockSummaryItem item) {
     final l = context.l10n;
-    final onHandColor = item.onHand <= 0
+    final baseCurrency = _resolveBaseCurrency();
+    final whEntries = item.whQuantities.isNotEmpty
+        ? item.whQuantities.entries
+        : item.warehouseStock.entries.map((e) => MapEntry(e.key, e.value.toDouble()));
+    final onHandVal = item.effectiveOnHand;
+    final availVal = item.effectiveAvailable;
+    final onHandColor = onHandVal <= 0
         ? const Color(0xFFDC2626)
-        : (item.onHand <= item.reorderLevel ? const Color(0xFFD97706) : const Color(0xFF0F172A));
+        : (onHandVal <= item.reorderLevel ? const Color(0xFFD97706) : const Color(0xFF0F172A));
+    final availColor = availVal <= 0
+        ? const Color(0xFFDC2626)
+        : (availVal <= item.reorderLevel ? const Color(0xFFD97706) : const Color(0xFF0F172A));
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -1049,12 +1121,12 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
             item.unit,
             style: const TextStyle(fontSize: 11.5, color: Color(0xFF94A3B8)),
           ),
-          if (item.warehouseStock.isNotEmpty) ...[
+          if (whEntries.isNotEmpty) ...[
             const SizedBox(height: 8),
             Wrap(
               spacing: 6,
               runSpacing: 4,
-              children: item.warehouseStock.entries
+              children: whEntries
                   .map(
                     (e) => Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -1087,8 +1159,60 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
                       fit: BoxFit.scaleDown,
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        '${_qtyFormat.format(item.onHand)} (Min: ${_qtyFormat.format(item.reorderLevel)})',
+                        '${_qtyFormat.format(onHandVal)} (Min: ${_qtyFormat.format(item.reorderLevel)})',
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: onHandColor),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(l.reservedQtyCol, style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8))),
+                    const SizedBox(height: 2),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: item.totalReserved > 0
+                            ? const Color(0xFFFEF3C7)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        _qtyFormat.format(item.totalReserved),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: item.totalReserved > 0
+                              ? const Color(0xFFB45309)
+                              : const Color(0xFF64748B),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.availableQtyCol, style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8))),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        _qtyFormat.format(availVal),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: availColor),
                       ),
                     ),
                   ],
@@ -1105,7 +1229,7 @@ class _ItemsAndStockScreenState extends ConsumerState<ItemsAndStockScreen> {
                       fit: BoxFit.scaleDown,
                       alignment: AlignmentDirectional.centerEnd,
                       child: Text(
-                        'AED ${_currency2Format.format(item.stockValue)}',
+                        '$baseCurrency ${_currency2Format.format(item.stockValue)}',
                         style: const TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,

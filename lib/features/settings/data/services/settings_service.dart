@@ -447,9 +447,71 @@ class SettingsService {
     );
   }
 
+  /// GET /api/v1/item-categories
+  Future<List<SettingsItemCategory>> getItemCategories() async {
+    final resp = await dioClient.dio.get(Endpoints.itemCategories);
+    return SettingsPage.fromDynamic(
+      resp.data,
+      SettingsItemCategory.fromJson,
+    ).content;
+  }
+
+  /// POST /api/v1/item-categories
+  Future<SettingsItemCategory> createItemCategory({
+    required String name,
+    int? parentId,
+    int? incomeAccountId,
+    int? inventoryAccountId,
+    int? cogsAccountId,
+  }) async {
+    final resp = await dioClient.dio.post(
+      Endpoints.itemCategories,
+      data: {
+        'name': name.trim(),
+        'parentId': ?parentId,
+        'incomeAccountId': ?incomeAccountId,
+        'inventoryAccountId': ?inventoryAccountId,
+        'cogsAccountId': ?cogsAccountId,
+      },
+    );
+    return SettingsItemCategory.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  /// PUT /api/v1/item-categories/{id}
+  Future<SettingsItemCategory> updateItemCategory(
+    int id, {
+    required String name,
+    int? parentId,
+    int? incomeAccountId,
+    int? inventoryAccountId,
+    int? cogsAccountId,
+  }) async {
+    final resp = await dioClient.dio.put(
+      '${Endpoints.itemCategories}/$id',
+      data: {
+        'name': name.trim(),
+        'parentId': ?parentId,
+        'incomeAccountId': ?incomeAccountId,
+        'inventoryAccountId': ?inventoryAccountId,
+        'cogsAccountId': ?cogsAccountId,
+      },
+    );
+    return SettingsItemCategory.fromJson(
+      Map<String, dynamic>.from(resp.data as Map),
+    );
+  }
+
+  /// DELETE /api/v1/item-categories/{id}
+  Future<void> deleteItemCategory(int id) async {
+    await dioClient.dio.delete('${Endpoints.itemCategories}/$id');
+  }
+
   /// GET /api/v1/audit-logs
   Future<SettingsPage<AuditLogItem>> getAuditLogs({
     String? entity,
+    String? action,
     String? from,
     String? to,
     int page = 0,
@@ -461,6 +523,7 @@ class SettingsService {
         'page': page,
         'size': size,
         if (entity != null && entity.trim().isNotEmpty) 'entity': entity.trim(),
+        if (action != null && action.trim().isNotEmpty) 'action': action.trim(),
         if (from != null && from.trim().isNotEmpty) 'from': from.trim(),
         if (to != null && to.trim().isNotEmpty) 'to': to.trim(),
       },

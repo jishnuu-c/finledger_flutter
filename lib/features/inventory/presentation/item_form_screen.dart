@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import '../../../core/api/dio_client.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -28,6 +28,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   final _skuController = TextEditingController();
   final _barcodeController = TextEditingController();
   final _nameController = TextEditingController();
+  final _nameArController = TextEditingController();
   final _salesPriceController = TextEditingController(text: '0.00');
   final _purchasePriceController = TextEditingController(text: '0.00');
   final _reorderLevelController = TextEditingController(text: '10');
@@ -102,6 +103,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           _skuController.text = existing.sku;
           _barcodeController.text = existing.barcode ?? '';
           _nameController.text = existing.name;
+          _nameArController.text = existing.nameAr;
           _salesPriceController.text = existing.salesPrice.toStringAsFixed(2);
           _purchasePriceController.text = existing.purchasePrice.toStringAsFixed(2);
           _reorderLevelController.text = existing.reorderLevel.toString();
@@ -140,6 +142,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _skuController.dispose();
     _barcodeController.dispose();
     _nameController.dispose();
+    _nameArController.dispose();
     _salesPriceController.dispose();
     _purchasePriceController.dispose();
     _reorderLevelController.dispose();
@@ -157,6 +160,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         sku: _skuController.text.trim().toUpperCase(),
         barcode: _barcodeController.text.trim(),
         name: _nameController.text.trim(),
+        nameAr: _nameArController.text.trim(),
         categoryId: _categoryId,
         itemType: _itemType,
         unit: _unit,
@@ -248,6 +252,31 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                                       validator: (v) => (v == null || v.trim().isEmpty)
                                           ? '${l10n.itemName} *'
                                           : null,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Directionality(
+                                      textDirection: TextDirection.rtl,
+                                      child: TextFormField(
+                                        controller: _nameArController,
+                                        textDirection: TextDirection.rtl,
+                                        maxLength: 150,
+                                        decoration: _inputDecoration(
+                                          '${l10n.arabicNameLabel} *',
+                                        ).copyWith(
+                                          hintText: l10n.arabicNameHint,
+                                          counterText: '',
+                                        ),
+                                        validator: (v) {
+                                          final val = v?.trim() ?? '';
+                                          if (val.isEmpty) {
+                                            return l10n.arabicNameRequiredMsg;
+                                          }
+                                          if (val.length < 2) {
+                                            return l10n.arabicNameMinLengthMsg;
+                                          }
+                                          return null;
+                                        },
+                                      ),
                                     ),
                                     const SizedBox(height: 12),
                                     TextFormField(

@@ -94,6 +94,8 @@ class NavSubItem {
         return l.newTaxInvoice;
       case 'sales_receipts':
         return l.customerReceipts;
+      case 'sales_delivery_notes':
+        return l.deliveryNotesTitle;
       case 'sales_customers':
         return l.navCustomerAccountsLabel;
       case 'purchases_bills':
@@ -360,6 +362,13 @@ class Sidebar extends StatelessWidget {
           route: '/sales/receipts/new',
           icon: Icons.credit_card_outlined,
           requiredPermissions: ['RECEIPT_CREATE', 'RECEIPT_VIEW'],
+        ),
+        NavSubItem(
+          id: 'sales_delivery_notes',
+          label: 'Delivery Notes',
+          route: '/sales/delivery-notes',
+          icon: Icons.local_shipping_outlined,
+          requiredPermissions: ['INVOICE_VIEW'],
         ),
         NavSubItem(
           id: 'sales_customers',

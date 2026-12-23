@@ -7,6 +7,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/services/file_download_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/has_permission.dart';
+import '../../auth/presentation/providers/auth_provider.dart';
 import '../data/models/sales_models.dart';
 import '../data/services/sales_api_error.dart';
 import '../data/services/sales_service.dart';
@@ -724,6 +725,8 @@ class _SalesInvoicesListScreenState
 
   Widget _buildKpiStrip(BuildContext context) {
     final l = context.l10n;
+    final baseCurrency =
+        ref.watch(authNotifierProvider).user?.company.currency ?? 'AED';
     final cards = [
       _AngularSummaryCard(
         icon: Icons.edit_note_rounded,
@@ -739,7 +742,7 @@ class _SalesInvoicesListScreenState
         iconBg: const Color(0xFFEFF6FF),
         iconColor: const Color(0xFF0284C7),
         label: l.unpaidReceivables,
-        value: '${_amtFmt.format(_kpis.unpaidAmount)} AED',
+        value: '${_amtFmt.format(_kpis.unpaidAmount)} $baseCurrency',
         valueColor: const Color(0xFF2563EB),
         subtext: l.openCustomerBalancesHint,
       ),
@@ -748,7 +751,7 @@ class _SalesInvoicesListScreenState
         iconBg: const Color(0xFFFEF2F2),
         iconColor: const Color(0xFFD97706),
         label: l.overdueBalanceTitle,
-        value: '${_amtFmt.format(_kpis.overdueAmount)} AED',
+        value: '${_amtFmt.format(_kpis.overdueAmount)} $baseCurrency',
         valueColor: const Color(0xFFDC2626),
         subtext: l.pastDuePaymentTermsHint,
       ),
@@ -757,7 +760,7 @@ class _SalesInvoicesListScreenState
         iconBg: const Color(0xFFECFDF5),
         iconColor: const Color(0xFFD97706),
         label: l.paidThisMonthTitle,
-        value: '${_amtFmt.format(_kpis.paidThisMonthAmount)} AED',
+        value: '${_amtFmt.format(_kpis.paidThisMonthAmount)} $baseCurrency',
         valueColor: const Color(0xFF059669),
         subtext: l.currentMonthCollectionsHint,
       ),
@@ -1263,7 +1266,7 @@ class _SalesInvoicesListScreenState
                                 grantedPermissionsOverride:
                                     widget.grantedPermissionsOverride,
                                 child: Padding(
-                                  padding: const EdgeInsets.only(right: 4),
+                                  padding: const EdgeInsetsDirectional.only(end: 6),
                                   child: FilledButton(
                                     onPressed: _sendingId == inv.id
                                         ? null
@@ -1288,56 +1291,91 @@ class _SalesInvoicesListScreenState
                                   ),
                                 ),
                               ),
-                            OutlinedButton(
-                              onPressed: () => _showPdfPreview(inv),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFF334155),
-                                side:
-                                    const BorderSide(color: Color(0xFFCBD5E1)),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                minimumSize: const Size(0, 28),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
+                            PopupMenuButton<String>(
+                              icon: const Icon(
+                                Icons.more_vert_rounded,
+                                size: 18,
+                                color: Color(0xFF475569),
                               ),
-                              child: Text(
-                                l.pdfShortLabel,
-                                style: const TextStyle(fontSize: 12),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 28,
+                                minHeight: 28,
                               ),
-                            ),
-                            if (canVoid)
-                              HasPermission(
-                                permission: 'INVOICE_VOID',
-                                grantedPermissionsOverride:
-                                    widget.grantedPermissionsOverride,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 4),
-                                  child: OutlinedButton(
-                                    onPressed: () => _openVoidDialog(inv),
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: const Color(0xFF334155),
-                                      side: const BorderSide(
-                                        color: Color(0xFFCBD5E1),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 4,
-                                      ),
-                                      minimumSize: const Size(0, 28),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(4),
+                              onSelected: (value) {
+                                switch (value) {
+                                  case 'submit_zatca':
+                                    _submitToZatca(inv);
+                                    break;
+                                  case 'download_xml':
+                                    _downloadZatcaXml(inv);
+                                    break;
+                                  case 'preview_pdf':
+                                    _showPdfPreview(inv);
+                                    break;
+                                  case 'void':
+                                    _openVoidDialog(inv);
+                                    break;
+                                }
+                              },
+                              itemBuilder: (ctx) {
+                                final granted =
+                                    widget.grantedPermissionsOverride ??
+                                        ref
+                                            .read(authNotifierProvider)
+                                            .user
+                                            ?.permissions
+                                            .toSet() ??
+                                        const <String>{};
+                                final canSend = granted.isEmpty ||
+                                    granted.contains('INVOICE_SEND');
+                                final canVoidPerm = granted.isEmpty ||
+                                    granted.contains('INVOICE_VOID');
+                                final zStatus =
+                                    (inv.zatcaStatus ?? '').toUpperCase();
+                                final needsZatca =
+                                    inv.status.toUpperCase() != 'DRAFT' &&
+                                        inv.status.toUpperCase() != 'VOID' &&
+                                        zStatus != 'CLEARED' &&
+                                        zStatus != 'REPORTED' &&
+                                        zStatus != 'WARNING';
+                                final hasXml = zStatus.isNotEmpty &&
+                                    zStatus != 'NOT_SUBMITTED';
+
+                                return [
+                                  if (canSend && needsZatca)
+                                    PopupMenuItem<String>(
+                                      value: 'submit_zatca',
+                                      enabled: _zatcaSubmittingId != inv.id,
+                                      child: Text(
+                                        zStatus == 'REJECTED'
+                                            ? l.retryZatcaLabel
+                                            : l.submitToZatcaLabel,
                                       ),
                                     ),
-                                    child: Text(
-                                      l.voidShortLabel,
-                                      style: const TextStyle(fontSize: 12),
+                                  if (hasXml)
+                                    PopupMenuItem<String>(
+                                      value: 'download_xml',
+                                      enabled: _zatcaXmlLoadingId != inv.id,
+                                      child: Text(l.downloadZatcaXmlLabel),
                                     ),
+                                  PopupMenuItem<String>(
+                                    value: 'preview_pdf',
+                                    child: Text(l.downloadPrintPdf),
                                   ),
-                                ),
-                              ),
+                                  if (canVoid && canVoidPerm)
+                                    PopupMenuItem<String>(
+                                      value: 'void',
+                                      child: Text(
+                                        l.voidShortLabel,
+                                        style: const TextStyle(
+                                          color: Color(0xFFDC2626),
+                                        ),
+                                      ),
+                                    ),
+                                ];
+                              },
+                            ),
                           ],
                         ),
                       ),

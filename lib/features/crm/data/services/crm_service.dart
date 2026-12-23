@@ -402,10 +402,27 @@ class CrmService {
     return CrmQuotation.fromJson(Map<String, dynamic>.from(resp.data as Map));
   }
 
+  /// POST /api/v1/quotations/{id}/reject
+  Future<CrmQuotation> rejectQuotation(int id) async {
+    final resp = await dioClient.dio.post('${Endpoints.quotations}/$id/reject');
+    return CrmQuotation.fromJson(Map<String, dynamic>.from(resp.data as Map));
+  }
+
   /// POST /api/v1/quotations/{id}/convert-to-invoice
-  Future<ConvertToInvoiceResponse> convertQuotationToInvoice(int id) async {
+  Future<ConvertToInvoiceResponse> convertQuotationToInvoice(
+    int id, {
+    String? invoiceDate,
+    String? dueDate,
+    String? notes,
+  }) async {
     final resp = await dioClient.dio.post(
       '${Endpoints.quotations}/$id/convert-to-invoice',
+      queryParameters: {
+        if (invoiceDate != null && invoiceDate.isNotEmpty)
+          'invoiceDate': invoiceDate,
+        if (dueDate != null && dueDate.isNotEmpty) 'dueDate': dueDate,
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      },
     );
     return ConvertToInvoiceResponse.fromJson(
       Map<String, dynamic>.from(resp.data as Map),
