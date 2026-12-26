@@ -1683,5 +1683,10 @@
   "arabicNameLabel": "الاسم بالعربية",
   "arabicNameHint": "مثال: لابتوب ديل",
   "arabicNameRequiredMsg": "الاسم بالعربية مطلوب",
-  "arabicNameMinLengthMsg": "يجب أن يكون الاسم بالعربية حرفين على الأقل"
+  "arabicNameMinLengthMsg": "يجب أن يكون الاسم بالعربية حرفين على الأقل",
+  "refundLabel": "استرداد",
+  "refundCreditNoteTitle": "استرداد إشعار دائن",
+  "refundDateLabel": "تاريخ الاسترداد",
+  "refundAmountLabel": "مبلغ الاسترداد",
+  "refundRecordedMsg": "تم تسجيل استرداد بمبلغ {amount} {currency} لـ {invoiceNo}."
 }

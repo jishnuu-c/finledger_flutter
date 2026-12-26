@@ -195,6 +195,31 @@ class SalesService {
     return Uint8List.fromList(resp.data ?? const []);
   }
 
+  /// POST /api/v1/invoices/{id}/refund
+  Future<Invoice> refundCreditNote(
+    int id, {
+    required int bankAccountId,
+    required String refundDate,
+    required double amount,
+    required String paymentMethod,
+    String? reference,
+    String? notes,
+  }) async {
+    final resp = await dioClient.dio.post(
+      '${Endpoints.invoices}/$id/refund',
+      data: {
+        'bankAccountId': bankAccountId,
+        'refundDate': refundDate,
+        'amount': amount,
+        'paymentMethod': paymentMethod,
+        if (reference != null && reference.trim().isNotEmpty)
+          'reference': reference.trim(),
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      },
+    );
+    return Invoice.fromJson(resp.data as Map<String, dynamic>);
+  }
+
   /// GET /api/v1/expenses/billable
   Future<List<BillableExpenseOption>> getBillableExpenses({
     int? customerId,

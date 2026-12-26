@@ -5251,4 +5251,21 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get arabicNameMinLengthMsg =>
       'अरबी नाम कम से कम 2 अक्षरों का होना चाहिए';
+
+  @override
+  String get refundLabel => 'रिफंड';
+
+  @override
+  String get refundCreditNoteTitle => 'क्रेडिट नोट रिफंड';
+
+  @override
+  String get refundDateLabel => 'रिफंड तिथि';
+
+  @override
+  String get refundAmountLabel => 'रिफंड राशि';
+
+  @override
+  String refundRecordedMsg(String amount, String currency, String invoiceNo) {
+    return '$invoiceNo के लिए $amount $currency का रिफंड दर्ज किया गया।';
+  }
 }

@@ -3165,5 +3165,22 @@
   "arabicNameRequiredMsg": "Arabic Name is required",
   "@arabicNameRequiredMsg": { "description": "Validation error when Arabic Name is empty" },
   "arabicNameMinLengthMsg": "Arabic Name must be at least 2 characters",
-  "@arabicNameMinLengthMsg": { "description": "Validation error when Arabic Name is too short" }
+  "@arabicNameMinLengthMsg": { "description": "Validation error when Arabic Name is too short" },
+  "refundLabel": "Refund",
+  "@refundLabel": { "description": "Refund button label for open credit notes" },
+  "refundCreditNoteTitle": "Refund Credit Note",
+  "@refundCreditNoteTitle": { "description": "Refund credit note modal title" },
+  "refundDateLabel": "Refund Date",
+  "@refundDateLabel": { "description": "Refund date field label" },
+  "refundAmountLabel": "Refund Amount",
+  "@refundAmountLabel": { "description": "Refund amount field label" },
+  "refundRecordedMsg": "Refund of {amount} {currency} recorded for {invoiceNo}.",
+  "@refundRecordedMsg": {
+    "description": "Success message after recording credit note refund",
+    "placeholders": {
+      "amount": { "type": "String" },
+      "currency": { "type": "String" },
+      "invoiceNo": { "type": "String" }
+    }
+  }
 }

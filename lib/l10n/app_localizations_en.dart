@@ -5245,4 +5245,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get arabicNameMinLengthMsg =>
       'Arabic Name must be at least 2 characters';
+
+  @override
+  String get refundLabel => 'Refund';
+
+  @override
+  String get refundCreditNoteTitle => 'Refund Credit Note';
+
+  @override
+  String get refundDateLabel => 'Refund Date';
+
+  @override
+  String get refundAmountLabel => 'Refund Amount';
+
+  @override
+  String refundRecordedMsg(String amount, String currency, String invoiceNo) {
+    return 'Refund of $amount $currency recorded for $invoiceNo.';
+  }
 }

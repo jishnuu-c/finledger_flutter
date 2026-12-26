@@ -640,8 +640,10 @@ class _DeliveryNoteFormScreenState
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           d != null
@@ -653,8 +655,7 @@ class _DeliveryNoteFormScreenState
                             color: Color(0xFF0F172A),
                           ),
                         ),
-                        if (d != null) ...[
-                          const SizedBox(width: 8),
+                        if (d != null)
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
@@ -672,7 +673,6 @@ class _DeliveryNoteFormScreenState
                               ),
                             ),
                           ),
-                        ],
                       ],
                     ),
                     if (d != null) ...[

@@ -5231,4 +5231,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get arabicNameMinLengthMsg =>
       'يجب أن يكون الاسم بالعربية حرفين على الأقل';
+
+  @override
+  String get refundLabel => 'استرداد';
+
+  @override
+  String get refundCreditNoteTitle => 'استرداد إشعار دائن';
+
+  @override
+  String get refundDateLabel => 'تاريخ الاسترداد';
+
+  @override
+  String get refundAmountLabel => 'مبلغ الاسترداد';
+
+  @override
+  String refundRecordedMsg(String amount, String currency, String invoiceNo) {
+    return 'تم تسجيل استرداد بمبلغ $amount $currency لـ $invoiceNo.';
+  }
 }

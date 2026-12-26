@@ -1683,5 +1683,10 @@
   "arabicNameLabel": "अरबी नाम (الاسم بالعربية)",
   "arabicNameHint": "مثال: لابتوب ديل",
   "arabicNameRequiredMsg": "अरबी नाम आवश्यक है",
-  "arabicNameMinLengthMsg": "अरबी नाम कम से कम 2 अक्षरों का होना चाहिए"
+  "arabicNameMinLengthMsg": "अरबी नाम कम से कम 2 अक्षरों का होना चाहिए",
+  "refundLabel": "रिफंड",
+  "refundCreditNoteTitle": "क्रेडिट नोट रिफंड",
+  "refundDateLabel": "रिफंड तिथि",
+  "refundAmountLabel": "रिफंड राशि",
+  "refundRecordedMsg": "{invoiceNo} के लिए {amount} {currency} का रिफंड दर्ज किया गया।"
 }

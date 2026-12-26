@@ -10077,6 +10077,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Arabic Name must be at least 2 characters'**
   String get arabicNameMinLengthMsg;
+
+  /// Refund button label for open credit notes
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get refundLabel;
+
+  /// Refund credit note modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Credit Note'**
+  String get refundCreditNoteTitle;
+
+  /// Refund date field label
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Date'**
+  String get refundDateLabel;
+
+  /// Refund amount field label
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Amount'**
+  String get refundAmountLabel;
+
+  /// Success message after recording credit note refund
+  ///
+  /// In en, this message translates to:
+  /// **'Refund of {amount} {currency} recorded for {invoiceNo}.'**
+  String refundRecordedMsg(String amount, String currency, String invoiceNo);
 }
 
 class _AppLocalizationsDelegate

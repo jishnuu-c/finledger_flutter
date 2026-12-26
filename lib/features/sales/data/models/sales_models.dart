@@ -772,6 +772,7 @@ class Invoice {
   final int? journalEntryId;
   final String? zatcaUuid;
   final String? zatcaStatus;
+  final String? zatcaInvoiceType;
   final String? zatcaError;
   final String? zatcaQrCode;
   final List<InvoiceLine> lines;
@@ -804,6 +805,7 @@ class Invoice {
     this.journalEntryId,
     this.zatcaUuid,
     this.zatcaStatus,
+    this.zatcaInvoiceType,
     this.zatcaError,
     this.zatcaQrCode,
     this.lines = const [],
@@ -872,6 +874,7 @@ class Invoice {
       journalEntryId: (json['journalEntryId'] as num?)?.toInt(),
       zatcaUuid: json['zatcaUuid']?.toString(),
       zatcaStatus: json['zatcaStatus']?.toString(),
+      zatcaInvoiceType: json['zatcaInvoiceType']?.toString(),
       zatcaError: json['zatcaError']?.toString(),
       zatcaQrCode: json['zatcaQrCode']?.toString(),
       lines: ((json['lines'] as List?) ?? const [])

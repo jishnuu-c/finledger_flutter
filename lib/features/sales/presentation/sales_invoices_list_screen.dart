@@ -517,9 +517,242 @@ class _SalesInvoicesListScreenState
     return DateFormat('dd-MM-yyyy', 'en_US').format(parsed);
   }
 
+  bool _needsZatcaSubmit(Invoice inv) {
+    final s = inv.status.toUpperCase();
+    final zs = (inv.zatcaStatus ?? '').toUpperCase();
+    return s != 'DRAFT' &&
+        s != 'VOID' &&
+        zs != 'CLEARED' &&
+        zs != 'REPORTED' &&
+        zs != 'WARNING';
+  }
+
+  bool _isOpenCreditNote(Invoice inv) {
+    final s = inv.status.toUpperCase();
+    return inv.docType.toUpperCase() == 'CREDIT_NOTE' &&
+        (s == 'SENT' || s == 'PARTIAL') &&
+        inv.balanceDue > 0;
+  }
+
+  Widget _zatcaTypeChip(Invoice inv) {
+    final t = (inv.zatcaInvoiceType ?? '').trim().toUpperCase();
+    if (t.isEmpty) return const SizedBox.shrink();
+    final isB2b = t == 'STANDARD';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: isB2b ? const Color(0xFFEFF6FF) : const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        isB2b ? 'B2B' : 'B2C',
+        style: TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w600,
+          color: isB2b ? const Color(0xFF1D4ED8) : const Color(0xFF475569),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openRefundModal(Invoice cn) async {
+    final l = context.l10n;
+    List<SalesBankAccountOption> bankAccounts = [];
+    try {
+      bankAccounts = await _salesService.getBankAccounts(activeOnly: true);
+    } catch (_) {}
+    if (!mounted) return;
+
+    int? bankAccountId = bankAccounts.isNotEmpty ? bankAccounts.first.id : null;
+    var refundDate = DateTime.now().toIso8601String().substring(0, 10);
+    final amountCtrl = TextEditingController(
+      text: cn.balanceDue.toStringAsFixed(2),
+    );
+    var paymentMethod = 'BANK_TRANSFER';
+    final refCtrl = TextEditingController();
+    final notesCtrl = TextEditingController();
+    var submitting = false;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (c, setSt) => Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: 16,
+            end: 16,
+            top: 16,
+            bottom: MediaQuery.of(c).viewInsets.bottom + 16,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  '${l.refundCreditNoteTitle} — ${cn.invoiceNo}',
+                  style: const TextStyle(
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<int?>(
+                  initialValue: bankAccounts.any((b) => b.id == bankAccountId)
+                      ? bankAccountId
+                      : null,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: '${l.bankAccount} *',
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: bankAccounts
+                      .map(
+                        (b) => DropdownMenuItem<int?>(
+                          value: b.id,
+                          child: Text(
+                            '${b.name} (${b.currencyCode})',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) => setSt(() => bankAccountId = v),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: () async {
+                          final initial =
+                              DateTime.tryParse(refundDate) ?? DateTime.now();
+                          final picked = await showDatePicker(
+                            context: c,
+                            initialDate: initial,
+                            firstDate: DateTime(2020),
+                            lastDate: DateTime(2100),
+                          );
+                          if (picked != null) {
+                            setSt(
+                              () => refundDate =
+                                  DateFormat('yyyy-MM-dd').format(picked),
+                            );
+                          }
+                        },
+                        child: InputDecorator(
+                          decoration: InputDecoration(
+                            labelText: '${l.refundDateLabel} *',
+                            border: const OutlineInputBorder(),
+                          ),
+                          child: Text(refundDate),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: amountCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: '${l.refundAmountLabel} *',
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  initialValue: paymentMethod,
+                  decoration: InputDecoration(
+                    labelText: '${l.paymentMethod} *',
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: const ['BANK_TRANSFER', 'CASH', 'CARD', 'CHEQUE']
+                      .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setSt(() => paymentMethod = v);
+                  },
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: refCtrl,
+                  decoration: InputDecoration(
+                    labelText: l.reference,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: notesCtrl,
+                  decoration: InputDecoration(
+                    labelText: l.notes,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton(
+                  onPressed: submitting || bankAccountId == null
+                      ? null
+                      : () async {
+                          final amt = double.tryParse(amountCtrl.text.trim()) ?? 0;
+                          if (amt <= 0) return;
+                          setSt(() => submitting = true);
+                          try {
+                            final updated =
+                                await _salesService.refundCreditNote(
+                              cn.id,
+                              bankAccountId: bankAccountId!,
+                              refundDate: refundDate,
+                              amount: amt,
+                              paymentMethod: paymentMethod,
+                              reference: refCtrl.text,
+                              notes: notesCtrl.text,
+                            );
+                            if (ctx.mounted) Navigator.of(ctx).pop();
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  l.refundRecordedMsg(
+                                    amt.toStringAsFixed(2),
+                                    updated.currencyCode,
+                                    updated.invoiceNo,
+                                  ),
+                                ),
+                                backgroundColor: const Color(0xFF16A34A),
+                              ),
+                            );
+                            await _loadInvoices();
+                          } catch (e) {
+                            setSt(() => submitting = false);
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(extractSalesApiError(e)),
+                                backgroundColor: const Color(0xFFDC2626),
+                              ),
+                            );
+                          }
+                        },
+                  child: Text(submitting ? '...' : l.refundLabel),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _zatcaStatusChip(BuildContext context, Invoice inv) {
-    final raw = (inv.zatcaStatus ?? '').trim().toUpperCase();
-    if (raw.isEmpty) return const SizedBox.shrink();
+    final rawVal = (inv.zatcaStatus ?? '').trim().toUpperCase();
+    final raw = rawVal.isEmpty ? 'NOT_SUBMITTED' : rawVal;
 
     Color bg;
     Color fg;
@@ -1162,27 +1395,35 @@ class _SalesInvoicesListScreenState
                         ),
                       ),
                       DataCell(
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isCreditNote
-                                ? const Color(0xFFFEF3C7)
-                                : const Color(0xFFF1F5F9),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            inv.docType,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: isCreditNote
-                                  ? const Color(0xFFB45309)
-                                  : const Color(0xFF475569),
+                        Wrap(
+                          spacing: 4,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isCreditNote
+                                    ? const Color(0xFFFEF3C7)
+                                    : const Color(0xFFF1F5F9),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                inv.docType,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: isCreditNote
+                                      ? const Color(0xFFB45309)
+                                      : const Color(0xFF475569),
+                                ),
+                              ),
                             ),
-                          ),
+                            _zatcaTypeChip(inv),
+                          ],
                         ),
                       ),
                       DataCell(
@@ -1286,6 +1527,67 @@ class _SalesInvoicesListScreenState
                                       _sendingId == inv.id
                                           ? '...'
                                           : l.sendShortLabel,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else if (_isOpenCreditNote(inv))
+                              HasPermission(
+                                permission: 'INVOICE_SEND',
+                                grantedPermissionsOverride:
+                                    widget.grantedPermissionsOverride,
+                                child: Padding(
+                                  padding: const EdgeInsetsDirectional.only(end: 6),
+                                  child: FilledButton(
+                                    onPressed: () => _openRefundModal(inv),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: const Color(0xFF2563EB),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      minimumSize: const Size(0, 28),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      l.refundLabel,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else if (_needsZatcaSubmit(inv))
+                              HasPermission(
+                                permission: 'INVOICE_SEND',
+                                grantedPermissionsOverride:
+                                    widget.grantedPermissionsOverride,
+                                child: Padding(
+                                  padding: const EdgeInsetsDirectional.only(end: 6),
+                                  child: FilledButton(
+                                    onPressed: _zatcaSubmittingId == inv.id
+                                        ? null
+                                        : () => _submitToZatca(inv),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: const Color(0xFF2563EB),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      minimumSize: const Size(0, 28),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      _zatcaSubmittingId == inv.id
+                                          ? '...'
+                                          : ((inv.zatcaStatus ?? '').toUpperCase() ==
+                                                  'REJECTED'
+                                              ? l.retryZatcaLabel
+                                              : l.submitToZatcaLabel),
                                       style: const TextStyle(fontSize: 12),
                                     ),
                                   ),
@@ -1451,6 +1753,7 @@ class _SalesInvoicesListScreenState
                             ),
                           ),
                         ),
+                        _zatcaTypeChip(inv),
                       ],
                     ),
                   ),
@@ -1624,6 +1927,57 @@ class _SalesInvoicesListScreenState
                         ),
                         child: Text(
                           _sendingId == inv.id ? '...' : l.sendShortLabel,
+                        ),
+                      ),
+                    )
+                  else if (_isOpenCreditNote(inv))
+                    HasPermission(
+                      permission: 'INVOICE_SEND',
+                      grantedPermissionsOverride:
+                          widget.grantedPermissionsOverride,
+                      child: FilledButton(
+                        onPressed: () => _openRefundModal(inv),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF2563EB),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          minimumSize: const Size(0, 30),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        child: Text(l.refundLabel),
+                      ),
+                    )
+                  else if (_needsZatcaSubmit(inv))
+                    HasPermission(
+                      permission: 'INVOICE_SEND',
+                      grantedPermissionsOverride:
+                          widget.grantedPermissionsOverride,
+                      child: FilledButton(
+                        onPressed: _zatcaSubmittingId == inv.id
+                            ? null
+                            : () => _submitToZatca(inv),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF2563EB),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          minimumSize: const Size(0, 30),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        child: Text(
+                          _zatcaSubmittingId == inv.id
+                              ? '...'
+                              : ((inv.zatcaStatus ?? '').toUpperCase() ==
+                                      'REJECTED'
+                                  ? l.retryZatcaLabel
+                                  : l.submitToZatcaLabel),
                         ),
                       ),
                     ),
