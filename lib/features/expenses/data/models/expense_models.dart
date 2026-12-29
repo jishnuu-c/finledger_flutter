@@ -31,17 +31,26 @@ class ExpenseCategory {
 
   factory ExpenseCategory.fromJson(Map<String, dynamic> json) {
     return ExpenseCategory(
-      id: json['id'] as int? ?? 0,
+      id: (json['id'] as num?)?.toInt() ?? 0,
       name: json['name'] as String? ?? '',
-      accountId: json['account_id'] as int? ?? (json['accountId'] as int? ?? 0),
+      accountId:
+          (json['account_id'] as num?)?.toInt() ??
+          ((json['accountId'] as num?)?.toInt() ?? 0),
       accountCode: json['accountCode'] as String? ?? '6100',
       accountName: json['accountName'] as String? ?? 'Operating Expense',
       defaultTaxRatePct: (json['defaultTaxRatePct'] as num?)?.toDouble() ?? 5.0,
-      defaultTaxRateId: (json['defaultTaxRateId'] ?? json['default_tax_rate_id']) as int?,
+      defaultTaxRateId:
+          ((json['defaultTaxRateId'] ?? json['default_tax_rate_id']) as num?)
+              ?.toInt(),
       defaultTaxRateName: json['defaultTaxRateName'] as String? ?? 'VAT 5%',
-      limitPerClaim: (json['limit_per_claim'] as num?)?.toDouble() ?? (json['limitPerClaim'] as num?)?.toDouble(),
-      receiptRequired: json['receipt_required'] as bool? ?? (json['receiptRequired'] as bool? ?? true),
-      isActive: json['is_active'] as bool? ?? (json['isActive'] as bool? ?? true),
+      limitPerClaim:
+          (json['limit_per_claim'] as num?)?.toDouble() ??
+          (json['limitPerClaim'] as num?)?.toDouble(),
+      receiptRequired:
+          json['receipt_required'] as bool? ??
+          (json['receiptRequired'] as bool? ?? true),
+      isActive:
+          json['is_active'] as bool? ?? (json['isActive'] as bool? ?? true),
     );
   }
 
@@ -80,18 +89,28 @@ class ExpenseAttachment {
     required this.uploadedAt,
   });
 
-  bool get isPdf => fileName.toLowerCase().endsWith('.pdf') || contentType.contains('pdf');
+  bool get isPdf =>
+      fileName.toLowerCase().endsWith('.pdf') || contentType.contains('pdf');
   bool get isImage => !isPdf;
 
   factory ExpenseAttachment.fromJson(Map<String, dynamic> json) {
     return ExpenseAttachment(
       id: json['id'] as int? ?? 0,
-      fileName: json['file_name'] as String? ?? (json['fileName'] as String? ?? ''),
-      contentType: json['content_type'] as String? ?? (json['contentType'] as String? ?? 'image/jpeg'),
-      sizeBytes: (json['size_bytes'] as num?)?.toInt() ?? ((json['sizeBytes'] as num?)?.toInt() ?? 0),
-      storageKey: json['storage_key'] as String? ?? (json['storageKey'] as String? ?? ''),
+      fileName:
+          json['file_name'] as String? ?? (json['fileName'] as String? ?? ''),
+      contentType:
+          json['content_type'] as String? ??
+          (json['contentType'] as String? ?? 'image/jpeg'),
+      sizeBytes:
+          (json['size_bytes'] as num?)?.toInt() ??
+          ((json['sizeBytes'] as num?)?.toInt() ?? 0),
+      storageKey:
+          json['storage_key'] as String? ??
+          (json['storageKey'] as String? ?? ''),
       localPath: json['localPath'] as String?,
-      uploadedAt: json['uploaded_at'] as String? ?? (json['uploadedAt'] as String? ?? ''),
+      uploadedAt:
+          json['uploaded_at'] as String? ??
+          (json['uploadedAt'] as String? ?? ''),
     );
   }
 
@@ -192,26 +211,43 @@ class ExpenseLine {
 
   factory ExpenseLine.fromJson(Map<String, dynamic> json) {
     final net = (json['amount'] as num?)?.toDouble() ?? 0.0;
-    final tax = (json['tax_amount'] as num?)?.toDouble() ?? ((json['taxAmount'] as num?)?.toDouble() ?? 0.0);
+    final tax =
+        (json['tax_amount'] as num?)?.toDouble() ??
+        ((json['taxAmount'] as num?)?.toDouble() ?? 0.0);
     final total = (json['totalAmount'] as num?)?.toDouble() ?? (net + tax);
 
     return ExpenseLine(
-      id: json['id'] as int?,
-      expenseId: json['expense_id'] as int? ?? json['expenseId'] as int?,
-      lineNo: (json['line_no'] as num?)?.toInt() ?? ((json['lineNo'] as num?)?.toInt() ?? 1),
-      categoryId: json['category_id'] as int? ?? (json['categoryId'] as int? ?? 0),
-      categoryName: json['categoryName'] as String? ?? (json['category'] as String? ?? ''),
+      id: (json['id'] as num?)?.toInt(),
+      expenseId: ((json['expense_id'] ?? json['expenseId']) as num?)?.toInt(),
+      lineNo:
+          (json['line_no'] as num?)?.toInt() ??
+          ((json['lineNo'] as num?)?.toInt() ?? 1),
+      categoryId:
+          (json['category_id'] as num?)?.toInt() ??
+          ((json['categoryId'] as num?)?.toInt() ?? 0),
+      categoryName:
+          json['categoryName'] as String? ??
+          (json['category'] as String? ?? ''),
       description: json['description'] as String? ?? '',
-      costCenter: json['costCenterName'] as String? ?? (json['cost_center'] as String? ?? (json['costCenter'] as String? ?? '')),
-      billableTo: json['customerName'] as String? ?? (json['billable_to'] as String? ?? json['billableTo'] as String?),
+      costCenter:
+          json['costCenterName'] as String? ??
+          (json['cost_center'] as String? ??
+              (json['costCenter'] as String? ?? '')),
+      billableTo:
+          json['customerName'] as String? ??
+          (json['billable_to'] as String? ?? json['billableTo'] as String?),
       amount: net,
-      taxRateName: json['taxRateName'] as String? ?? 'VAT 5%',
+      taxRateName:
+          json['taxRateCode'] as String? ??
+          (json['taxRateName'] as String? ?? 'VAT 5%'),
       taxRatePct: (json['taxRatePct'] as num?)?.toDouble() ?? 5.0,
       taxAmount: tax,
       totalAmount: total,
       receiptCount: (json['receiptCount'] as num?)?.toInt() ?? 0,
       isReceiptMissing: json['isReceiptMissing'] as bool? ?? false,
-      isBillable: json['isBillable'] as bool? ?? (json['is_billable'] as bool? ?? false),
+      isBillable:
+          json['isBillable'] as bool? ??
+          (json['is_billable'] as bool? ?? false),
       customerName: json['customerName'] as String?,
     );
   }
@@ -255,7 +291,8 @@ class Expense {
   final double total;
   final int attachmentCount;
   final bool hasMissingReceipt;
-  final String status; // 'SUBMITTED', 'POSTED', 'APPROVED', 'REJECTED', 'REIMBURSED', 'DRAFT'
+  final String
+  status; // 'SUBMITTED', 'POSTED', 'APPROVED', 'REJECTED', 'REIMBURSED', 'DRAFT'
   final String? submittedAt;
   final String? approvedBy;
   final String? rejectionReason;
@@ -347,43 +384,87 @@ class Expense {
   }
 
   factory Expense.fromJson(Map<String, dynamic> json) {
+    final paidBy =
+        json['paid_by'] as String? ?? (json['paidBy'] as String? ?? 'EMPLOYEE');
+    final parsedLines =
+        (json['lines'] as List<dynamic>?)
+            ?.whereType<Map>()
+            .map((l) => ExpenseLine.fromJson(Map<String, dynamic>.from(l)))
+            .toList() ??
+        [];
+    final parsedAttachments =
+        (json['attachments'] as List<dynamic>?)
+            ?.whereType<Map>()
+            .map(
+              (a) => ExpenseAttachment.fromJson(Map<String, dynamic>.from(a)),
+            )
+            .toList() ??
+        [];
+    final parsedApprovals =
+        (json['approvals'] as List<dynamic>?)
+            ?.whereType<Map>()
+            .map(
+              (a) =>
+                  ExpenseApprovalRecord.fromJson(Map<String, dynamic>.from(a)),
+            )
+            .toList() ??
+        [];
+    final catSummary =
+        json['categorySummary'] as String? ??
+        (parsedLines.isNotEmpty ? parsedLines.first.categoryName : '');
+
     return Expense(
-      id: json['id'] as int? ?? 0,
-      expenseNo: json['expense_no'] as String? ?? (json['expenseNo'] as String? ?? ''),
-      expenseDate: json['expense_date'] as String? ?? (json['expenseDate'] as String? ?? ''),
-      paidBy: json['paid_by'] as String? ?? (json['paidBy'] as String? ?? 'EMPLOYEE'),
-      paidByDisplay: json['paidByDisplay'] as String? ?? 'Employee',
-      employeeName: json['employeeName'] as String? ?? (json['payee_name'] as String? ?? ''),
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      expenseNo:
+          json['expense_no'] as String? ?? (json['expenseNo'] as String? ?? ''),
+      expenseDate:
+          json['expense_date'] as String? ??
+          (json['expenseDate'] as String? ?? ''),
+      paidBy: paidBy,
+      paidByDisplay:
+          json['paidByDisplay'] as String? ??
+          (paidBy == 'COMPANY' ? 'Company' : 'Employee'),
+      employeeName:
+          json['employeeName'] as String? ??
+          (json['payee_name'] as String? ?? ''),
       payeeName: json['payee_name'] as String? ?? json['payeeName'] as String?,
-      bankAccountId: json['bank_account_id'] as int? ?? json['bankAccountId'] as int?,
+      bankAccountId:
+          ((json['bank_account_id'] ?? json['bankAccountId']) as num?)?.toInt(),
       bankAccountName: json['bankAccountName'] as String?,
-      currencyCode: json['currency_code'] as String? ?? (json['currencyCode'] as String? ?? 'AED'),
+      currencyCode:
+          json['currency_code'] as String? ??
+          (json['currencyCode'] as String? ?? 'AED'),
       purpose: json['purpose'] as String? ?? '',
-      categorySummary: json['categorySummary'] as String? ?? '',
+      categorySummary: catSummary,
       subtotal: (json['subtotal'] as num?)?.toDouble() ?? 0.0,
-      taxTotal: (json['tax_total'] as num?)?.toDouble() ?? ((json['taxTotal'] as num?)?.toDouble() ?? 0.0),
+      taxTotal:
+          (json['tax_total'] as num?)?.toDouble() ??
+          ((json['taxTotal'] as num?)?.toDouble() ?? 0.0),
       total: (json['total'] as num?)?.toDouble() ?? 0.0,
-      attachmentCount: (json['attachmentCount'] as num?)?.toInt() ?? 0,
+      attachmentCount:
+          (json['attachmentCount'] as num?)?.toInt() ??
+          parsedAttachments.length,
       hasMissingReceipt: json['hasMissingReceipt'] as bool? ?? false,
       status: json['status'] as String? ?? 'DRAFT',
-      submittedAt: json['submitted_at'] as String? ?? json['submittedAt'] as String?,
-      approvedBy: json['approved_by'] as String? ?? json['approvedBy'] as String?,
-      rejectionReason: json['rejection_reason'] as String? ?? json['rejectionReason'] as String?,
-      employeeUserId: (json['employeeUserId'] ?? json['employee_user_id']) as int?,
-      journalEntryNo: (json['journalEntryNo'] ?? json['journal_entry_no']) as String?,
-      approvals: (json['approvals'] as List<dynamic>?)
-              ?.whereType<Map<String, dynamic>>()
-              .map(ExpenseApprovalRecord.fromJson)
-              .toList() ??
-          [],
-      lines: (json['lines'] as List<dynamic>?)
-              ?.map((l) => ExpenseLine.fromJson(l as Map<String, dynamic>))
-              .toList() ??
-          [],
-      attachments: (json['attachments'] as List<dynamic>?)
-              ?.map((a) => ExpenseAttachment.fromJson(a as Map<String, dynamic>))
-              .toList() ??
-          [],
+      submittedAt:
+          json['submitted_at']?.toString() ?? json['submittedAt']?.toString(),
+      approvedBy:
+          (json['approvedByName'] ??
+                  json['approved_by_name'] ??
+                  json['approved_by'] ??
+                  json['approvedBy'])
+              ?.toString(),
+      rejectionReason:
+          json['rejection_reason'] as String? ??
+          json['rejectionReason'] as String?,
+      employeeUserId:
+          ((json['employeeUserId'] ?? json['employee_user_id']) as num?)
+              ?.toInt(),
+      journalEntryNo: (json['journalEntryNo'] ?? json['journal_entry_no'])
+          ?.toString(),
+      approvals: parsedApprovals,
+      lines: parsedLines,
+      attachments: parsedAttachments,
     );
   }
 
@@ -433,10 +514,16 @@ class ExpenseApprovalRecord {
   factory ExpenseApprovalRecord.fromJson(Map<String, dynamic> json) {
     return ExpenseApprovalRecord(
       step: (json['step'] as num?)?.toInt() ?? 1,
-      approverName: json['approverName'] as String? ?? (json['approver_name'] as String? ?? ''),
+      approverName:
+          json['approver'] as String? ??
+          (json['approverName'] as String? ??
+              (json['approver_name'] as String? ?? '')),
       decision: json['decision'] as String? ?? '',
       comment: json['comment'] as String?,
-      decidedAt: json['decidedAt'] as String? ?? json['decided_at'] as String?,
+      decidedAt:
+          json['at']?.toString() ??
+          json['decidedAt']?.toString() ??
+          json['decided_at']?.toString(),
     );
   }
 }
@@ -459,8 +546,12 @@ class ExpenseBankAccountOption {
     return ExpenseBankAccountOption(
       id: (json['id'] as num?)?.toInt() ?? 0,
       name: json['name'] as String? ?? '',
-      currencyCode: json['currencyCode'] as String? ?? (json['currency_code'] as String? ?? 'AED'),
-      accountKind: json['accountKind'] as String? ?? (json['account_kind'] as String? ?? 'BANK'),
+      currencyCode:
+          json['currencyCode'] as String? ??
+          (json['currency_code'] as String? ?? 'AED'),
+      accountKind:
+          json['accountKind'] as String? ??
+          (json['account_kind'] as String? ?? 'BANK'),
     );
   }
 }
@@ -507,14 +598,16 @@ class ExpenseKpis {
 
   factory ExpenseKpis.fromJson(Map<String, dynamic> json) {
     return ExpenseKpis(
-      thisMonthPosted: (json['thisMonthPosted'] as num?)?.toDouble() ?? 46320.0,
-      vsPreviousMonthPct: (json['vsPreviousMonthPct'] as num?)?.toDouble() ?? 4.2,
-      awaitingApproval: (json['awaitingApproval'] as num?)?.toDouble() ?? 14860.0,
-      awaitingClaimsCount: (json['awaitingClaimsCount'] as num?)?.toInt() ?? 9,
-      toReimburse: (json['toReimburse'] as num?)?.toDouble() ?? 6215.0,
-      toReimburseClaimsCount: (json['toReimburseClaimsCount'] as num?)?.toInt() ?? 4,
-      topCategory: json['topCategory'] as String? ?? 'Travel & Fuel',
-      topCategoryAmount: (json['topCategoryAmount'] as num?)?.toDouble() ?? 12480.0,
+      thisMonthPosted: (json['thisMonthPosted'] as num?)?.toDouble() ?? 0.0,
+      vsPreviousMonthPct:
+          (json['vsPreviousMonthPct'] as num?)?.toDouble() ?? 0.0,
+      awaitingApproval: (json['awaitingApproval'] as num?)?.toDouble() ?? 0.0,
+      awaitingClaimsCount: (json['awaitingClaimsCount'] as num?)?.toInt() ?? 0,
+      toReimburse: (json['toReimburse'] as num?)?.toDouble() ?? 0.0,
+      toReimburseClaimsCount:
+          (json['toReimburseClaimsCount'] as num?)?.toInt() ?? 0,
+      topCategory: json['topCategory'] as String? ?? 'None',
+      topCategoryAmount: (json['topCategoryAmount'] as num?)?.toDouble() ?? 0.0,
     );
   }
 
