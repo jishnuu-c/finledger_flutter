@@ -6,6 +6,7 @@ import '../../../core/localization/locale_provider.dart';
 import '../../../core/services/file_download_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/has_permission.dart';
+import '../../auth/presentation/providers/auth_provider.dart';
 import '../../sales/data/models/sales_models.dart';
 import '../../sales/data/services/delivery_note_service.dart';
 import '../../sales/data/services/sales_service.dart';
@@ -88,6 +89,8 @@ class _QuotationFormScreenState extends State<QuotationFormScreen> {
       .split('T')
       .first;
   String _currencyCode = 'AED';
+  late final TextEditingController _currencyCtrl =
+      TextEditingController(text: _currencyCode);
   int? _selectedCustomerId;
   int? _selectedOpportunityId;
   int? _selectedLeadId;
@@ -123,13 +126,28 @@ class _QuotationFormScreenState extends State<QuotationFormScreen> {
         context,
         override: widget.salesService,
       );
+      _currencyCode = _resolveBaseCurrency();
+      _currencyCtrl.text = _currencyCode;
       _servicesInitialized = true;
       _loadInitialData();
     }
   }
 
+  String _resolveBaseCurrency() {
+    try {
+      final c = ProviderScope.containerOf(context, listen: false)
+          .read(authNotifierProvider)
+          .user
+          ?.company
+          .currency;
+      if (c != null && c.isNotEmpty) return c;
+    } catch (_) {}
+    return 'AED';
+  }
+
   @override
   void dispose() {
+    _currencyCtrl.dispose();
     for (final line in _lines) {
       line.dispose();
     }
@@ -149,34 +167,37 @@ class _QuotationFormScreenState extends State<QuotationFormScreen> {
   int? get _defaultTaxRateId {
     if (_taxRates.isEmpty) return null;
     for (final r in _taxRates) {
-      if ((r.code.toUpperCase().contains('STD') || r.rate == 5.0) &&
-          r.rate > 0) {
+      if (r.code.toUpperCase() == 'STANDARD' ||
+          r.code.toUpperCase().contains('STD') ||
+          r.rate == 5.0) {
         return r.id;
       }
     }
     return _taxRates.first.id;
   }
 
-  double _lineNet(_EditableQuotationLine line) {
+  double _rawLineNet(_EditableQuotationLine line) {
     final qty = double.tryParse(line.qtyCtrl.text) ?? 0.0;
     final price = double.tryParse(line.priceCtrl.text) ?? 0.0;
     final disc = (double.tryParse(line.discountCtrl.text) ?? 0.0).clamp(
       0.0,
       100.0,
     );
-    final gross = qty * price;
-    return _round2(gross - (gross * disc / 100.0));
+    return qty * price * (1.0 - disc / 100.0);
   }
 
-  double _lineTax(_EditableQuotationLine line) {
-    return _round2(_lineNet(line) * _taxRatePctFor(line.taxRateId) / 100.0);
-  }
+  double _lineNet(_EditableQuotationLine line) => _round2(_rawLineNet(line));
 
   double get _subtotal =>
-      _round2(_lines.fold(0.0, (sum, l) => sum + _lineNet(l)));
+      _round2(_lines.fold(0.0, (sum, l) => sum + _rawLineNet(l)));
 
-  double get _taxTotal =>
-      _round2(_lines.fold(0.0, (sum, l) => sum + _lineTax(l)));
+  double get _taxTotal => _round2(
+        _lines.fold(
+          0.0,
+          (sum, l) =>
+              sum + _rawLineNet(l) * _taxRatePctFor(l.taxRateId) / 100.0,
+        ),
+      );
 
   double get _grandTotal => _round2(_subtotal + _taxTotal);
 
@@ -281,7 +302,8 @@ class _QuotationFormScreenState extends State<QuotationFormScreen> {
           .toIso8601String()
           .split('T')
           .first;
-      _currencyCode = 'AED';
+      _currencyCode = _resolveBaseCurrency();
+      _currencyCtrl.text = _currencyCode;
       _selectedCustomerId = null;
       _selectedOpportunityId = null;
       _selectedLeadId = null;
@@ -315,6 +337,7 @@ class _QuotationFormScreenState extends State<QuotationFormScreen> {
     _quoteDate = quote.quoteDate.split('T').first;
     _validUntil = (quote.validUntil ?? _validUntil).split('T').first;
     _currencyCode = quote.currencyCode;
+    _currencyCtrl.text = _currencyCode;
     _selectedCustomerId = quote.customerId;
     _selectedOpportunityId = quote.opportunityId;
     _selectedLeadId = quote.leadId;
@@ -748,11 +771,24 @@ class _QuotationFormScreenState extends State<QuotationFormScreen> {
         dueDate: dueDate.isNotEmpty ? dueDate : null,
         notes: notesText.isNotEmpty ? notesText : null,
       );
-      final refreshed = await _crmService.getQuotationById(_editingId!);
+      await _loadQuotationIntoForm(_editingId!);
+      final recentPage = await _crmService
+          .getQuotations(page: 0, size: 10)
+          .catchError(
+            (_) => CrmPage<CrmQuotation>(
+              content: _recentQuotations,
+              totalElements: _recentQuotations.length,
+              totalPages: 1,
+              size: 10,
+              number: 0,
+              first: true,
+              last: true,
+            ),
+          );
       if (mounted) {
         setState(() {
           _isActioning = false;
-          _currentQuotation = refreshed;
+          _recentQuotations = recentPage.content;
         });
         _showSnackBar('${l10n.quotationConvertedSuccess}: ${res.invoiceNo}');
       }
@@ -1314,7 +1350,7 @@ class _QuotationFormScreenState extends State<QuotationFormScreen> {
                   children: [
                     _fieldLabel(l10n.currency, required: true),
                     TextFormField(
-                      initialValue: _currencyCode,
+                      controller: _currencyCtrl,
                       readOnly: true,
                       decoration: _inputDecoration(),
                       style: const TextStyle(

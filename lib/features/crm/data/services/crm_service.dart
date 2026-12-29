@@ -417,6 +417,7 @@ class CrmService {
   }) async {
     final resp = await dioClient.dio.post(
       '${Endpoints.quotations}/$id/convert-to-invoice',
+      data: const {},
       queryParameters: {
         if (invoiceDate != null && invoiceDate.isNotEmpty)
           'invoiceDate': invoiceDate,
