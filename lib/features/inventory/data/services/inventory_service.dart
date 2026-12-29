@@ -303,6 +303,37 @@ class InventoryService {
     return created;
   }
 
+  /// Fetch stock transfers list (GET /api/v1/stock-transfers)
+  Future<List<StockTransfer>> getTransfers({int page = 0, int size = 20}) async {
+    final dio = _requireDio();
+    final response = await dio.get(
+      Endpoints.stockTransfers,
+      queryParameters: {'page': page, 'size': size},
+    );
+    final raw = response.data;
+    final list = raw is List
+        ? raw
+        : (raw is Map && raw['content'] is List
+            ? raw['content'] as List
+            : (raw is Map && raw['data'] is List
+                ? raw['data'] as List
+                : const []));
+    return list
+        .whereType<Map>()
+        .map((e) => StockTransfer.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  /// Fetch stock transfer by ID (GET /api/v1/stock-transfers/{id})
+  Future<StockTransfer> getTransferById(int id) async {
+    final dio = _requireDio();
+    final response = await dio.get('${Endpoints.stockTransfers}/$id');
+    final raw = response.data is Map<String, dynamic>
+        ? (response.data['data'] ?? response.data)
+        : response.data;
+    return StockTransfer.fromJson(Map<String, dynamic>.from(raw as Map));
+  }
+
   Future<StockTransfer> receiveTransferById(int id) async {
     final dio = _requireDio();
     final response = await dio.post(

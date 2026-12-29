@@ -5268,4 +5268,29 @@ class AppLocalizationsHi extends AppLocalizations {
   String refundRecordedMsg(String amount, String currency, String invoiceNo) {
     return '$invoiceNo के लिए $amount $currency का रिफंड दर्ज किया गया।';
   }
+
+  @override
+  String get stockTransfersHistoryTitle => 'स्टॉक ट्रांसफर (ड्राफ्ट और इतिहास)';
+
+  @override
+  String get transferNoCol => 'ट्रांसफर #';
+
+  @override
+  String get dispatchBtnLabel => 'प्रेषित करें';
+
+  @override
+  String get receiveBtnLabel => 'प्राप्त करें';
+
+  @override
+  String transferDispatchedToast(String transferNo) {
+    return 'ट्रांसफर $transferNo प्रेषित (IN_TRANSIT)।';
+  }
+
+  @override
+  String transferReceivedToast(String transferNo) {
+    return 'ट्रांसफर $transferNo गंतव्य पर प्राप्त हुआ।';
+  }
+
+  @override
+  String get transferTitlePrefix => 'ट्रांसफर';
 }

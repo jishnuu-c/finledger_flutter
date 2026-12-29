@@ -5248,4 +5248,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String refundRecordedMsg(String amount, String currency, String invoiceNo) {
     return 'تم تسجيل استرداد بمبلغ $amount $currency لـ $invoiceNo.';
   }
+
+  @override
+  String get stockTransfersHistoryTitle => 'تحويلات المخزون (المسودات والسجل)';
+
+  @override
+  String get transferNoCol => 'رقم التحويل #';
+
+  @override
+  String get dispatchBtnLabel => 'صرف';
+
+  @override
+  String get receiveBtnLabel => 'استلام';
+
+  @override
+  String transferDispatchedToast(String transferNo) {
+    return 'تم صرف التحويل $transferNo (قيد النقل).';
+  }
+
+  @override
+  String transferReceivedToast(String transferNo) {
+    return 'تم استلام التحويل $transferNo في الوجهة.';
+  }
+
+  @override
+  String get transferTitlePrefix => 'تحويل';
 }

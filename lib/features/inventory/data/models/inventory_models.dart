@@ -486,9 +486,12 @@ class StockTransferLine {
   final int? id;
   final int itemId;
   final String sku;
+  final String? itemSku;
   final String description;
+  final String? itemName;
   final int availableQty;
   final int transferQty;
+  final double quantity;
   final double unitCost;
   final double transferValue;
 
@@ -496,20 +499,28 @@ class StockTransferLine {
     this.id,
     required this.itemId,
     required this.sku,
+    this.itemSku,
     required this.description,
+    this.itemName,
     required this.availableQty,
     required this.transferQty,
+    double? quantity,
     required this.unitCost,
     required this.transferValue,
-  });
+  }) : quantity = quantity ?? 0.0;
+
+  double get effectiveQty => quantity > 0 ? quantity : transferQty.toDouble();
 
   StockTransferLine copyWith({
     int? id,
     int? itemId,
     String? sku,
+    String? itemSku,
     String? description,
+    String? itemName,
     int? availableQty,
     int? transferQty,
+    double? quantity,
     double? unitCost,
     double? transferValue,
   }) {
@@ -519,26 +530,36 @@ class StockTransferLine {
       id: id ?? this.id,
       itemId: itemId ?? this.itemId,
       sku: sku ?? this.sku,
+      itemSku: itemSku ?? this.itemSku,
       description: description ?? this.description,
+      itemName: itemName ?? this.itemName,
       availableQty: availableQty ?? this.availableQty,
       transferQty: finalQty,
+      quantity: quantity ?? this.quantity,
       unitCost: finalCost,
       transferValue: transferValue ?? (finalQty * finalCost),
     );
   }
 
   factory StockTransferLine.fromJson(Map<String, dynamic> json) {
-    final qty = (json['quantity'] as num?)?.toInt() ?? ((json['transferQty'] as num?)?.toInt() ?? 0);
+    final qtyDouble = (json['quantity'] as num?)?.toDouble() ??
+        ((json['transferQty'] as num?)?.toDouble() ?? 0.0);
+    final qty = qtyDouble.toInt();
     final cost = (json['unit_cost'] as num?)?.toDouble() ?? ((json['unitCost'] as num?)?.toDouble() ?? 0.0);
+    final itemSku = json['itemSku'] as String? ?? json['sku'] as String?;
+    final itemName = json['itemName'] as String? ?? json['description'] as String?;
     return StockTransferLine(
       id: json['id'] as int?,
       itemId: json['item_id'] as int? ?? (json['itemId'] as int? ?? 0),
-      sku: json['sku'] as String? ?? '',
-      description: json['description'] as String? ?? '',
+      sku: itemSku ?? '',
+      itemSku: itemSku,
+      description: itemName ?? '',
+      itemName: itemName,
       availableQty: (json['available_qty'] as num?)?.toInt() ?? ((json['availableQty'] as num?)?.toInt() ?? 0),
       transferQty: qty,
+      quantity: qtyDouble,
       unitCost: cost,
-      transferValue: (json['transfer_value'] as num?)?.toDouble() ?? (qty * cost),
+      transferValue: (json['transfer_value'] as num?)?.toDouble() ?? (qtyDouble * cost),
     );
   }
 
@@ -562,8 +583,10 @@ class StockTransfer {
   final String transferDate;
   final int fromWarehouseId;
   final String fromWarehouseCode;
+  final String? fromWarehouseName;
   final int toWarehouseId;
   final String toWarehouseCode;
+  final String? toWarehouseName;
   final String status; // 'DRAFT', 'IN_TRANSIT', 'RECEIVED', 'VOID'
   final String? notes;
   final double totalValue;
@@ -575,8 +598,10 @@ class StockTransfer {
     required this.transferDate,
     required this.fromWarehouseId,
     required this.fromWarehouseCode,
+    this.fromWarehouseName,
     required this.toWarehouseId,
     required this.toWarehouseCode,
+    this.toWarehouseName,
     this.status = 'DRAFT',
     this.notes,
     required this.totalValue,
@@ -590,8 +615,10 @@ class StockTransfer {
       transferDate: json['transfer_date'] as String? ?? (json['transferDate'] as String? ?? ''),
       fromWarehouseId: json['from_warehouse_id'] as int? ?? (json['fromWarehouseId'] as int? ?? 0),
       fromWarehouseCode: json['fromWarehouseCode'] as String? ?? 'DXB-WH',
+      fromWarehouseName: json['fromWarehouseName'] as String?,
       toWarehouseId: json['to_warehouse_id'] as int? ?? (json['toWarehouseId'] as int? ?? 0),
       toWarehouseCode: json['toWarehouseCode'] as String? ?? 'RUH-WH',
+      toWarehouseName: json['toWarehouseName'] as String?,
       status: json['status'] as String? ?? 'DRAFT',
       notes: json['notes'] as String?,
       totalValue: (json['total_value'] as num?)?.toDouble() ?? ((json['totalValue'] as num?)?.toDouble() ?? 0.0),

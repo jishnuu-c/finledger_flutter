@@ -5262,4 +5262,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String refundRecordedMsg(String amount, String currency, String invoiceNo) {
     return 'Refund of $amount $currency recorded for $invoiceNo.';
   }
+
+  @override
+  String get stockTransfersHistoryTitle => 'Stock Transfers (Drafts & History)';
+
+  @override
+  String get transferNoCol => 'TRANSFER #';
+
+  @override
+  String get dispatchBtnLabel => 'Dispatch';
+
+  @override
+  String get receiveBtnLabel => 'Receive';
+
+  @override
+  String transferDispatchedToast(String transferNo) {
+    return 'Transfer $transferNo dispatched (IN_TRANSIT).';
+  }
+
+  @override
+  String transferReceivedToast(String transferNo) {
+    return 'Transfer $transferNo received at destination.';
+  }
+
+  @override
+  String get transferTitlePrefix => 'Transfer';
 }

@@ -3182,5 +3182,25 @@
       "currency": { "type": "String" },
       "invoiceNo": { "type": "String" }
     }
-  }
+  },
+  "stockTransfersHistoryTitle": "Stock Transfers (Drafts & History)",
+  "@stockTransfersHistoryTitle": { "description": "Stock transfers history section title" },
+  "transferNoCol": "TRANSFER #",
+  "@transferNoCol": { "description": "Transfer number column header" },
+  "dispatchBtnLabel": "Dispatch",
+  "@dispatchBtnLabel": { "description": "Dispatch transfer button label" },
+  "receiveBtnLabel": "Receive",
+  "@receiveBtnLabel": { "description": "Receive transfer button label" },
+  "transferDispatchedToast": "Transfer {transferNo} dispatched (IN_TRANSIT).",
+  "@transferDispatchedToast": {
+    "description": "Toast after dispatching existing transfer",
+    "placeholders": { "transferNo": { "type": "String" } }
+  },
+  "transferReceivedToast": "Transfer {transferNo} received at destination.",
+  "@transferReceivedToast": {
+    "description": "Toast after receiving in-transit transfer",
+    "placeholders": { "transferNo": { "type": "String" } }
+  },
+  "transferTitlePrefix": "Transfer",
+  "@transferTitlePrefix": { "description": "Transfer modal title prefix" }
 }

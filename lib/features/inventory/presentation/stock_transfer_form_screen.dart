@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../core/api/dio_client.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../auth/presentation/providers/auth_provider.dart';
 import '../data/models/inventory_models.dart';
 import '../data/services/inventory_service.dart';
 
@@ -33,7 +36,8 @@ class StockTransferFormScreen extends StatefulWidget {
 }
 
 class _StockTransferFormScreenState extends State<StockTransferFormScreen> {
-  late final InventoryService _inventoryService;
+  late InventoryService _inventoryService;
+  bool _serviceInitialized = false;
 
   DateTime _transferDate = DateTime.now();
   int? _fromWarehouseId;
@@ -44,6 +48,8 @@ class _StockTransferFormScreenState extends State<StockTransferFormScreen> {
   List<InventoryItemDetail> _catalogItems = [];
   Map<int, StockBalanceRecord> _sourceBalances = {};
   final List<_TransferLineModel> _lines = [];
+  List<StockTransfer> _transfers = [];
+  int? _actionTransferId;
 
   bool _loading = true;
   bool _saving = false;
@@ -57,10 +63,20 @@ class _StockTransferFormScreenState extends State<StockTransferFormScreen> {
   final NumberFormat _qtyFormat = NumberFormat('#,##0.##', 'en_US');
 
   @override
-  void initState() {
-    super.initState();
-    _inventoryService = widget.inventoryService ?? InventoryService();
-    _loadDependencies();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_serviceInitialized) {
+      _serviceInitialized = true;
+      DioClient? dioClient;
+      try {
+        dioClient = ProviderScope.containerOf(context, listen: false)
+            .read(dioClientProvider);
+      } catch (_) {}
+      _inventoryService =
+          widget.inventoryService ?? InventoryService(dioClient: dioClient);
+      _loadDependencies();
+      _loadTransfers();
+    }
   }
 
   @override
@@ -375,9 +391,457 @@ class _StockTransferFormScreenState extends State<StockTransferFormScreen> {
                       const SizedBox(height: 20),
                       _buildSummaryCard(isMobile),
                     ],
+                    if (_transfers.isNotEmpty) ...[
+                      const SizedBox(height: 20),
+                      _buildTransfersHistoryCard(isMobile),
+                    ],
                   ],
                 ),
               ),
+      ),
+    );
+  }
+
+  Future<void> _loadTransfers() async {
+    try {
+      final list = await _inventoryService.getTransfers(page: 0, size: 20);
+      if (mounted) {
+        setState(() => _transfers = list);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _dispatchExistingTransfer(StockTransfer t) async {
+    final l = context.l10n;
+    setState(() => _actionTransferId = t.id);
+    try {
+      await _inventoryService.dispatchTransferById(t.id);
+      if (!mounted) return;
+      setState(() => _actionTransferId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l.transferDispatchedToast(t.transferNo)),
+          backgroundColor: const Color(0xFF16A34A),
+        ),
+      );
+      await _loadTransfers();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _actionTransferId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
+  Future<void> _receiveExistingTransfer(StockTransfer t) async {
+    final l = context.l10n;
+    setState(() => _actionTransferId = t.id);
+    try {
+      await _inventoryService.receiveTransferById(t.id);
+      if (!mounted) return;
+      setState(() => _actionTransferId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l.transferReceivedToast(t.transferNo)),
+          backgroundColor: const Color(0xFF16A34A),
+        ),
+      );
+      await _loadTransfers();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _actionTransferId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
+  Future<void> _openInspectModal(StockTransfer initial) async {
+    final l = context.l10n;
+    var current = initial;
+    var loadingDetails = true;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (ctx) {
+        var requested = false;
+        return StatefulBuilder(
+          builder: (c, setSt) {
+            if (!requested) {
+              requested = true;
+              _inventoryService.getTransferById(initial.id).then((full) {
+                if (ctx.mounted) {
+                  setSt(() {
+                    current = full;
+                    loadingDetails = false;
+                  });
+                }
+              }).catchError((_) {
+                if (ctx.mounted) {
+                  setSt(() => loadingDetails = false);
+                }
+              });
+            }
+
+            return DraggableScrollableSheet(
+              initialChildSize: 0.7,
+              minChildSize: 0.45,
+              maxChildSize: 0.92,
+              expand: false,
+              builder: (_, scrollCtrl) => Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 10),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${l.transferTitlePrefix} ${current.transferNo}',
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: ListView(
+                      controller: scrollCtrl,
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        Wrap(
+                          spacing: 16,
+                          runSpacing: 10,
+                          children: [
+                            _inspectMeta(l.date, current.transferDate),
+                            _inspectMeta(l.status, current.status),
+                            _inspectMeta(
+                              l.fromWarehouse,
+                              current.fromWarehouseName ??
+                                  '${current.fromWarehouseId}',
+                            ),
+                            _inspectMeta(
+                              l.toWarehouse,
+                              current.toWarehouseName ??
+                                  '${current.toWarehouseId}',
+                            ),
+                          ],
+                        ),
+                        if ((current.notes ?? '').isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            '${l.notes}: ${current.notes}',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF334155),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 14),
+                        if (loadingDetails && current.lines.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.all(24),
+                            child: Center(child: CircularProgressIndicator()),
+                          )
+                        else
+                          ...current.lines.map(
+                            (line) => Card(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        line.itemName?.isNotEmpty == true
+                                            ? line.itemName!
+                                            : (line.itemSku?.isNotEmpty == true
+                                                ? line.itemSku!
+                                                : (line.description.isNotEmpty
+                                                    ? line.description
+                                                    : '#${line.itemId}')),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13.5,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          '${l.transferQty}: ${_currency4Format.format(line.effectiveQty)}',
+                                          style: const TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        Text(
+                                          '${l.unitCost}: ${_currency4Format.format(line.unitCost)}',
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: Color(0xFF64748B),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _inspectMeta(String label, String value) {
+    return SizedBox(
+      width: 160,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF0F172A),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTransfersHistoryCard(bool isMobile) {
+    final l = context.l10n;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: _cardDecoration,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.stockTransfersHistoryTitle,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (isMobile)
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: _transfers.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (_, i) {
+                final t = _transfers[i];
+                return Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              t.transferNo,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                                color: Color(0xFF0F172A),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE2E8F0),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              t.status,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        t.transferDate,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF64748B),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${t.fromWarehouseName ?? t.fromWarehouseId} → ${t.toWarehouseName ?? t.toWarehouseId}',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: Color(0xFF334155),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          OutlinedButton(
+                            onPressed: () => _openInspectModal(t),
+                            child: Text(l.inspectLabel),
+                          ),
+                          if (t.status == 'DRAFT')
+                            FilledButton(
+                              onPressed: _actionTransferId == t.id
+                                  ? null
+                                  : () => _dispatchExistingTransfer(t),
+                              child: Text(l.dispatchBtnLabel),
+                            ),
+                          if (t.status == 'IN_TRANSIT')
+                            FilledButton(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xFF16A34A),
+                              ),
+                              onPressed: _actionTransferId == t.id
+                                  ? null
+                                  : () => _receiveExistingTransfer(t),
+                              child: Text(l.receiveBtnLabel),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              },
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                headingRowColor:
+                    WidgetStateProperty.all(const Color(0xFFF8FAFC)),
+                columns: [
+                  DataColumn(label: Text(l.transferNoCol)),
+                  DataColumn(label: Text(l.date.toUpperCase())),
+                  DataColumn(label: Text(l.fromWarehouse.toUpperCase())),
+                  DataColumn(label: Text(l.toWarehouse.toUpperCase())),
+                  DataColumn(label: Text(l.status.toUpperCase())),
+                  DataColumn(label: Text(l.actions.toUpperCase())),
+                ],
+                rows: _transfers.map((t) {
+                  return DataRow(
+                    cells: [
+                      DataCell(
+                        Text(
+                          t.transferNo,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      DataCell(Text(t.transferDate)),
+                      DataCell(
+                        Text(t.fromWarehouseName ?? '${t.fromWarehouseId}'),
+                      ),
+                      DataCell(
+                        Text(t.toWarehouseName ?? '${t.toWarehouseId}'),
+                      ),
+                      DataCell(
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            t.status,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      DataCell(
+                        Wrap(
+                          spacing: 6,
+                          children: [
+                            OutlinedButton(
+                              onPressed: () => _openInspectModal(t),
+                              child: Text(l.inspectLabel),
+                            ),
+                            if (t.status == 'DRAFT')
+                              FilledButton(
+                                onPressed: _actionTransferId == t.id
+                                    ? null
+                                    : () => _dispatchExistingTransfer(t),
+                                child: Text(l.dispatchBtnLabel),
+                              ),
+                            if (t.status == 'IN_TRANSIT')
+                              FilledButton(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: const Color(0xFF16A34A),
+                                ),
+                                onPressed: _actionTransferId == t.id
+                                    ? null
+                                    : () => _receiveExistingTransfer(t),
+                                child: Text(l.receiveBtnLabel),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                }).toList(),
+              ),
+            ),
+        ],
       ),
     );
   }

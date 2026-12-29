@@ -1688,5 +1688,12 @@
   "refundCreditNoteTitle": "استرداد إشعار دائن",
   "refundDateLabel": "تاريخ الاسترداد",
   "refundAmountLabel": "مبلغ الاسترداد",
-  "refundRecordedMsg": "تم تسجيل استرداد بمبلغ {amount} {currency} لـ {invoiceNo}."
+  "refundRecordedMsg": "تم تسجيل استرداد بمبلغ {amount} {currency} لـ {invoiceNo}.",
+  "stockTransfersHistoryTitle": "تحويلات المخزون (المسودات والسجل)",
+  "transferNoCol": "رقم التحويل #",
+  "dispatchBtnLabel": "صرف",
+  "receiveBtnLabel": "استلام",
+  "transferDispatchedToast": "تم صرف التحويل {transferNo} (قيد النقل).",
+  "transferReceivedToast": "تم استلام التحويل {transferNo} في الوجهة.",
+  "transferTitlePrefix": "تحويل"
 }

@@ -10107,6 +10107,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refund of {amount} {currency} recorded for {invoiceNo}.'**
   String refundRecordedMsg(String amount, String currency, String invoiceNo);
+
+  /// Stock transfers history section title
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Transfers (Drafts & History)'**
+  String get stockTransfersHistoryTitle;
+
+  /// Transfer number column header
+  ///
+  /// In en, this message translates to:
+  /// **'TRANSFER #'**
+  String get transferNoCol;
+
+  /// Dispatch transfer button label
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch'**
+  String get dispatchBtnLabel;
+
+  /// Receive transfer button label
+  ///
+  /// In en, this message translates to:
+  /// **'Receive'**
+  String get receiveBtnLabel;
+
+  /// Toast after dispatching existing transfer
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer {transferNo} dispatched (IN_TRANSIT).'**
+  String transferDispatchedToast(String transferNo);
+
+  /// Toast after receiving in-transit transfer
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer {transferNo} received at destination.'**
+  String transferReceivedToast(String transferNo);
+
+  /// Transfer modal title prefix
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get transferTitlePrefix;
 }
 
 class _AppLocalizationsDelegate

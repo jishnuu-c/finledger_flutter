@@ -1688,5 +1688,12 @@
   "refundCreditNoteTitle": "क्रेडिट नोट रिफंड",
   "refundDateLabel": "रिफंड तिथि",
   "refundAmountLabel": "रिफंड राशि",
-  "refundRecordedMsg": "{invoiceNo} के लिए {amount} {currency} का रिफंड दर्ज किया गया।"
+  "refundRecordedMsg": "{invoiceNo} के लिए {amount} {currency} का रिफंड दर्ज किया गया।",
+  "stockTransfersHistoryTitle": "स्टॉक ट्रांसफर (ड्राफ्ट और इतिहास)",
+  "transferNoCol": "ट्रांसफर #",
+  "dispatchBtnLabel": "प्रेषित करें",
+  "receiveBtnLabel": "प्राप्त करें",
+  "transferDispatchedToast": "ट्रांसफर {transferNo} प्रेषित (IN_TRANSIT)।",
+  "transferReceivedToast": "ट्रांसफर {transferNo} गंतव्य पर प्राप्त हुआ।",
+  "transferTitlePrefix": "ट्रांसफर"
 }
