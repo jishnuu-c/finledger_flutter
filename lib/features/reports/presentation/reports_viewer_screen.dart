@@ -269,6 +269,10 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    try {
+      ref.watch(localeNotifierProvider);
+    } catch (_) {}
+
     final currentConfig = ReportService.availableReports.firstWhere(
       (r) => r.code == _currentReportCode,
       orElse: () => ReportService.availableReports.first,
@@ -333,8 +337,37 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
     );
   }
 
+  String _localizedReportTitle(
+    BuildContext context,
+    String code,
+    String fallback,
+  ) {
+    final l10n = context.l10n;
+    switch (ReportService.normalizeCode(code)) {
+      case 'pnl':
+        return l10n.navProfitLossLabel;
+      case 'balance-sheet':
+        return l10n.balanceSheet;
+      case 'vat-return':
+        return l10n.vatReturn;
+      case 'stock-valuation':
+        return l10n.stockValuationTitle;
+      case 'trial-balance':
+        return l10n.trialBalance;
+      case 'general-ledger':
+        return l10n.generalLedgerEnquiry;
+      default:
+        return fallback;
+    }
+  }
+
   Widget _buildHeader(ReportTypeConfig config) {
     final l10n = context.l10n;
+    final localizedTitle = _localizedReportTitle(
+      context,
+      config.code,
+      config.title,
+    );
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -376,7 +409,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                   style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
                 ),
                 Text(
-                  config.title,
+                  localizedTitle,
                   style: const TextStyle(
                     fontSize: 13,
                     color: Color(0xFF0F172A),
@@ -387,7 +420,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              config.title,
+              localizedTitle,
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
@@ -436,7 +469,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                         (r) => DropdownMenuItem<String>(
                           value: r.code,
                           child: Text(
-                            r.title,
+                            _localizedReportTitle(context, r.code, r.title),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -898,12 +931,20 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
     );
   }
 
+  String _resolveBaseCurrency() {
+    try {
+      final c = ref.watch(authNotifierProvider).user?.company.currency;
+      if (c != null && c.isNotEmpty) return c;
+    } catch (_) {}
+    return 'AED';
+  }
+
   FinancialReportData _localizeReportData(
     BuildContext context,
     FinancialReportData data,
   ) {
     final l10n = context.l10n;
-    const currency = 'AED';
+    final currency = _resolveBaseCurrency();
 
     if (data.reportCode == 'stock-valuation') {
       final selectedWarehouse = _warehouses
@@ -978,7 +1019,189 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                                   _currencyFormat.format(r.currentAmount),
                               ],
                             )
-                          : r,
+                          : (r.cells != null && r.cells!.length >= 7)
+                              ? ReportRow(
+                                  accountId: r.accountId,
+                                  accountCode: r.accountCode,
+                                  accountName: r.accountName,
+                                  currentAmount: r.currentAmount,
+                                  comparativeAmount: r.comparativeAmount,
+                                  changePercentage: r.changePercentage,
+                                  isSectionHeader: r.isSectionHeader,
+                                  isTotal: r.isTotal,
+                                  isMajor: r.isMajor,
+                                  isHighlight: r.isHighlight,
+                                  hideCurrentAmount: r.hideCurrentAmount,
+                                  showDashForComparative:
+                                      r.showDashForComparative,
+                                  indentLevel: r.indentLevel,
+                                  cells: [
+                                    r.cells![0],
+                                    r.cells![1],
+                                    r.cells![2] == 'General'
+                                        ? l10n.uncategorized
+                                        : r.cells![2],
+                                    r.cells![3] == 'All Warehouses'
+                                        ? l10n.allWarehousesLabel
+                                        : r.cells![3],
+                                    r.cells![4],
+                                    r.cells![5],
+                                    r.cells![6],
+                                  ],
+                                )
+                              : r,
+                    )
+                    .toList(),
+              ),
+            )
+            .toList(),
+      );
+    }
+
+    if (data.reportCode == 'pnl') {
+      String mapPnlLabel(String label) {
+        switch (label) {
+          case 'OPERATING REVENUE':
+          case 'Revenue':
+          case 'Operating Revenue':
+            return l10n.operatingRevenueSection;
+          case 'Total Revenue':
+            return l10n.totalRevenueRow;
+          case 'COST OF GOODS SOLD':
+          case 'Cost of Goods Sold':
+            return l10n.cogsSection;
+          case 'Total Cost of Goods Sold':
+            return l10n.totalCogsRow;
+          case 'Gross Profit':
+            return l10n.grossProfitRow;
+          case 'OPERATING EXPENSES':
+          case 'Operating Expenses':
+            return l10n.operatingExpensesSection;
+          case 'Total Operating Expenses':
+            return l10n.totalOperatingExpensesRow;
+          case 'Net Profit / (Loss)':
+            return l10n.netProfitLossRow;
+          default:
+            return label;
+        }
+      }
+
+      return FinancialReportData(
+        reportCode: data.reportCode,
+        companyName: data.companyName,
+        reportTitle: l10n.statementOfProfitOrLossTitle,
+        periodDescription: l10n.filterPeriodLabel(_fromDate, _toDate),
+        boxColumnHeader: data.boxColumnHeader,
+        accountColumnHeader: l10n.colAccount,
+        currentColumnHeader: l10n.currentPeriodCol(currency),
+        comparativeColumnHeader: l10n.priorPeriodCol(currency),
+        showComparative: data.showComparative,
+        isBalanced: data.isBalanced,
+        statusBannerText: data.statusBannerText,
+        customColumns: data.customColumns,
+        sections: data.sections
+            .map(
+              (s) => ReportSection(
+                title: mapPnlLabel(s.title),
+                rows: s.rows
+                    .map(
+                      (r) => ReportRow(
+                        accountId: r.accountId,
+                        accountCode: r.accountCode,
+                        accountName: mapPnlLabel(r.accountName),
+                        currentAmount: r.currentAmount,
+                        comparativeAmount: r.comparativeAmount,
+                        changePercentage: r.changePercentage,
+                        isSectionHeader: r.isSectionHeader,
+                        isTotal: r.isTotal,
+                        isMajor: r.isMajor,
+                        isHighlight: r.isHighlight,
+                        hideCurrentAmount: r.hideCurrentAmount,
+                        showDashForComparative: r.showDashForComparative,
+                        indentLevel: r.indentLevel,
+                        cells: r.cells,
+                      ),
+                    )
+                    .toList(),
+              ),
+            )
+            .toList(),
+      );
+    }
+
+    if (data.reportCode == 'balance-sheet') {
+      String mapBsLabel(String label) {
+        switch (label) {
+          case 'Current Assets':
+            return l10n.currentAssetsSection;
+          case 'Total Current Assets':
+            return l10n.totalCurrentAssetsRow;
+          case 'Non-Current Assets':
+            return l10n.nonCurrentAssetsSection;
+          case 'Total Non-Current Assets':
+            return l10n.totalNonCurrentAssetsRow;
+          case 'Total Assets':
+            return l10n.totalAssetsRow;
+          case 'Current Liabilities':
+            return l10n.currentLiabilitiesSection;
+          case 'Total Current Liabilities':
+            return l10n.totalCurrentLiabilitiesRow;
+          case 'Non-Current Liabilities':
+            return l10n.nonCurrentLiabilitiesSection;
+          case 'Total Non-Current Liabilities':
+            return l10n.totalNonCurrentLiabilitiesRow;
+          case 'EQUITY & RESERVES':
+            return l10n.equityReservesSection;
+          case 'Retained Earnings':
+            return l10n.retainedEarningsRow;
+          case 'Net Income Year-To-Date':
+            return l10n.netIncomeYtdRow;
+          case 'Total Equity':
+            return l10n.totalEquityRow;
+          case 'Total Liabilities & Equity':
+            return l10n.totalLiabilitiesEquityRow;
+          default:
+            return label;
+        }
+      }
+
+      return FinancialReportData(
+        reportCode: data.reportCode,
+        companyName: data.companyName,
+        reportTitle: l10n.balanceSheetTitle,
+        periodDescription: l10n.asOfDateCurrencySubtitle(_asOfDate, currency),
+        boxColumnHeader: data.boxColumnHeader,
+        accountColumnHeader: l10n.classificationAccountCol,
+        currentColumnHeader: l10n.balanceCurrencyCol(currency),
+        comparativeColumnHeader: data.comparativeColumnHeader,
+        showComparative: data.showComparative,
+        isBalanced: data.isBalanced,
+        statusBannerText: (data.isBalanced ?? true)
+            ? l10n.bsBalancedBanner
+            : l10n.bsImbalancedBanner,
+        customColumns: data.customColumns,
+        sections: data.sections
+            .map(
+              (s) => ReportSection(
+                title: mapBsLabel(s.title),
+                rows: s.rows
+                    .map(
+                      (r) => ReportRow(
+                        accountId: r.accountId,
+                        accountCode: r.accountCode,
+                        accountName: mapBsLabel(r.accountName),
+                        currentAmount: r.currentAmount,
+                        comparativeAmount: r.comparativeAmount,
+                        changePercentage: r.changePercentage,
+                        isSectionHeader: r.isSectionHeader,
+                        isTotal: r.isTotal,
+                        isMajor: r.isMajor,
+                        isHighlight: r.isHighlight,
+                        hideCurrentAmount: r.hideCurrentAmount,
+                        showDashForComparative: r.showDashForComparative,
+                        indentLevel: r.indentLevel,
+                        cells: r.cells,
+                      ),
                     )
                     .toList(),
               ),
@@ -1016,6 +1239,14 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
       }
     }
 
+    String mapBoxCode(String? code) {
+      if (code == null || code.isEmpty) return '';
+      if (code.startsWith('Box ')) {
+        return '${l10n.vatBoxPrefix} ${code.substring(4)}';
+      }
+      return code;
+    }
+
     return FinancialReportData(
       reportCode: data.reportCode,
       companyName: data.companyName,
@@ -1037,7 +1268,7 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                   .map(
                     (r) => ReportRow(
                       accountId: r.accountId,
-                      accountCode: r.accountCode,
+                      accountCode: mapBoxCode(r.accountCode),
                       accountName: mapLabel(r.accountName),
                       currentAmount: r.currentAmount,
                       comparativeAmount: r.comparativeAmount,
@@ -1595,12 +1826,12 @@ class _ReportsViewerScreenState extends ConsumerState<ReportsViewerScreen> {
                             ),
                           ),
                         ),
-                        const Expanded(
+                        Expanded(
                           flex: 1,
                           child: Text(
-                            'Change %',
+                            context.l10n.changePctCol,
                             textAlign: TextAlign.end,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: Color(0xFF475569),

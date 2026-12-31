@@ -78,11 +78,13 @@ class CompanyProfile {
   final int id;
   final String code;
   final String legalName;
+  final String? legalNameAr;
   final String? trn;
   final String countryCode;
   final String baseCurrency;
   final int fiscalYearStartMonth;
   final String? address;
+  final String? addressAr;
   final String? email;
   final String? phone;
   final String? logoPath;
@@ -99,11 +101,13 @@ class CompanyProfile {
     this.id = 0,
     this.code = '',
     required this.legalName,
+    this.legalNameAr,
     this.trn,
     this.countryCode = 'AE',
     this.baseCurrency = 'AED',
     this.fiscalYearStartMonth = 1,
     this.address,
+    this.addressAr,
     this.email,
     this.phone,
     this.logoPath,
@@ -124,12 +128,14 @@ class CompanyProfile {
       legalName: json['legalName'] as String? ??
           json['companyName'] as String? ??
           '',
+      legalNameAr: json['legalNameAr'] as String?,
       trn: json['trn'] as String?,
       countryCode: json['countryCode'] as String? ?? 'AE',
       baseCurrency: json['baseCurrency'] as String? ?? 'AED',
       fiscalYearStartMonth:
           (json['fiscalYearStartMonth'] as num?)?.toInt() ?? 1,
       address: json['address'] as String?,
+      addressAr: json['addressAr'] as String?,
       email: json['email'] as String?,
       phone: json['phone'] as String?,
       logoPath: json['logoPath'] as String?,
@@ -147,11 +153,13 @@ class CompanyProfile {
 
 class CompanyUpdateRequest {
   final String legalName;
+  final String? legalNameAr;
   final String? trn;
   final String countryCode;
   final String baseCurrency;
   final int fiscalYearStartMonth;
   final String? address;
+  final String? addressAr;
   final String? email;
   final String? phone;
   final bool allowNegativeStock;
@@ -166,11 +174,13 @@ class CompanyUpdateRequest {
 
   const CompanyUpdateRequest({
     required this.legalName,
+    this.legalNameAr,
     this.trn,
     required this.countryCode,
     required this.baseCurrency,
     required this.fiscalYearStartMonth,
     this.address,
+    this.addressAr,
     this.email,
     this.phone,
     this.allowNegativeStock = false,
@@ -186,12 +196,16 @@ class CompanyUpdateRequest {
 
   Map<String, dynamic> toJson() => {
         'legalName': legalName.trim(),
+        if (legalNameAr != null && legalNameAr!.trim().isNotEmpty)
+          'legalNameAr': legalNameAr!.trim(),
         if (trn != null && trn!.trim().isNotEmpty) 'trn': trn!.trim(),
         'countryCode': countryCode,
         'baseCurrency': baseCurrency,
         'fiscalYearStartMonth': fiscalYearStartMonth,
         if (address != null && address!.trim().isNotEmpty)
           'address': address!.trim(),
+        if (addressAr != null && addressAr!.trim().isNotEmpty)
+          'addressAr': addressAr!.trim(),
         if (email != null && email!.trim().isNotEmpty) 'email': email!.trim(),
         if (phone != null && phone!.trim().isNotEmpty) 'phone': phone!.trim(),
         'allowNegativeStock': allowNegativeStock,

@@ -5293,4 +5293,227 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get transferTitlePrefix => 'ट्रांसफर';
+
+  @override
+  String get noSubmittedForApprovalMsg =>
+      'अनुमोदन के लिए कोई सबमिट किया गया व्यय चयनित नहीं है।';
+
+  @override
+  String expensesApprovedCountMsg(int count) {
+    return '$count व्यय स्वीकृत किए गए।';
+  }
+
+  @override
+  String rejectClaimsPromptMsg(int count) {
+    return 'कृपया $count व्यय दावे को अस्वीकार करने का कारण बताएं। कर्मचारी को संशोधन या रद्द करने के लिए सूचित किया जाएगा।';
+  }
+
+  @override
+  String expensesRejectedCountMsg(int count) {
+    return '$count व्यय अस्वीकार किए गए।';
+  }
+
+  @override
+  String get noApprovedForReimburseMsg =>
+      'प्रतिपूर्ति के लिए कोई स्वीकृत कर्मचारी दावा चयनित नहीं है।';
+
+  @override
+  String reimburseClaimsPromptMsg(int count) {
+    return 'आप $count स्वीकृत दावों के लिए प्रतिपूर्ति संसाधित कर रहे हैं। कर्मचारी देय शेष को साफ़ करने के लिए भुगतान जर्नल प्रविष्टि बनाई जाएगी।';
+  }
+
+  @override
+  String reimbursedClaimsTotalMsg(int count, String total) {
+    return '$count दावों की प्रतिपूर्ति की गई (कुल: $total)';
+  }
+
+  @override
+  String get failedReimbursementMsg => 'प्रतिपूर्ति संसाधित करने में विफल।';
+
+  @override
+  String get companyExpenseFallback => 'कंपनी व्यय';
+
+  @override
+  String get noSubmittedForRejectionMsg =>
+      'अस्वीकृति के लिए कोई सबमिट किया गया व्यय चयनित नहीं है।';
+
+  @override
+  String get paidFromPrefix => 'भुगतान स्रोत';
+
+  @override
+  String get expenseClaimPrefix => 'व्यय दावा';
+
+  @override
+  String get companyPaidLabel => '🏢 कंपनी द्वारा भुगतान';
+
+  @override
+  String get employeeReimbursableLabel => '👤 कर्मचारी प्रतिपूर्ति योग्य';
+
+  @override
+  String get payeeAccountLabel => 'भुगतानकर्ता / खाता';
+
+  @override
+  String get journalEntryTitleLabel => 'जर्नल प्रविष्टि';
+
+  @override
+  String get pendingApprovalLabel => 'अनुमोदन लंबित';
+
+  @override
+  String get missingReceiptPolicyWarning =>
+      '⚠️ रसीद अनुपस्थित: इस दावे में ऐसी व्यय श्रेणियाँ हैं जिनके लिए कंपनी नीति के अनुसार रसीद संलग्न करना आवश्यक है।';
+
+  @override
+  String get rejectionReasonPrefix => '✕ अस्वीकृति कारण';
+
+  @override
+  String get expenseItemsTitle => 'व्यय आइटम';
+
+  @override
+  String get billableTag => 'बिल योग्य';
+
+  @override
+  String netVatBreakdown(String net, String vat) {
+    return 'शुद्ध $net + वैट $vat';
+  }
+
+  @override
+  String get noReceiptsAttachedMsg => 'इस दावे के साथ कोई रसीद संलग्न नहीं है।';
+
+  @override
+  String get legalNameArLabel => 'कानूनी नाम (अरबी)';
+
+  @override
+  String get legalNameArHint => 'الاسم القانوني للشركة';
+
+  @override
+  String get registeredAddressArLabel => 'पंजीकृत पता (अरबी)';
+
+  @override
+  String get registeredAddressArHint => 'الرياض، حي العليا، طريق الملك فهد';
+
+  @override
+  String get statementOfProfitOrLossTitle => 'लाभ और हानि विवरण';
+
+  @override
+  String get operatingRevenueSection => 'परिचालन राजस्व';
+
+  @override
+  String get totalRevenueRow => 'कुल राजस्व';
+
+  @override
+  String get cogsSection => 'बेचे गए माल की लागत';
+
+  @override
+  String get totalCogsRow => 'बेचे गए माल की कुल लागत';
+
+  @override
+  String get grossProfitRow => 'सकल लाभ';
+
+  @override
+  String get operatingExpensesSection => 'परिचालन व्यय';
+
+  @override
+  String get totalOperatingExpensesRow => 'कुल परिचालन व्यय';
+
+  @override
+  String get netProfitLossRow => 'शुद्ध लाभ / (हानि)';
+
+  @override
+  String currentPeriodCol(String currency) {
+    return 'वर्तमान अवधि ($currency)';
+  }
+
+  @override
+  String priorPeriodCol(String currency) {
+    return 'पिछली अवधि ($currency)';
+  }
+
+  @override
+  String get changePctCol => 'परिवर्तन %';
+
+  @override
+  String get balanceSheetTitle => 'वित्तीय स्थिति विवरण (बैलेंस शीट)';
+
+  @override
+  String asOfDateCurrencySubtitle(String date, String currency) {
+    return 'दिनांक तक: $date ($currency)';
+  }
+
+  @override
+  String get classificationAccountCol => 'वर्गीकरण और खाता';
+
+  @override
+  String balanceCurrencyCol(String currency) {
+    return 'शेष ($currency)';
+  }
+
+  @override
+  String get bsBalancedBanner =>
+      '✓ वित्तीय स्थिति विवरण संतुलित है (संपत्ति = देयताएं + इक्विटी)';
+
+  @override
+  String get bsImbalancedBanner => '⚠ बैलेंस शीट में असंतुलन पाया गया';
+
+  @override
+  String get currentAssetsSection => 'चालू संपत्तियां';
+
+  @override
+  String get totalCurrentAssetsRow => 'कुल चालू संपत्तियां';
+
+  @override
+  String get nonCurrentAssetsSection => 'गैर-चालू संपत्तियां';
+
+  @override
+  String get totalNonCurrentAssetsRow => 'कुल गैर-चालू संपत्तियां';
+
+  @override
+  String get totalAssetsRow => 'कुल संपत्तियां';
+
+  @override
+  String get currentLiabilitiesSection => 'चालू देयताएं';
+
+  @override
+  String get totalCurrentLiabilitiesRow => 'कुल चालू देयताएं';
+
+  @override
+  String get nonCurrentLiabilitiesSection => 'गैर-चालू देयताएं';
+
+  @override
+  String get totalNonCurrentLiabilitiesRow => 'कुल गैर-चालू देयताएं';
+
+  @override
+  String get equityReservesSection => 'इक्विटी और रिजर्व';
+
+  @override
+  String get retainedEarningsRow => 'प्रतिधारित आय';
+
+  @override
+  String get netIncomeYtdRow => 'वर्ष-दर-तिथि शुद्ध आय';
+
+  @override
+  String get totalEquityRow => 'कुल इक्विटी';
+
+  @override
+  String get totalLiabilitiesEquityRow => 'कुल देयताएं और इक्विटी';
+
+  @override
+  String get vatBoxPrefix => 'बॉक्स';
+
+  @override
+  String get returnDnBtn => 'वापसी / DN';
+
+  @override
+  String get awaitingApprovalSub => 'अनुमोदन प्रतीक्षित';
+
+  @override
+  String get openVendorBalancesSub => 'बकाया विक्रेता शेष';
+
+  @override
+  String get pastDueTermsSub => 'देय तिथि समाप्त';
+
+  @override
+  String get monthlyDisbursementsSub => 'मासिक भुगतान';
+
+  @override
+  String get refundDebitNoteTitle => 'डेबिट नोट रिफंड';
 }

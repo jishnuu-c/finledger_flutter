@@ -90,6 +90,56 @@ class BillService {
       throw Exception(extractPurchaseApiError(e));
     }
   }
+
+  Future<List<Map<String, dynamic>>> getBankAccounts() async {
+    try {
+      final response = await dioClient.dio.get(
+        Endpoints.bankAccounts,
+        queryParameters: {'activeOnly': true},
+      );
+      final raw = response.data;
+      if (raw is List) {
+        return raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      }
+      if (raw is Map && raw['content'] is List) {
+        return (raw['content'] as List)
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
+      return const [];
+    } catch (e) {
+      throw Exception(extractPurchaseApiError(e));
+    }
+  }
+
+  Future<Bill> refundDebitNote(
+    int id, {
+    required int bankAccountId,
+    required String refundDate,
+    required double amount,
+    required String paymentMethod,
+    String? reference,
+    String? notes,
+  }) async {
+    try {
+      final response = await dioClient.dio.post<Map<String, dynamic>>(
+        '${Endpoints.bills}/$id/refund',
+        data: {
+          'bankAccountId': bankAccountId,
+          'refundDate': refundDate,
+          'amount': amount,
+          'paymentMethod': paymentMethod,
+          if (reference != null && reference.trim().isNotEmpty)
+            'reference': reference.trim(),
+          if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+        },
+      );
+      return Bill.fromJson(response.data ?? const {});
+    } catch (e) {
+      throw Exception(extractPurchaseApiError(e));
+    }
+  }
 }
 
 final billServiceProvider = Provider<BillService>((ref) {

@@ -334,7 +334,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
         .where((e) => _selectedIds.contains(e.id) && e.status == 'SUBMITTED')
         .toList();
     if (eligible.isEmpty) {
-      _showSnack('No SUBMITTED expenses selected for approval.', isError: true);
+      _showSnack(context.l10n.noSubmittedForApprovalMsg, isError: true);
       return;
     }
 
@@ -356,7 +356,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
     }
     if (!mounted) return;
     setState(() => _selectedIds.clear());
-    _showSnack('$count expense(s) approved.', isError: false);
+    _showSnack(context.l10n.expensesApprovedCountMsg(count), isError: false);
   }
 
   Future<void> _promptReject(List<int> targetIds) async {
@@ -383,7 +383,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Please provide a reason for rejecting ${targetIds.length} expense claim(s). The employee will be notified to revise or cancel the claim.',
+                l.rejectClaimsPromptMsg(targetIds.length),
                 style: const TextStyle(fontSize: 13, color: Color(0xFF475569)),
               ),
               const SizedBox(height: 14),
@@ -460,7 +460,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
     }
     if (!mounted) return;
     setState(() => _selectedIds.clear());
-    _showSnack('$count expense(s) rejected.', isError: false);
+    _showSnack(context.l10n.expensesRejectedCountMsg(count), isError: false);
   }
 
   Future<void> _promptReimburse() async {
@@ -474,7 +474,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
         .toList();
     if (eligible.isEmpty) {
       _showSnack(
-        'No approved employee claims selected for reimbursement.',
+        context.l10n.noApprovedForReimburseMsg,
         isError: true,
       );
       return;
@@ -506,7 +506,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'You are processing reimbursement for ${eligible.length} approved claim(s). A payment journal entry will be generated to clear the employee payable balance.',
+                  l.reimburseClaimsPromptMsg(eligible.length),
                   style: const TextStyle(
                     fontSize: 13,
                     color: Color(0xFF475569),
@@ -628,17 +628,20 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
         paymentDate: _apiDateFormat.format(payDate),
       );
       if (!mounted) return;
-      final count = res['processedCount'] ?? eligible.length;
+      final count = (res['processedCount'] as num?)?.toInt() ?? eligible.length;
       final total = (res['totalAmount'] as num?)?.toDouble() ?? 0.0;
       setState(() => _selectedIds.clear());
       _showSnack(
-        'Reimbursed $count claims (Total: ${_resolveBaseCurrency()} ${total.toStringAsFixed(2)})',
+        l.reimbursedClaimsTotalMsg(
+          count,
+          '${_resolveBaseCurrency()} ${total.toStringAsFixed(2)}',
+        ),
         isError: false,
       );
       _loadExpenses();
     } catch (_) {
       if (!mounted) return;
-      _showSnack('Failed to process reimbursement.', isError: true);
+      _showSnack(l.failedReimbursementMsg, isError: true);
     }
   }
 
@@ -677,7 +680,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            'Expense Claim: ${exp.expenseNo}',
+                            '${l.expenseClaimPrefix}: ${exp.expenseNo}',
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -722,22 +725,22 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                             _DetailMeta(
                               label: l.paymentMethod,
                               value: exp.paidBy == 'COMPANY'
-                                  ? '🏢 Company Paid'
-                                  : '👤 Employee Reimbursable',
+                                  ? l.companyPaidLabel
+                                  : l.employeeReimbursableLabel,
                             ),
                             _DetailMeta(
                               label: exp.paidBy == 'EMPLOYEE'
                                   ? l.claimant
-                                  : 'Payee / Account',
+                                  : l.payeeAccountLabel,
                               value: exp.paidBy == 'EMPLOYEE'
                                   ? exp.employeeName
                                   : (exp.bankAccountName ??
                                         exp.payeeName ??
-                                        'Company Expense'),
+                                        l.companyExpenseFallback),
                             ),
                             _DetailMeta(
-                              label: 'Journal Entry',
-                              value: exp.journalEntryNo ?? 'Pending Approval',
+                              label: l.journalEntryTitleLabel,
+                              value: exp.journalEntryNo ?? l.pendingApprovalLabel,
                             ),
                           ],
                         ),
@@ -752,9 +755,9 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: const Color(0xFFFDE68A)),
                           ),
-                          child: const Text(
-                            '⚠️ Missing Receipt: This claim contains expense categories that require a receipt attachment according to corporate policy.',
-                            style: TextStyle(
+                          child: Text(
+                            l.missingReceiptPolicyWarning,
+                            style: const TextStyle(
                               fontSize: 12.5,
                               color: Color(0xFF92400E),
                             ),
@@ -773,7 +776,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                             border: Border.all(color: const Color(0xFFFECACA)),
                           ),
                           child: Text(
-                            '✕ Rejection Reason: ${exp.rejectionReason}',
+                            '${l.rejectionReasonPrefix}: ${exp.rejectionReason}',
                             style: const TextStyle(
                               fontSize: 12.5,
                               color: Color(0xFF991B1B),
@@ -783,9 +786,9 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                       ],
 
                       const SizedBox(height: 18),
-                      const Text(
-                        'Expense Items',
-                        style: TextStyle(
+                      Text(
+                        l.expenseItemsTitle,
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: Color(0xFF1E293B),
@@ -852,9 +855,9 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                                               borderRadius:
                                                   BorderRadius.circular(3),
                                             ),
-                                            child: const Text(
-                                              'Billable',
-                                              style: TextStyle(
+                                            child: Text(
+                                              l.billableTag,
+                                              style: const TextStyle(
                                                 fontSize: 10.5,
                                                 fontWeight: FontWeight.w600,
                                                 color: Color(0xFFB45309),
@@ -886,7 +889,10 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                                     ),
                                   ),
                                   Text(
-                                    'Net ${_currencyFormat.format(line.amount)} + VAT ${_currencyFormat.format(line.taxAmount)}',
+                                    l.netVatBreakdown(
+                                      _currencyFormat.format(line.amount),
+                                      _currencyFormat.format(line.taxAmount),
+                                    ),
                                     style: const TextStyle(
                                       fontSize: 11,
                                       color: Color(0xFF64748B),
@@ -939,9 +945,9 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                       ),
                       const SizedBox(height: 8),
                       if (exp.attachments.isEmpty)
-                        const Text(
-                          'No receipts attached to this claim.',
-                          style: TextStyle(
+                        Text(
+                          l.noReceiptsAttachedMsg,
+                          style: const TextStyle(
                             fontSize: 12.5,
                             color: Color(0xFF64748B),
                           ),
@@ -1649,7 +1655,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                         .toList();
                     if (eligible.isEmpty) {
                       _showSnack(
-                        'No SUBMITTED expenses selected for rejection.',
+                        l.noSubmittedForRejectionMsg,
                         isError: true,
                       );
                       return;
@@ -2006,7 +2012,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                       ? (exp.employeeName.isNotEmpty
                             ? exp.employeeName
                             : 'Staff')
-                      : (exp.payeeName ?? 'Company Expense'),
+                      : (exp.payeeName ?? context.l10n.companyExpenseFallback),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -2017,7 +2023,7 @@ class _ExpensesListScreenState extends ConsumerState<ExpensesListScreen> {
                 if (exp.bankAccountName != null &&
                     exp.bankAccountName!.isNotEmpty)
                   Text(
-                    'Paid from: ${exp.bankAccountName}',
+                    '${context.l10n.paidFromPrefix}: ${exp.bankAccountName}',
                     style: const TextStyle(
                       fontSize: 11.5,
                       color: Color(0xFF64748B),

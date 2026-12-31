@@ -10149,6 +10149,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transfer'**
   String get transferTitlePrefix;
+
+  /// Warning when bulk approving with no submitted items
+  ///
+  /// In en, this message translates to:
+  /// **'No SUBMITTED expenses selected for approval.'**
+  String get noSubmittedForApprovalMsg;
+
+  /// Success message after bulk approving expenses
+  ///
+  /// In en, this message translates to:
+  /// **'{count} expense(s) approved.'**
+  String expensesApprovedCountMsg(int count);
+
+  /// Prompt in reject expense modal
+  ///
+  /// In en, this message translates to:
+  /// **'Please provide a reason for rejecting {count} expense claim(s). The employee will be notified to revise or cancel the claim.'**
+  String rejectClaimsPromptMsg(int count);
+
+  /// Success message after rejecting expenses
+  ///
+  /// In en, this message translates to:
+  /// **'{count} expense(s) rejected.'**
+  String expensesRejectedCountMsg(int count);
+
+  /// Warning when reimbursing with no eligible claims
+  ///
+  /// In en, this message translates to:
+  /// **'No approved employee claims selected for reimbursement.'**
+  String get noApprovedForReimburseMsg;
+
+  /// Prompt in reimburse expense modal
+  ///
+  /// In en, this message translates to:
+  /// **'You are processing reimbursement for {count} approved claim(s). A payment journal entry will be generated to clear the employee payable balance.'**
+  String reimburseClaimsPromptMsg(int count);
+
+  /// Success message after batch reimbursement
+  ///
+  /// In en, this message translates to:
+  /// **'Reimbursed {count} claims (Total: {total})'**
+  String reimbursedClaimsTotalMsg(int count, String total);
+
+  /// Error toast when reimbursement fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to process reimbursement.'**
+  String get failedReimbursementMsg;
+
+  /// Fallback payee label for company expenses
+  ///
+  /// In en, this message translates to:
+  /// **'Company Expense'**
+  String get companyExpenseFallback;
+
+  /// Warning when bulk rejecting with no submitted items
+  ///
+  /// In en, this message translates to:
+  /// **'No SUBMITTED expenses selected for rejection.'**
+  String get noSubmittedForRejectionMsg;
+
+  /// Prefix before bank account name on expense row
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from'**
+  String get paidFromPrefix;
+
+  /// Expense claim detail modal title prefix
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Claim'**
+  String get expenseClaimPrefix;
+
+  /// Company paid label in expense detail modal
+  ///
+  /// In en, this message translates to:
+  /// **'🏢 Company Paid'**
+  String get companyPaidLabel;
+
+  /// Employee reimbursable label in expense detail modal
+  ///
+  /// In en, this message translates to:
+  /// **'👤 Employee Reimbursable'**
+  String get employeeReimbursableLabel;
+
+  /// Payee or account label in expense detail modal
+  ///
+  /// In en, this message translates to:
+  /// **'Payee / Account'**
+  String get payeeAccountLabel;
+
+  /// Journal Entry metadata label in expense detail modal
+  ///
+  /// In en, this message translates to:
+  /// **'Journal Entry'**
+  String get journalEntryTitleLabel;
+
+  /// Pending approval fallback value
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Approval'**
+  String get pendingApprovalLabel;
+
+  /// Policy warning when receipt attachment is missing
+  ///
+  /// In en, this message translates to:
+  /// **'⚠️ Missing Receipt: This claim contains expense categories that require a receipt attachment according to corporate policy.'**
+  String get missingReceiptPolicyWarning;
+
+  /// Prefix before rejection reason
+  ///
+  /// In en, this message translates to:
+  /// **'✕ Rejection Reason'**
+  String get rejectionReasonPrefix;
+
+  /// Expense items section heading in detail modal
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Items'**
+  String get expenseItemsTitle;
+
+  /// Billable line tag in expense detail modal
+  ///
+  /// In en, this message translates to:
+  /// **'Billable'**
+  String get billableTag;
+
+  /// Net + VAT breakdown under line total
+  ///
+  /// In en, this message translates to:
+  /// **'Net {net} + VAT {vat}'**
+  String netVatBreakdown(String net, String vat);
+
+  /// Empty state when no receipts are attached
+  ///
+  /// In en, this message translates to:
+  /// **'No receipts attached to this claim.'**
+  String get noReceiptsAttachedMsg;
+
+  /// Company Arabic legal name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Legal Name (Arabic)'**
+  String get legalNameArLabel;
+
+  /// Company Arabic legal name placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'الاسم القانوني للشركة'**
+  String get legalNameArHint;
+
+  /// Company Arabic registered address field label
+  ///
+  /// In en, this message translates to:
+  /// **'Registered Address (Arabic)'**
+  String get registeredAddressArLabel;
+
+  /// Company Arabic registered address placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'الرياض، حي العليا، طريق الملك فهد'**
+  String get registeredAddressArHint;
+
+  /// Profit & Loss report title
+  ///
+  /// In en, this message translates to:
+  /// **'Statement of Profit or Loss'**
+  String get statementOfProfitOrLossTitle;
+
+  /// Operating revenue section header in P&L
+  ///
+  /// In en, this message translates to:
+  /// **'OPERATING REVENUE'**
+  String get operatingRevenueSection;
+
+  /// Total Revenue row in P&L
+  ///
+  /// In en, this message translates to:
+  /// **'Total Revenue'**
+  String get totalRevenueRow;
+
+  /// Cost of goods sold section header in P&L
+  ///
+  /// In en, this message translates to:
+  /// **'COST OF GOODS SOLD'**
+  String get cogsSection;
+
+  /// Total COGS row in P&L
+  ///
+  /// In en, this message translates to:
+  /// **'Total Cost of Goods Sold'**
+  String get totalCogsRow;
+
+  /// Gross Profit row in P&L
+  ///
+  /// In en, this message translates to:
+  /// **'Gross Profit'**
+  String get grossProfitRow;
+
+  /// Operating expenses section header in P&L
+  ///
+  /// In en, this message translates to:
+  /// **'OPERATING EXPENSES'**
+  String get operatingExpensesSection;
+
+  /// Total Operating Expenses row in P&L
+  ///
+  /// In en, this message translates to:
+  /// **'Total Operating Expenses'**
+  String get totalOperatingExpensesRow;
+
+  /// Net Profit / (Loss) row in P&L
+  ///
+  /// In en, this message translates to:
+  /// **'Net Profit / (Loss)'**
+  String get netProfitLossRow;
+
+  /// Current period column header in financial statements
+  ///
+  /// In en, this message translates to:
+  /// **'Current Period ({currency})'**
+  String currentPeriodCol(String currency);
+
+  /// Prior period column header in financial statements
+  ///
+  /// In en, this message translates to:
+  /// **'Prior Period ({currency})'**
+  String priorPeriodCol(String currency);
+
+  /// Percentage variance column header in comparative reports
+  ///
+  /// In en, this message translates to:
+  /// **'Change %'**
+  String get changePctCol;
+
+  /// Balance Sheet report title
+  ///
+  /// In en, this message translates to:
+  /// **'Statement of Financial Position (Balance Sheet)'**
+  String get balanceSheetTitle;
+
+  /// Balance Sheet subtitle showing as-of date and currency
+  ///
+  /// In en, this message translates to:
+  /// **'As of Date: {date} ({currency})'**
+  String asOfDateCurrencySubtitle(String date, String currency);
+
+  /// Account column header in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Classification & Account'**
+  String get classificationAccountCol;
+
+  /// Balance column header in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Balance ({currency})'**
+  String balanceCurrencyCol(String currency);
+
+  /// Balanced status banner in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'✓ Statement of Financial Position is balanced (Assets = Liabilities + Equity)'**
+  String get bsBalancedBanner;
+
+  /// Out-of-balance warning banner in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'⚠ Imbalance detected in Balance Sheet'**
+  String get bsImbalancedBanner;
+
+  /// Current Assets section in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Current Assets'**
+  String get currentAssetsSection;
+
+  /// Total Current Assets row in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Total Current Assets'**
+  String get totalCurrentAssetsRow;
+
+  /// Non-Current Assets section in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Non-Current Assets'**
+  String get nonCurrentAssetsSection;
+
+  /// Total Non-Current Assets row in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Total Non-Current Assets'**
+  String get totalNonCurrentAssetsRow;
+
+  /// Total Assets row in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Total Assets'**
+  String get totalAssetsRow;
+
+  /// Current Liabilities section in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Current Liabilities'**
+  String get currentLiabilitiesSection;
+
+  /// Total Current Liabilities row in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Total Current Liabilities'**
+  String get totalCurrentLiabilitiesRow;
+
+  /// Non-Current Liabilities section in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Non-Current Liabilities'**
+  String get nonCurrentLiabilitiesSection;
+
+  /// Total Non-Current Liabilities row in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Total Non-Current Liabilities'**
+  String get totalNonCurrentLiabilitiesRow;
+
+  /// Equity & Reserves section in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'EQUITY & RESERVES'**
+  String get equityReservesSection;
+
+  /// Retained Earnings row in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Retained Earnings'**
+  String get retainedEarningsRow;
+
+  /// Net Income Year-To-Date row in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Net Income Year-To-Date'**
+  String get netIncomeYtdRow;
+
+  /// Total Equity row in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Total Equity'**
+  String get totalEquityRow;
+
+  /// Total Liabilities & Equity row in Balance Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Total Liabilities & Equity'**
+  String get totalLiabilitiesEquityRow;
+
+  /// Box prefix before VAT 201 box code (e.g. Box 1a)
+  ///
+  /// In en, this message translates to:
+  /// **'Box'**
+  String get vatBoxPrefix;
+
+  /// Issue Debit Note / Purchase Return button on Vendor Bill
+  ///
+  /// In en, this message translates to:
+  /// **'Return / DN'**
+  String get returnDnBtn;
+
+  /// Draft Bills KPI subtext
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting approval'**
+  String get awaitingApprovalSub;
+
+  /// Unpaid Payables KPI subtext
+  ///
+  /// In en, this message translates to:
+  /// **'Open vendor balances'**
+  String get openVendorBalancesSub;
+
+  /// Overdue Bills KPI subtext
+  ///
+  /// In en, this message translates to:
+  /// **'Past due payment terms'**
+  String get pastDueTermsSub;
+
+  /// Paid This Month KPI subtext
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly disbursements'**
+  String get monthlyDisbursementsSub;
+
+  /// Refund Debit Note modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Debit Note'**
+  String get refundDebitNoteTitle;
 }
 
 class _AppLocalizationsDelegate

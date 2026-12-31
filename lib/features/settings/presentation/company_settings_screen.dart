@@ -57,10 +57,12 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
 
   final _formKey = GlobalKey<FormState>();
   final _legalNameCtrl = TextEditingController();
+  final _legalNameArCtrl = TextEditingController();
   final _trnCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _addressCtrl = TextEditingController();
+  final _addressArCtrl = TextEditingController();
   final _crNumberCtrl = TextEditingController();
   final _streetNameCtrl = TextEditingController();
   final _buildingNumberCtrl = TextEditingController();
@@ -116,10 +118,12 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
   void dispose() {
     _legalNameCtrl.removeListener(_onFormFieldChanged);
     _legalNameCtrl.dispose();
+    _legalNameArCtrl.dispose();
     _trnCtrl.dispose();
     _emailCtrl.dispose();
     _phoneCtrl.dispose();
     _addressCtrl.dispose();
+    _addressArCtrl.dispose();
     _crNumberCtrl.dispose();
     _streetNameCtrl.dispose();
     _buildingNumberCtrl.dispose();
@@ -148,10 +152,12 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
         _selectedLogoFilename = null;
         _removeLogo = false;
         _legalNameCtrl.text = profile.legalName;
+        _legalNameArCtrl.text = profile.legalNameAr ?? '';
         _trnCtrl.text = profile.trn ?? '';
         _emailCtrl.text = profile.email ?? '';
         _phoneCtrl.text = profile.phone ?? '';
         _addressCtrl.text = profile.address ?? '';
+        _addressArCtrl.text = profile.addressAr ?? '';
         _crNumberCtrl.text = profile.crNumber ?? '';
         _streetNameCtrl.text = profile.streetName ?? '';
         _buildingNumberCtrl.text = profile.buildingNumber ?? '';
@@ -311,6 +317,7 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
       final updated = await _service.updateCompanyProfile(
         CompanyUpdateRequest(
           legalName: _legalNameCtrl.text.trim(),
+          legalNameAr: _legalNameArCtrl.text.trim(),
           trn: _trnCtrl.text.trim(),
           countryCode: _countryCode,
           baseCurrency: _baseCurrency,
@@ -318,6 +325,7 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
           email: _emailCtrl.text.trim(),
           phone: _phoneCtrl.text.trim(),
           address: _addressCtrl.text.trim(),
+          addressAr: _addressArCtrl.text.trim(),
           allowNegativeStock: _allowNegativeStock,
           isActive: _profile?.isActive ?? true,
           removeLogo: _removeLogo,
@@ -625,6 +633,19 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
       ),
     );
 
+    final legalNameArField = _FormField(
+      label: l10n.legalNameArLabel,
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: TextFormField(
+          controller: _legalNameArCtrl,
+          textDirection: TextDirection.rtl,
+          style: const TextStyle(fontSize: 14.5, color: _titleColor),
+          decoration: _angularDecoration(hintText: l10n.legalNameArHint),
+        ),
+      ),
+    );
+
     final trnField = _FormField(
       label: l10n.trnVatLabel,
       child: TextFormField(
@@ -739,6 +760,22 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
       ),
     );
 
+    final addressArField = _FormField(
+      label: l10n.registeredAddressArLabel,
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: TextFormField(
+          controller: _addressArCtrl,
+          textDirection: TextDirection.rtl,
+          maxLines: 2,
+          style: const TextStyle(fontSize: 14.5, color: _titleColor),
+          decoration: _angularDecoration(
+            hintText: l10n.registeredAddressArHint,
+          ),
+        ),
+      ),
+    );
+
     final negativeStockCheckbox = InkWell(
       onTap: () => setState(() => _allowNegativeStock = !_allowNegativeStock),
       borderRadius: BorderRadius.circular(6),
@@ -845,6 +882,8 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
                     if (isMobile) ...[
                       legalNameField,
                       const SizedBox(height: 14),
+                      legalNameArField,
+                      const SizedBox(height: 14),
                       trnField,
                       const SizedBox(height: 14),
                       countryField,
@@ -862,39 +901,41 @@ class _CompanySettingsScreenState extends State<CompanySettingsScreen> {
                         children: [
                           Expanded(child: legalNameField),
                           const SizedBox(width: 20),
+                          Expanded(child: legalNameArField),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Expanded(child: trnField),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                          const SizedBox(width: 20),
                           Expanded(child: countryField),
-                          const SizedBox(width: 20),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Expanded(child: currencyField),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                          const SizedBox(width: 20),
                           Expanded(child: fiscalMonthField),
-                          const SizedBox(width: 20),
-                          Expanded(child: emailField),
                         ],
                       ),
                       const SizedBox(height: 18),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(child: phoneField),
+                          Expanded(child: emailField),
                           const SizedBox(width: 20),
-                          const Expanded(child: SizedBox.shrink()),
+                          Expanded(child: phoneField),
                         ],
                       ),
                     ],
                     const SizedBox(height: 18),
                     addressField,
+                    const SizedBox(height: 18),
+                    addressArField,
                     const SizedBox(height: 20),
                     Text(
                       l10n.saudiNationalAddressTitle,

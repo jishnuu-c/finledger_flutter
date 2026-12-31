@@ -5287,4 +5287,228 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferTitlePrefix => 'Transfer';
+
+  @override
+  String get noSubmittedForApprovalMsg =>
+      'No SUBMITTED expenses selected for approval.';
+
+  @override
+  String expensesApprovedCountMsg(int count) {
+    return '$count expense(s) approved.';
+  }
+
+  @override
+  String rejectClaimsPromptMsg(int count) {
+    return 'Please provide a reason for rejecting $count expense claim(s). The employee will be notified to revise or cancel the claim.';
+  }
+
+  @override
+  String expensesRejectedCountMsg(int count) {
+    return '$count expense(s) rejected.';
+  }
+
+  @override
+  String get noApprovedForReimburseMsg =>
+      'No approved employee claims selected for reimbursement.';
+
+  @override
+  String reimburseClaimsPromptMsg(int count) {
+    return 'You are processing reimbursement for $count approved claim(s). A payment journal entry will be generated to clear the employee payable balance.';
+  }
+
+  @override
+  String reimbursedClaimsTotalMsg(int count, String total) {
+    return 'Reimbursed $count claims (Total: $total)';
+  }
+
+  @override
+  String get failedReimbursementMsg => 'Failed to process reimbursement.';
+
+  @override
+  String get companyExpenseFallback => 'Company Expense';
+
+  @override
+  String get noSubmittedForRejectionMsg =>
+      'No SUBMITTED expenses selected for rejection.';
+
+  @override
+  String get paidFromPrefix => 'Paid from';
+
+  @override
+  String get expenseClaimPrefix => 'Expense Claim';
+
+  @override
+  String get companyPaidLabel => '🏢 Company Paid';
+
+  @override
+  String get employeeReimbursableLabel => '👤 Employee Reimbursable';
+
+  @override
+  String get payeeAccountLabel => 'Payee / Account';
+
+  @override
+  String get journalEntryTitleLabel => 'Journal Entry';
+
+  @override
+  String get pendingApprovalLabel => 'Pending Approval';
+
+  @override
+  String get missingReceiptPolicyWarning =>
+      '⚠️ Missing Receipt: This claim contains expense categories that require a receipt attachment according to corporate policy.';
+
+  @override
+  String get rejectionReasonPrefix => '✕ Rejection Reason';
+
+  @override
+  String get expenseItemsTitle => 'Expense Items';
+
+  @override
+  String get billableTag => 'Billable';
+
+  @override
+  String netVatBreakdown(String net, String vat) {
+    return 'Net $net + VAT $vat';
+  }
+
+  @override
+  String get noReceiptsAttachedMsg => 'No receipts attached to this claim.';
+
+  @override
+  String get legalNameArLabel => 'Legal Name (Arabic)';
+
+  @override
+  String get legalNameArHint => 'الاسم القانوني للشركة';
+
+  @override
+  String get registeredAddressArLabel => 'Registered Address (Arabic)';
+
+  @override
+  String get registeredAddressArHint => 'الرياض، حي العليا، طريق الملك فهد';
+
+  @override
+  String get statementOfProfitOrLossTitle => 'Statement of Profit or Loss';
+
+  @override
+  String get operatingRevenueSection => 'OPERATING REVENUE';
+
+  @override
+  String get totalRevenueRow => 'Total Revenue';
+
+  @override
+  String get cogsSection => 'COST OF GOODS SOLD';
+
+  @override
+  String get totalCogsRow => 'Total Cost of Goods Sold';
+
+  @override
+  String get grossProfitRow => 'Gross Profit';
+
+  @override
+  String get operatingExpensesSection => 'OPERATING EXPENSES';
+
+  @override
+  String get totalOperatingExpensesRow => 'Total Operating Expenses';
+
+  @override
+  String get netProfitLossRow => 'Net Profit / (Loss)';
+
+  @override
+  String currentPeriodCol(String currency) {
+    return 'Current Period ($currency)';
+  }
+
+  @override
+  String priorPeriodCol(String currency) {
+    return 'Prior Period ($currency)';
+  }
+
+  @override
+  String get changePctCol => 'Change %';
+
+  @override
+  String get balanceSheetTitle =>
+      'Statement of Financial Position (Balance Sheet)';
+
+  @override
+  String asOfDateCurrencySubtitle(String date, String currency) {
+    return 'As of Date: $date ($currency)';
+  }
+
+  @override
+  String get classificationAccountCol => 'Classification & Account';
+
+  @override
+  String balanceCurrencyCol(String currency) {
+    return 'Balance ($currency)';
+  }
+
+  @override
+  String get bsBalancedBanner =>
+      '✓ Statement of Financial Position is balanced (Assets = Liabilities + Equity)';
+
+  @override
+  String get bsImbalancedBanner => '⚠ Imbalance detected in Balance Sheet';
+
+  @override
+  String get currentAssetsSection => 'Current Assets';
+
+  @override
+  String get totalCurrentAssetsRow => 'Total Current Assets';
+
+  @override
+  String get nonCurrentAssetsSection => 'Non-Current Assets';
+
+  @override
+  String get totalNonCurrentAssetsRow => 'Total Non-Current Assets';
+
+  @override
+  String get totalAssetsRow => 'Total Assets';
+
+  @override
+  String get currentLiabilitiesSection => 'Current Liabilities';
+
+  @override
+  String get totalCurrentLiabilitiesRow => 'Total Current Liabilities';
+
+  @override
+  String get nonCurrentLiabilitiesSection => 'Non-Current Liabilities';
+
+  @override
+  String get totalNonCurrentLiabilitiesRow => 'Total Non-Current Liabilities';
+
+  @override
+  String get equityReservesSection => 'EQUITY & RESERVES';
+
+  @override
+  String get retainedEarningsRow => 'Retained Earnings';
+
+  @override
+  String get netIncomeYtdRow => 'Net Income Year-To-Date';
+
+  @override
+  String get totalEquityRow => 'Total Equity';
+
+  @override
+  String get totalLiabilitiesEquityRow => 'Total Liabilities & Equity';
+
+  @override
+  String get vatBoxPrefix => 'Box';
+
+  @override
+  String get returnDnBtn => 'Return / DN';
+
+  @override
+  String get awaitingApprovalSub => 'Awaiting approval';
+
+  @override
+  String get openVendorBalancesSub => 'Open vendor balances';
+
+  @override
+  String get pastDueTermsSub => 'Past due payment terms';
+
+  @override
+  String get monthlyDisbursementsSub => 'Monthly disbursements';
+
+  @override
+  String get refundDebitNoteTitle => 'Refund Debit Note';
 }

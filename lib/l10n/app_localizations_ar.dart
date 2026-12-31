@@ -5273,4 +5273,228 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transferTitlePrefix => 'تحويل';
+
+  @override
+  String get noSubmittedForApprovalMsg =>
+      'لم يتم تحديد أي مصروفات مقدمة للموافقة.';
+
+  @override
+  String expensesApprovedCountMsg(int count) {
+    return 'تمت الموافقة على $count مصروف(ات).';
+  }
+
+  @override
+  String rejectClaimsPromptMsg(int count) {
+    return 'يرجى تقديم سبب لرفض $count مطالبة(مطالبات) مصروفات. سيتم إخطار الموظف للمراجعة أو الإلغاء.';
+  }
+
+  @override
+  String expensesRejectedCountMsg(int count) {
+    return 'تم رفض $count مصروف(ات).';
+  }
+
+  @override
+  String get noApprovedForReimburseMsg =>
+      'لم يتم تحديد أي مطالبات موظفين معتمدة للتعويض.';
+
+  @override
+  String reimburseClaimsPromptMsg(int count) {
+    return 'أنت بصدد معالجة تعويض لـ $count مطالبة(مطالبات) معتمدة. سيتم إنشاء قيد يومية دفع لتسوية رصيد الموظف المستحق.';
+  }
+
+  @override
+  String reimbursedClaimsTotalMsg(int count, String total) {
+    return 'تم تعويض $count مطالبات (الإجمالي: $total)';
+  }
+
+  @override
+  String get failedReimbursementMsg => 'فشل في معالجة التعويض.';
+
+  @override
+  String get companyExpenseFallback => 'مصروف شركة';
+
+  @override
+  String get noSubmittedForRejectionMsg =>
+      'لم يتم تحديد أي مصروفات مقدمة للرفض.';
+
+  @override
+  String get paidFromPrefix => 'مدفوع من';
+
+  @override
+  String get expenseClaimPrefix => 'مطالبة مصروف';
+
+  @override
+  String get companyPaidLabel => '🏢 مدفوع من الشركة';
+
+  @override
+  String get employeeReimbursableLabel => '👤 قابل للاسترداد للموظف';
+
+  @override
+  String get payeeAccountLabel => 'المستفيد / الحساب';
+
+  @override
+  String get journalEntryTitleLabel => 'قيد اليومية';
+
+  @override
+  String get pendingApprovalLabel => 'بانتظار الموافقة';
+
+  @override
+  String get missingReceiptPolicyWarning =>
+      '⚠️ إيصال مفقود: تحتوي هذه المطالبة على فئات مصروفات تتطلب إرفاق إيصال وفقًا لسياسة الشركة.';
+
+  @override
+  String get rejectionReasonPrefix => '✕ سبب الرفض';
+
+  @override
+  String get expenseItemsTitle => 'بنود المصروفات';
+
+  @override
+  String get billableTag => 'قابل للفوترة';
+
+  @override
+  String netVatBreakdown(String net, String vat) {
+    return 'الصافي $net + الضريبة $vat';
+  }
+
+  @override
+  String get noReceiptsAttachedMsg => 'لا توجد إيصالات مرفقة بهذه المطالبة.';
+
+  @override
+  String get legalNameArLabel => 'الاسم القانوني (بالعربية)';
+
+  @override
+  String get legalNameArHint => 'الاسم القانوني للشركة';
+
+  @override
+  String get registeredAddressArLabel => 'العنوان المسجل (بالعربية)';
+
+  @override
+  String get registeredAddressArHint => 'الرياض، حي العليا، طريق الملك فهد';
+
+  @override
+  String get statementOfProfitOrLossTitle => 'قائمة الربح أو الخسارة';
+
+  @override
+  String get operatingRevenueSection => 'الإيرادات التشغيلية';
+
+  @override
+  String get totalRevenueRow => 'إجمالي الإيرادات';
+
+  @override
+  String get cogsSection => 'تكلفة البضاعة المباعة';
+
+  @override
+  String get totalCogsRow => 'إجمالي تكلفة البضاعة المباعة';
+
+  @override
+  String get grossProfitRow => 'إجمالي الربح';
+
+  @override
+  String get operatingExpensesSection => 'المصروفات التشغيلية';
+
+  @override
+  String get totalOperatingExpensesRow => 'إجمالي المصروفات التشغيلية';
+
+  @override
+  String get netProfitLossRow => 'صافي الربح / (الخسارة)';
+
+  @override
+  String currentPeriodCol(String currency) {
+    return 'الفترة الحالية ($currency)';
+  }
+
+  @override
+  String priorPeriodCol(String currency) {
+    return 'الفترة السابقة ($currency)';
+  }
+
+  @override
+  String get changePctCol => 'نسبة التغير %';
+
+  @override
+  String get balanceSheetTitle => 'قائمة المركز المالي (الميزانية العمومية)';
+
+  @override
+  String asOfDateCurrencySubtitle(String date, String currency) {
+    return 'كما في تاريخ: $date ($currency)';
+  }
+
+  @override
+  String get classificationAccountCol => 'التصنيف والحساب';
+
+  @override
+  String balanceCurrencyCol(String currency) {
+    return 'الرصيد ($currency)';
+  }
+
+  @override
+  String get bsBalancedBanner =>
+      '✓ قائمة المركز المالي متوازنة (الأصول = الالتزامات + حقوق الملكية)';
+
+  @override
+  String get bsImbalancedBanner =>
+      '⚠ تم اكتشاف عدم توازن في الميزانية العمومية';
+
+  @override
+  String get currentAssetsSection => 'الأصول المتداولة';
+
+  @override
+  String get totalCurrentAssetsRow => 'إجمالي الأصول المتداولة';
+
+  @override
+  String get nonCurrentAssetsSection => 'الأصول غير المتداولة';
+
+  @override
+  String get totalNonCurrentAssetsRow => 'إجمالي الأصول غير المتداولة';
+
+  @override
+  String get totalAssetsRow => 'إجمالي الأصول';
+
+  @override
+  String get currentLiabilitiesSection => 'الالتزامات المتداولة';
+
+  @override
+  String get totalCurrentLiabilitiesRow => 'إجمالي الالتزامات المتداولة';
+
+  @override
+  String get nonCurrentLiabilitiesSection => 'الالتزامات غير المتداولة';
+
+  @override
+  String get totalNonCurrentLiabilitiesRow => 'إجمالي الالتزامات غير المتداولة';
+
+  @override
+  String get equityReservesSection => 'حقوق الملكية والاحتياطيات';
+
+  @override
+  String get retainedEarningsRow => 'الأرباح المحتجزة';
+
+  @override
+  String get netIncomeYtdRow => 'صافي الدخل منذ بداية السنة';
+
+  @override
+  String get totalEquityRow => 'إجمالي حقوق الملكية';
+
+  @override
+  String get totalLiabilitiesEquityRow => 'إجمالي الالتزامات وحقوق الملكية';
+
+  @override
+  String get vatBoxPrefix => 'صندوق';
+
+  @override
+  String get returnDnBtn => 'مرتجع / إشعار مدين';
+
+  @override
+  String get awaitingApprovalSub => 'بانتظار الموافقة';
+
+  @override
+  String get openVendorBalancesSub => 'أرصدة الموردين المفتوحة';
+
+  @override
+  String get pastDueTermsSub => 'تجاوز شروط الاستحقاق';
+
+  @override
+  String get monthlyDisbursementsSub => 'المدفوعات الشهرية';
+
+  @override
+  String get refundDebitNoteTitle => 'استرداد إشعار مدين';
 }

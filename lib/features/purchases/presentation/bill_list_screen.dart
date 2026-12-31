@@ -5,8 +5,10 @@ import 'package:intl/intl.dart';
 import '../../../core/localization/locale_provider.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/has_permission.dart';
 import '../../../shared/widgets/status_chip.dart';
+import '../../auth/presentation/providers/auth_provider.dart';
 import '../data/models/purchase_models.dart';
 import '../data/services/bill_service.dart';
 import 'widgets/purchase_service_resolver.dart';
@@ -258,8 +260,242 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
     }
   }
 
+  bool _isOpenDebitNote(Bill bill) {
+    final s = bill.status.toUpperCase();
+    return bill.docType.toUpperCase() == 'DEBIT_NOTE' &&
+        (s == 'APPROVED' || s == 'PARTIAL') &&
+        bill.balanceDue > 0;
+  }
+
+  String _localizedStatusLabel(AppLocalizations l, String status) {
+    switch (status.toUpperCase()) {
+      case 'DRAFT':
+        return l.statusDraft;
+      case 'APPROVED':
+        return l.statusApproved;
+      case 'PARTIAL':
+        return l.statusPartial;
+      case 'PAID':
+        return l.statusPaid;
+      case 'OVERDUE':
+        return l.statusOverdue;
+      case 'VOID':
+        return l.statusVoid;
+      default:
+        return status;
+    }
+  }
+
+  Future<void> _openRefundModal(Bill dn) async {
+    final l = context.l10n;
+    List<Map<String, dynamic>> bankAccounts = const [];
+    try {
+      bankAccounts = await _billService.getBankAccounts();
+    } catch (_) {}
+    if (!mounted) return;
+
+    int? bankAccountId = bankAccounts.isNotEmpty
+        ? (bankAccounts.first['id'] as num?)?.toInt()
+        : null;
+    var refundDate = DateTime.now().toIso8601String().substring(0, 10);
+    final amountCtrl = TextEditingController(
+      text: dn.balanceDue.toStringAsFixed(2),
+    );
+    var paymentMethod = 'BANK_TRANSFER';
+    final refCtrl = TextEditingController();
+    final notesCtrl = TextEditingController();
+    var submitting = false;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (c, setSt) => Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: 16,
+            end: 16,
+            top: 16,
+            bottom: MediaQuery.of(c).viewInsets.bottom + 16,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  '${l.refundDebitNoteTitle} — ${dn.billNo}',
+                  style: const TextStyle(
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<int?>(
+                  initialValue: bankAccountId,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: '${l.bankAccount} *',
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: bankAccounts
+                      .map(
+                        (b) => DropdownMenuItem<int?>(
+                          value: (b['id'] as num?)?.toInt(),
+                          child: Text(
+                            '${b['name'] ?? ''} (${b['currencyCode'] ?? ''})',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) => setSt(() => bankAccountId = v),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: () async {
+                          final initial =
+                              DateTime.tryParse(refundDate) ?? DateTime.now();
+                          final picked = await showDatePicker(
+                            context: c,
+                            initialDate: initial,
+                            firstDate: DateTime(2020),
+                            lastDate: DateTime(2100),
+                          );
+                          if (picked != null) {
+                            setSt(
+                              () => refundDate =
+                                  DateFormat('yyyy-MM-dd').format(picked),
+                            );
+                          }
+                        },
+                        child: InputDecorator(
+                          decoration: InputDecoration(
+                            labelText: '${l.refundDateLabel} *',
+                            border: const OutlineInputBorder(),
+                          ),
+                          child: Text(refundDate),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: amountCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: '${l.refundAmountLabel} *',
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  initialValue: paymentMethod,
+                  decoration: InputDecoration(
+                    labelText: '${l.paymentMethod} *',
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: const ['BANK_TRANSFER', 'CASH', 'CARD', 'CHEQUE']
+                      .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setSt(() => paymentMethod = v);
+                  },
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: refCtrl,
+                  decoration: InputDecoration(
+                    labelText: l.reference,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: notesCtrl,
+                  decoration: InputDecoration(
+                    labelText: l.notes,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton(
+                  onPressed: submitting || bankAccountId == null
+                      ? null
+                      : () async {
+                          final amt =
+                              double.tryParse(amountCtrl.text.trim()) ?? 0;
+                          if (amt <= 0) return;
+                          setSt(() => submitting = true);
+                          try {
+                            final updated = await _billService.refundDebitNote(
+                              dn.id,
+                              bankAccountId: bankAccountId!,
+                              refundDate: refundDate,
+                              amount: amt,
+                              paymentMethod: paymentMethod,
+                              reference: refCtrl.text,
+                              notes: notesCtrl.text,
+                            );
+                            if (ctx.mounted) Navigator.of(ctx).pop();
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  l.refundRecordedMsg(
+                                    amt.toStringAsFixed(2),
+                                    updated.currencyCode,
+                                    updated.billNo,
+                                  ),
+                                ),
+                                backgroundColor: AppColors.paid,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                            await _loadBills();
+                          } catch (e) {
+                            setSt(() => submitting = false);
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  e.toString().replaceFirst('Exception: ', ''),
+                                ),
+                                backgroundColor: AppColors.overdue,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          }
+                        },
+                  child: Text(submitting ? l.loading : l.refundLabel),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    try {
+      ref.watch(localeNotifierProvider);
+    } catch (_) {}
+    String baseCurrency = 'AED';
+    try {
+      final c = ref.watch(authNotifierProvider).user?.company.currency;
+      if (c != null && c.isNotEmpty) baseCurrency = c;
+    } catch (_) {}
+
     final l = context.l10n;
     final isMobile = MediaQuery.of(context).size.width < 768;
 
@@ -324,26 +560,38 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
                 children: [
                   _kpiCard(
                     width: cardWidth,
+                    emoji: '📝',
+                    iconBg: const Color(0xFFF1F5F9),
                     label: l.draftBills,
                     value: '${_summary.draftCount}',
+                    subtext: l.awaitingApprovalSub,
                     color: AppColors.draft,
                   ),
                   _kpiCard(
                     width: cardWidth,
+                    emoji: '⏳',
+                    iconBg: const Color(0xFFEFF6FF),
                     label: l.unpaidPayables,
-                    value: '${_amtFmt.format(_summary.unpaidTotal)} ${l.currencyAed}',
+                    value: '${_amtFmt.format(_summary.unpaidTotal)} $baseCurrency',
+                    subtext: l.openVendorBalancesSub,
                     color: AppColors.sent,
                   ),
                   _kpiCard(
                     width: cardWidth,
+                    emoji: '⚠️',
+                    iconBg: const Color(0xFFFEF2F2),
                     label: l.overdueBills,
-                    value: '${_amtFmt.format(_summary.overdueTotal)} ${l.currencyAed}',
+                    value: '${_amtFmt.format(_summary.overdueTotal)} $baseCurrency',
+                    subtext: l.pastDueTermsSub,
                     color: AppColors.overdue,
                   ),
                   _kpiCard(
                     width: cardWidth,
+                    emoji: '💳',
+                    iconBg: const Color(0xFFECFDF5),
                     label: l.paidThisMonth,
-                    value: '${_amtFmt.format(_summary.paidThisMonthTotal)} ${l.currencyAed}',
+                    value: '${_amtFmt.format(_summary.paidThisMonthTotal)} $baseCurrency',
+                    subtext: l.monthlyDisbursementsSub,
                     color: AppColors.paid,
                   ),
                 ],
@@ -391,7 +639,9 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
                           padding: const EdgeInsetsDirectional.only(end: 6),
                           child: FilterChip(
                             selected: selected,
-                            label: Text(st.isEmpty ? l.all : st),
+                            label: Text(
+                              st.isEmpty ? l.all : _localizedStatusLabel(l, st),
+                            ),
                             onSelected: (_) {
                               setState(() {
                                 _selectedStatus = st;
@@ -666,6 +916,37 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      l.amountPaidCol,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: AppColors.textMuted,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: AlignmentDirectional.center,
+                                      child: Text(
+                                        _amtFmt.format(bill.amountPaid),
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.paid,
+                                          fontFeatures: [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     Text(
@@ -698,28 +979,50 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
                               ),
                             ],
                           ),
-                          if (bill.status == 'DRAFT' || bill.status != 'VOID') ...[
-                            const SizedBox(height: 10),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
+                          const SizedBox(height: 10),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              alignment: WrapAlignment.end,
                               children: [
+                                OutlinedButton(
+                                  onPressed: () => _openBillDetailsSheet(bill),
+                                  child: Text(l.view),
+                                ),
                                 if (bill.status == 'DRAFT')
                                   HasPermission(
                                     permission: 'BILL_APPROVE',
-                                    child: Padding(
-                                      padding: const EdgeInsetsDirectional.only(
-                                        end: 8,
+                                    child: ElevatedButton(
+                                      onPressed: _approvingBillId == bill.id
+                                          ? null
+                                          : () => _approveBill(bill),
+                                      child: Text(
+                                        _approvingBillId == bill.id
+                                            ? l.loading
+                                            : l.approve,
                                       ),
-                                      child: ElevatedButton(
-                                        onPressed: _approvingBillId == bill.id
-                                            ? null
-                                            : () => _approveBill(bill),
-                                        child: Text(
-                                          _approvingBillId == bill.id
-                                              ? l.loading
-                                              : l.approve,
-                                        ),
+                                    ),
+                                  ),
+                                if (_isOpenDebitNote(bill))
+                                  HasPermission(
+                                    permission: 'BILL_APPROVE',
+                                    child: ElevatedButton(
+                                      onPressed: () => _openRefundModal(bill),
+                                      child: Text(l.refundLabel),
+                                    ),
+                                  ),
+                                if (bill.docType.toUpperCase() == 'BILL' &&
+                                    bill.status != 'DRAFT' &&
+                                    bill.status != 'VOID')
+                                  HasPermission(
+                                    permission: 'BILL_CREATE',
+                                    child: OutlinedButton(
+                                      onPressed: () => context.go(
+                                        '${AppRoutes.purchasesBillsNew}?debitNoteFor=${bill.id}',
                                       ),
+                                      child: Text(l.returnDnBtn),
                                     ),
                                   ),
                                 if (bill.status != 'VOID')
@@ -735,7 +1038,7 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
                                   ),
                               ],
                             ),
-                          ],
+                          ),
                         ],
                       ),
                     ),
@@ -785,8 +1088,11 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
 
   Widget _kpiCard({
     required double width,
+    required String emoji,
+    required Color iconBg,
     required String label,
     required String value,
+    required String subtext,
     required Color color,
   }) {
     return SizedBox(
@@ -794,30 +1100,58 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
       child: Card(
         child: Padding(
           padding: const EdgeInsetsDirectional.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  color: AppColors.textMuted,
-                  fontWeight: FontWeight.w500,
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(8),
                 ),
+                alignment: Alignment.center,
+                child: Text(emoji, style: const TextStyle(fontSize: 17)),
               ),
-              const SizedBox(height: 6),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: color,
-                  ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textMuted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        value,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: color,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtext,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
