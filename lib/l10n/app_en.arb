@@ -3395,5 +3395,53 @@
         "type": "String"
       }
     }
-  }
+  },
+  "invoiceTypeLabel": "Invoice",
+  "@invoiceTypeLabel": { "description": "Document type INVOICE badge label" },
+  "debitNoteTypeLabel": "Debit Note",
+  "@debitNoteTypeLabel": { "description": "Document type DEBIT_NOTE badge label" },
+  "zatcaStatusNotSubmitted": "Not Submitted",
+  "@zatcaStatusNotSubmitted": { "description": "ZATCA status NOT_SUBMITTED" },
+  "zatcaStatusCleared": "Cleared",
+  "@zatcaStatusCleared": { "description": "ZATCA status CLEARED" },
+  "zatcaStatusReported": "Reported",
+  "@zatcaStatusReported": { "description": "ZATCA status REPORTED" },
+  "zatcaStatusWarning": "Warning",
+  "@zatcaStatusWarning": { "description": "ZATCA status WARNING" },
+  "zatcaStatusDetail": "ZATCA status: {status}",
+  "@zatcaStatusDetail": {
+    "description": "ZATCA status detail dialog fallback",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "zatcaRejectedMsg": "ZATCA rejected {invoiceNo}.",
+  "@zatcaRejectedMsg": {
+    "description": "SnackBar message when ZATCA rejects an invoice",
+    "placeholders": {
+      "invoiceNo": {
+        "type": "String"
+      }
+    }
+  },
+  "zatcaSubmittedMsg": "ZATCA {status}: {invoiceNo}",
+  "@zatcaSubmittedMsg": {
+    "description": "SnackBar message after ZATCA submission",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "invoiceNo": {
+        "type": "String"
+      }
+    }
+  },
+  "zatcaB2bLabel": "B2B",
+  "@zatcaB2bLabel": { "description": "ZATCA standard B2B invoice type chip" },
+  "zatcaB2cLabel": "B2C",
+  "@zatcaB2cLabel": { "description": "ZATCA simplified B2C invoice type chip" },
+  "dateFilterPlaceholder": "dd-mm-yyyy",
+  "@dateFilterPlaceholder": { "description": "Date filter input placeholder" }
 }

@@ -3667,7 +3667,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionsCol => 'الإجراءات';
 
   @override
-  String get pdfShortLabel => 'PDF';
+  String get pdfShortLabel => 'ملف PDF';
 
   @override
   String get voidShortLabel => 'إلغاء';
@@ -5513,4 +5513,46 @@ class AppLocalizationsAr extends AppLocalizations {
   String pdfDownloadFailedMsg(String error) {
     return 'فشل تنزيل ملف PDF: $error';
   }
+
+  @override
+  String get invoiceTypeLabel => 'فاتورة';
+
+  @override
+  String get debitNoteTypeLabel => 'إشعار مدين';
+
+  @override
+  String get zatcaStatusNotSubmitted => 'غير مرسل';
+
+  @override
+  String get zatcaStatusCleared => 'معتمد';
+
+  @override
+  String get zatcaStatusReported => 'مُبلّغ';
+
+  @override
+  String get zatcaStatusWarning => 'تحذير';
+
+  @override
+  String zatcaStatusDetail(String status) {
+    return 'حالة زاتكا: $status';
+  }
+
+  @override
+  String zatcaRejectedMsg(String invoiceNo) {
+    return 'رفضت زاتكا الفاتورة $invoiceNo.';
+  }
+
+  @override
+  String zatcaSubmittedMsg(String status, String invoiceNo) {
+    return 'زاتكا $status: $invoiceNo';
+  }
+
+  @override
+  String get zatcaB2bLabel => 'B2B (شركات)';
+
+  @override
+  String get zatcaB2cLabel => 'B2C (أفراد)';
+
+  @override
+  String get dateFilterPlaceholder => 'يوم-شهر-سنة';
 }

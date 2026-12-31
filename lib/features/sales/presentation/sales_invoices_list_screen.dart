@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/localization/locale_provider.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/services/file_download_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -186,12 +187,19 @@ class _SalesInvoicesListScreenState
       if (!mounted) return;
       setState(() => _zatcaSubmittingId = null);
       final rejected = updated.zatcaStatus == 'REJECTED';
+      final l = context.l10n;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             rejected
-                ? (updated.zatcaError ?? 'ZATCA rejected ${updated.invoiceNo}.')
-                : 'ZATCA ${updated.zatcaStatus ?? 'SUBMITTED'}: ${updated.invoiceNo}',
+                ? (updated.zatcaError ?? l.zatcaRejectedMsg(updated.invoiceNo))
+                : l.zatcaSubmittedMsg(
+                    _localizedZatcaStatus(
+                      l,
+                      updated.zatcaStatus ?? 'SUBMITTED',
+                    ),
+                    updated.invoiceNo,
+                  ),
           ),
           backgroundColor: rejected ? AppColors.overdue : AppColors.paid,
         ),
@@ -503,18 +511,52 @@ class _SalesInvoicesListScreenState
     }
   }
 
-  String _formatDdMmmYyyy(String raw) {
+  String _formatDdMmmYyyy(BuildContext context, String raw) {
     if (raw.trim().isEmpty) return '—';
     final parsed = DateTime.tryParse(raw.trim());
     if (parsed == null) return raw;
-    return DateFormat('dd-MMM-yyyy', 'en_US').format(parsed);
+    final localeTag = ref.watch(localeNotifierProvider).toLanguageTag();
+    return DateFormat.yMMMd(localeTag).format(parsed);
   }
 
-  String _formatDdMmYyyy(String raw) {
-    if (raw.trim().isEmpty) return 'dd-mm-yyyy';
+  String _localizedDocType(AppLocalizations l, String docType) {
+    switch (docType.trim().toUpperCase()) {
+      case 'CREDIT_NOTE':
+        return l.creditNoteLabel;
+      case 'DEBIT_NOTE':
+        return l.debitNoteTypeLabel;
+      case 'INVOICE':
+      default:
+        return l.invoiceTypeLabel;
+    }
+  }
+
+  String _localizedZatcaStatus(AppLocalizations l, String raw) {
+    switch (raw.trim().toUpperCase()) {
+      case 'CLEARED':
+        return l.zatcaStatusCleared;
+      case 'REPORTED':
+        return l.zatcaStatusReported;
+      case 'WARNING':
+        return l.zatcaStatusWarning;
+      case 'REJECTED':
+        return l.statusRejected;
+      case 'SUBMITTED':
+        return l.statusSubmitted;
+      case 'PENDING':
+        return l.statusPending;
+      case 'NOT_SUBMITTED':
+      default:
+        return l.zatcaStatusNotSubmitted;
+    }
+  }
+
+  String _formatDdMmYyyy(BuildContext context, String raw) {
+    if (raw.trim().isEmpty) return context.l10n.dateFilterPlaceholder;
     final parsed = DateTime.tryParse(raw.trim());
     if (parsed == null) return raw;
-    return DateFormat('dd-MM-yyyy', 'en_US').format(parsed);
+    final localeTag = ref.watch(localeNotifierProvider).toLanguageTag();
+    return DateFormat.yMd(localeTag).format(parsed);
   }
 
   bool _needsZatcaSubmit(Invoice inv) {
@@ -538,14 +580,15 @@ class _SalesInvoicesListScreenState
     final t = (inv.zatcaInvoiceType ?? '').trim().toUpperCase();
     if (t.isEmpty) return const SizedBox.shrink();
     final isB2b = t == 'STANDARD';
+    final l = context.l10n;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: isB2b ? const Color(0xFFEFF6FF) : const Color(0xFFF1F5F9),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
-        isB2b ? 'B2B' : 'B2C',
+        isB2b ? l.zatcaB2bLabel : l.zatcaB2cLabel,
         style: TextStyle(
           fontSize: 10.5,
           fontWeight: FontWeight.w600,
@@ -787,15 +830,17 @@ class _SalesInvoicesListScreenState
     final hasError = raw == 'REJECTED' ||
         (inv.zatcaError != null && inv.zatcaError!.trim().isNotEmpty);
 
+    final localizedZatca = _localizedZatcaStatus(context.l10n, raw);
+
     final chip = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: border),
       ),
       child: Text(
-        '${context.l10n.zatcaStatusLabel}: $raw',
+        '${context.l10n.zatcaStatusLabel}: $localizedZatca',
         style: TextStyle(
           fontSize: 10.5,
           fontWeight: FontWeight.w600,
@@ -815,7 +860,7 @@ class _SalesInvoicesListScreenState
             content: Text(
               inv.zatcaError != null && inv.zatcaError!.trim().isNotEmpty
                   ? inv.zatcaError!
-                  : 'ZATCA status: $raw',
+                  : context.l10n.zatcaStatusDetail(localizedZatca),
             ),
             actions: [
               TextButton(
@@ -1118,7 +1163,7 @@ class _SalesInvoicesListScreenState
                         const Icon(Icons.calendar_today_outlined, size: 15),
                   ),
                   child: Text(
-                    _formatDdMmYyyy(_fromDate),
+                    _formatDdMmYyyy(context, _fromDate),
                     style: TextStyle(
                       fontSize: 13.5,
                       color: _fromDate.isEmpty
@@ -1144,7 +1189,7 @@ class _SalesInvoicesListScreenState
                         const Icon(Icons.calendar_today_outlined, size: 15),
                   ),
                   child: Text(
-                    _formatDdMmYyyy(_toDate),
+                    _formatDdMmYyyy(context, _toDate),
                     style: TextStyle(
                       fontSize: 13.5,
                       color: _toDate.isEmpty
@@ -1412,7 +1457,7 @@ class _SalesInvoicesListScreenState
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                inv.docType,
+                                _localizedDocType(l, inv.docType),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
@@ -1449,10 +1494,10 @@ class _SalesInvoicesListScreenState
                           ],
                         ),
                       ),
-                      DataCell(Text(_formatDdMmmYyyy(inv.invoiceDate))),
+                      DataCell(Text(_formatDdMmmYyyy(context, inv.invoiceDate))),
                       DataCell(
                         Text(
-                          _formatDdMmmYyyy(inv.dueDate),
+                          _formatDdMmmYyyy(context, inv.dueDate),
                           style: TextStyle(
                             color: inv.isOverdue()
                                 ? const Color(0xFFDC2626)
@@ -1723,7 +1768,7 @@ class _SalesInvoicesListScreenState
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          inv.invoiceNo.isEmpty ? 'DRAFT' : inv.invoiceNo,
+                          inv.invoiceNo.isEmpty ? l.statusDraft : inv.invoiceNo,
                           style: const TextStyle(
                             fontFamily: 'monospace',
                             fontSize: 14.5,
@@ -1732,7 +1777,7 @@ class _SalesInvoicesListScreenState
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: const EdgeInsetsDirectional.symmetric(
                             horizontal: 6,
                             vertical: 2,
                           ),
@@ -1743,7 +1788,7 @@ class _SalesInvoicesListScreenState
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            inv.docType,
+                            _localizedDocType(l, inv.docType),
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w600,
@@ -1793,14 +1838,14 @@ class _SalesInvoicesListScreenState
                 runSpacing: 4,
                 children: [
                   Text(
-                    '${l.issueDate}: ${_formatDdMmmYyyy(inv.invoiceDate)}',
+                    '${l.issueDate}: ${_formatDdMmmYyyy(context, inv.invoiceDate)}',
                     style: const TextStyle(
                       fontSize: 12,
                       color: Color(0xFF64748B),
                     ),
                   ),
                   Text(
-                    '${l.dueDate}: ${_formatDdMmmYyyy(inv.dueDate)}',
+                    '${l.dueDate}: ${_formatDdMmmYyyy(context, inv.dueDate)}',
                     style: TextStyle(
                       fontSize: 12,
                       color: inv.isOverdue()
@@ -2260,6 +2305,15 @@ class _InvoiceDetailSheet extends StatelessWidget {
     required this.onVoid,
   });
 
+  String _formatDetailDate(BuildContext context, String raw) {
+    if (raw.trim().isEmpty) return '—';
+    final parsed = DateTime.tryParse(raw.trim());
+    if (parsed == null) return raw;
+    return DateFormat.yMMMd(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(parsed);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -2278,7 +2332,7 @@ class _InvoiceDetailSheet extends StatelessWidget {
                   children: [
                     Text(
                       invoice.invoiceNo.isEmpty
-                          ? 'DRAFT INVOICE'
+                          ? l.statusDraft
                           : invoice.invoiceNo,
                       style: const TextStyle(
                         fontFamily: 'monospace',
@@ -2314,8 +2368,8 @@ class _InvoiceDetailSheet extends StatelessWidget {
                 spacing: 16,
                 runSpacing: 8,
                 children: [
-                  Text('${l.issueDate}: ${invoice.invoiceDate}'),
-                  Text('${l.dueDate}: ${invoice.dueDate}'),
+                  Text('${l.issueDate}: ${_formatDetailDate(context, invoice.invoiceDate)}'),
+                  Text('${l.dueDate}: ${_formatDetailDate(context, invoice.dueDate)}'),
                   Text('${l.currency}: ${invoice.currencyCode}'),
                 ],
               ),

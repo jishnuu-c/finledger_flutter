@@ -1193,7 +1193,7 @@
   "typeCol": "النوع",
   "amountPaidCol": "المبلغ المدفوع",
   "actionsCol": "الإجراءات",
-  "pdfShortLabel": "PDF",
+  "pdfShortLabel": "ملف PDF",
   "voidShortLabel": "إلغاء",
   "sendShortLabel": "إرسال",
   "noInvoicesHint": "أنشئ أول فاتورة ضريبية أو عدّل مرشحات البحث.",
@@ -1765,5 +1765,17 @@
   "downloadingPdfStatus": "جاري تنزيل ملف PDF...",
   "pdfSavedBanner": "تم تنزيل {fileName}",
   "openFileBtn": "فتح",
-  "pdfDownloadFailedMsg": "فشل تنزيل ملف PDF: {error}"
+  "pdfDownloadFailedMsg": "فشل تنزيل ملف PDF: {error}",
+  "invoiceTypeLabel": "فاتورة",
+  "debitNoteTypeLabel": "إشعار مدين",
+  "zatcaStatusNotSubmitted": "غير مرسل",
+  "zatcaStatusCleared": "معتمد",
+  "zatcaStatusReported": "مُبلّغ",
+  "zatcaStatusWarning": "تحذير",
+  "zatcaStatusDetail": "حالة زاتكا: {status}",
+  "zatcaRejectedMsg": "رفضت زاتكا الفاتورة {invoiceNo}.",
+  "zatcaSubmittedMsg": "زاتكا {status}: {invoiceNo}",
+  "zatcaB2bLabel": "B2B (شركات)",
+  "zatcaB2cLabel": "B2C (أفراد)",
+  "dateFilterPlaceholder": "يوم-شهر-سنة"
 }

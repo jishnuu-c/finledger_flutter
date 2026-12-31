@@ -5527,4 +5527,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String pdfDownloadFailedMsg(String error) {
     return 'Failed to download PDF: $error';
   }
+
+  @override
+  String get invoiceTypeLabel => 'Invoice';
+
+  @override
+  String get debitNoteTypeLabel => 'Debit Note';
+
+  @override
+  String get zatcaStatusNotSubmitted => 'Not Submitted';
+
+  @override
+  String get zatcaStatusCleared => 'Cleared';
+
+  @override
+  String get zatcaStatusReported => 'Reported';
+
+  @override
+  String get zatcaStatusWarning => 'Warning';
+
+  @override
+  String zatcaStatusDetail(String status) {
+    return 'ZATCA status: $status';
+  }
+
+  @override
+  String zatcaRejectedMsg(String invoiceNo) {
+    return 'ZATCA rejected $invoiceNo.';
+  }
+
+  @override
+  String zatcaSubmittedMsg(String status, String invoiceNo) {
+    return 'ZATCA $status: $invoiceNo';
+  }
+
+  @override
+  String get zatcaB2bLabel => 'B2B';
+
+  @override
+  String get zatcaB2cLabel => 'B2C';
+
+  @override
+  String get dateFilterPlaceholder => 'dd-mm-yyyy';
 }

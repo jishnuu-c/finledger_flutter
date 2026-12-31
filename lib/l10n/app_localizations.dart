@@ -10569,6 +10569,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to download PDF: {error}'**
   String pdfDownloadFailedMsg(String error);
+
+  /// Document type INVOICE badge label
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get invoiceTypeLabel;
+
+  /// Document type DEBIT_NOTE badge label
+  ///
+  /// In en, this message translates to:
+  /// **'Debit Note'**
+  String get debitNoteTypeLabel;
+
+  /// ZATCA status NOT_SUBMITTED
+  ///
+  /// In en, this message translates to:
+  /// **'Not Submitted'**
+  String get zatcaStatusNotSubmitted;
+
+  /// ZATCA status CLEARED
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared'**
+  String get zatcaStatusCleared;
+
+  /// ZATCA status REPORTED
+  ///
+  /// In en, this message translates to:
+  /// **'Reported'**
+  String get zatcaStatusReported;
+
+  /// ZATCA status WARNING
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get zatcaStatusWarning;
+
+  /// ZATCA status detail dialog fallback
+  ///
+  /// In en, this message translates to:
+  /// **'ZATCA status: {status}'**
+  String zatcaStatusDetail(String status);
+
+  /// SnackBar message when ZATCA rejects an invoice
+  ///
+  /// In en, this message translates to:
+  /// **'ZATCA rejected {invoiceNo}.'**
+  String zatcaRejectedMsg(String invoiceNo);
+
+  /// SnackBar message after ZATCA submission
+  ///
+  /// In en, this message translates to:
+  /// **'ZATCA {status}: {invoiceNo}'**
+  String zatcaSubmittedMsg(String status, String invoiceNo);
+
+  /// ZATCA standard B2B invoice type chip
+  ///
+  /// In en, this message translates to:
+  /// **'B2B'**
+  String get zatcaB2bLabel;
+
+  /// ZATCA simplified B2C invoice type chip
+  ///
+  /// In en, this message translates to:
+  /// **'B2C'**
+  String get zatcaB2cLabel;
+
+  /// Date filter input placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'dd-mm-yyyy'**
+  String get dateFilterPlaceholder;
 }
 
 class _AppLocalizationsDelegate

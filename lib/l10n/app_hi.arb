@@ -1193,7 +1193,7 @@
   "typeCol": "प्रकार",
   "amountPaidCol": "भुगतान राशि",
   "actionsCol": "कार्रवाई",
-  "pdfShortLabel": "PDF",
+  "pdfShortLabel": "पीडीएफ",
   "voidShortLabel": "रद्द करें",
   "sendShortLabel": "भेजें",
   "noInvoicesHint": "अपना पहला कर चालान बनाएं या खोज फ़िल्टर समायोजित करें।",
@@ -1765,5 +1765,17 @@
   "downloadingPdfStatus": "PDF डाउनलोड हो रहा है...",
   "pdfSavedBanner": "{fileName} डाउनलोड हो गया",
   "openFileBtn": "खोलें",
-  "pdfDownloadFailedMsg": "PDF डाउनलोड विफल: {error}"
+  "pdfDownloadFailedMsg": "PDF डाउनलोड विफल: {error}",
+  "invoiceTypeLabel": "चालान",
+  "debitNoteTypeLabel": "डेबिट नोट",
+  "zatcaStatusNotSubmitted": "सबमिट नहीं किया गया",
+  "zatcaStatusCleared": "स्वीकृत",
+  "zatcaStatusReported": "रिपोर्ट किया गया",
+  "zatcaStatusWarning": "चेतावनी",
+  "zatcaStatusDetail": "ZATCA स्थिति: {status}",
+  "zatcaRejectedMsg": "ZATCA ने {invoiceNo} को अस्वीकार कर दिया।",
+  "zatcaSubmittedMsg": "ZATCA {status}: {invoiceNo}",
+  "zatcaB2bLabel": "B2B (व्यवसाय)",
+  "zatcaB2cLabel": "B2C (ग्राहक)",
+  "dateFilterPlaceholder": "दिन-माह-वर्ष"
 }

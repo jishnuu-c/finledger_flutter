@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
+import '../localization/locale_provider.dart';
 
 class SavedFileResult {
   final String fileName;
@@ -136,7 +137,7 @@ class FileDownloadService {
         content: Text('$prefix${result.fileName}'),
         backgroundColor: const Color(0xFF059669),
         action: SnackBarAction(
-          label: 'Open',
+          label: context.l10n.openFileBtn,
           textColor: Colors.white,
           onPressed: () {
             openFile(result.openPath);

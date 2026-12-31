@@ -178,7 +178,8 @@ class _RecordCustomerReceiptScreenState
     if (raw.trim().isEmpty) return '—';
     final parsed = DateTime.tryParse(raw.trim());
     if (parsed == null) return raw;
-    return DateFormat('dd-MMM-yyyy', 'en_US').format(parsed);
+    final localeTag = ref.watch(localeNotifierProvider).toLanguageTag();
+    return DateFormat.yMMMd(localeTag).format(parsed);
   }
 
   Future<void> _onCustomerChanged(int? customerId) async {

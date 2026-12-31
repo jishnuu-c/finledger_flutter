@@ -3682,7 +3682,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get actionsCol => 'कार्रवाई';
 
   @override
-  String get pdfShortLabel => 'PDF';
+  String get pdfShortLabel => 'पीडीएफ';
 
   @override
   String get voidShortLabel => 'रद्द करें';
@@ -5532,4 +5532,46 @@ class AppLocalizationsHi extends AppLocalizations {
   String pdfDownloadFailedMsg(String error) {
     return 'PDF डाउनलोड विफल: $error';
   }
+
+  @override
+  String get invoiceTypeLabel => 'चालान';
+
+  @override
+  String get debitNoteTypeLabel => 'डेबिट नोट';
+
+  @override
+  String get zatcaStatusNotSubmitted => 'सबमिट नहीं किया गया';
+
+  @override
+  String get zatcaStatusCleared => 'स्वीकृत';
+
+  @override
+  String get zatcaStatusReported => 'रिपोर्ट किया गया';
+
+  @override
+  String get zatcaStatusWarning => 'चेतावनी';
+
+  @override
+  String zatcaStatusDetail(String status) {
+    return 'ZATCA स्थिति: $status';
+  }
+
+  @override
+  String zatcaRejectedMsg(String invoiceNo) {
+    return 'ZATCA ने $invoiceNo को अस्वीकार कर दिया।';
+  }
+
+  @override
+  String zatcaSubmittedMsg(String status, String invoiceNo) {
+    return 'ZATCA $status: $invoiceNo';
+  }
+
+  @override
+  String get zatcaB2bLabel => 'B2B (व्यवसाय)';
+
+  @override
+  String get zatcaB2cLabel => 'B2C (ग्राहक)';
+
+  @override
+  String get dateFilterPlaceholder => 'दिन-माह-वर्ष';
 }
