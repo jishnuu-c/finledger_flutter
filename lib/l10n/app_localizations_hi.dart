@@ -5516,4 +5516,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get refundDebitNoteTitle => 'डेबिट नोट रिफंड';
+
+  @override
+  String get downloadingPdfStatus => 'PDF डाउनलोड हो रहा है...';
+
+  @override
+  String pdfSavedBanner(String fileName) {
+    return '$fileName डाउनलोड हो गया';
+  }
+
+  @override
+  String get openFileBtn => 'खोलें';
+
+  @override
+  String pdfDownloadFailedMsg(String error) {
+    return 'PDF डाउनलोड विफल: $error';
+  }
 }

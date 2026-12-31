@@ -1761,5 +1761,9 @@
   "openVendorBalancesSub": "बकाया विक्रेता शेष",
   "pastDueTermsSub": "देय तिथि समाप्त",
   "monthlyDisbursementsSub": "मासिक भुगतान",
-  "refundDebitNoteTitle": "डेबिट नोट रिफंड"
+  "refundDebitNoteTitle": "डेबिट नोट रिफंड",
+  "downloadingPdfStatus": "PDF डाउनलोड हो रहा है...",
+  "pdfSavedBanner": "{fileName} डाउनलोड हो गया",
+  "openFileBtn": "खोलें",
+  "pdfDownloadFailedMsg": "PDF डाउनलोड विफल: {error}"
 }

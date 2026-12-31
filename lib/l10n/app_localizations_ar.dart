@@ -5497,4 +5497,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get refundDebitNoteTitle => 'استرداد إشعار مدين';
+
+  @override
+  String get downloadingPdfStatus => 'جاري تنزيل ملف PDF...';
+
+  @override
+  String pdfSavedBanner(String fileName) {
+    return 'تم تنزيل $fileName';
+  }
+
+  @override
+  String get openFileBtn => 'فتح';
+
+  @override
+  String pdfDownloadFailedMsg(String error) {
+    return 'فشل تنزيل ملف PDF: $error';
+  }
 }

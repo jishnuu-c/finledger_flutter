@@ -1761,5 +1761,9 @@
   "openVendorBalancesSub": "أرصدة الموردين المفتوحة",
   "pastDueTermsSub": "تجاوز شروط الاستحقاق",
   "monthlyDisbursementsSub": "المدفوعات الشهرية",
-  "refundDebitNoteTitle": "استرداد إشعار مدين"
+  "refundDebitNoteTitle": "استرداد إشعار مدين",
+  "downloadingPdfStatus": "جاري تنزيل ملف PDF...",
+  "pdfSavedBanner": "تم تنزيل {fileName}",
+  "openFileBtn": "فتح",
+  "pdfDownloadFailedMsg": "فشل تنزيل ملف PDF: {error}"
 }

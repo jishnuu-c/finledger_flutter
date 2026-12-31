@@ -24,44 +24,221 @@ class InvoicePdfPreviewDialog extends ConsumerStatefulWidget {
 class _InvoicePdfPreviewDialogState
     extends ConsumerState<InvoicePdfPreviewDialog> {
   bool _downloading = false;
+  SavedFileResult? _savedResult;
+  String? _downloadError;
 
   Future<void> _handleDownload() async {
     final invoice = widget.invoice;
     if (invoice.id <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${invoice.invoiceNo} (${context.l10n.statusDraft})'),
-          backgroundColor: AppColors.primary,
-        ),
-      );
+      setState(() {
+        _savedResult = null;
+        _downloadError = '${invoice.invoiceNo} (${context.l10n.statusDraft})';
+      });
       return;
     }
     if (_downloading) return;
-    setState(() => _downloading = true);
+    setState(() {
+      _downloading = true;
+      _savedResult = null;
+      _downloadError = null;
+    });
     try {
       final bytes = await SalesService(
         dioClient: ref.read(dioClientProvider),
       ).getInvoicePdfBytes(invoice.id);
       if (!mounted) return;
-      await FileDownloadService.saveAndShowSnackBar(
-        context,
+      final saved = await FileDownloadService.saveBytes(
         bytes: bytes,
         fileName: '${invoice.invoiceNo}.pdf',
         mimeType: 'application/pdf',
       );
+      if (!mounted) return;
+      setState(() => _savedResult = saved);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString()),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      setState(() {
+        _downloadError = context.l10n.pdfDownloadFailedMsg(
+          e.toString().replaceFirst('Exception: ', ''),
+        );
+      });
     } finally {
       if (mounted) {
         setState(() => _downloading = false);
       }
     }
+  }
+
+  Future<void> _handleOpenSavedFile() async {
+    final saved = _savedResult;
+    if (saved == null) return;
+    try {
+      await FileDownloadService.openFile(saved.openPath);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _downloadError = context.l10n.pdfDownloadFailedMsg(
+          e.toString().replaceFirst('Exception: ', ''),
+        );
+      });
+    }
+  }
+
+  Widget _buildDownloadStatusBanner(BuildContext context) {
+    if (!_downloading && _savedResult == null && _downloadError == null) {
+      return const SizedBox.shrink();
+    }
+
+    if (_downloading) {
+      return Container(
+        margin: const EdgeInsetsDirectional.only(bottom: 12),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: AppColors.primarySurface,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: const Color(0xFFBFDBFE)),
+        ),
+        child: Row(
+          children: [
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                context.l10n.downloadingPdfStatus,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF1D4ED8),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_downloadError != null) {
+      return Container(
+        margin: const EdgeInsetsDirectional.only(bottom: 12),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFEF2F2),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: const Color(0xFFFECACA)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline_rounded, size: 18, color: AppColors.error),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                _downloadError!,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.error,
+                ),
+              ),
+            ),
+            if (widget.invoice.id > 0)
+              TextButton(
+                onPressed: _handleDownload,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.error,
+                  padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 4),
+                  minimumSize: const Size(0, 32),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  context.l10n.retryLabel,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ),
+            IconButton(
+              onPressed: () => setState(() => _downloadError = null),
+              icon: const Icon(Icons.close_rounded, size: 16, color: AppColors.error),
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final saved = _savedResult!;
+    return Container(
+      margin: const EdgeInsetsDirectional.only(bottom: 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFECFDF5),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFA7F3D0)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const Icon(Icons.check_circle_outline_rounded, size: 18, color: Color(0xFF047857)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  context.l10n.pdfSavedBanner(saved.fileName),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF065F46),
+                  ),
+                ),
+                if (saved.displayPath.isNotEmpty)
+                  Text(
+                    saved.displayPath,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Color(0xFF047857),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 4),
+          TextButton.icon(
+            onPressed: _handleOpenSavedFile,
+            icon: const Icon(Icons.open_in_new_rounded, size: 15),
+            label: Text(
+              context.l10n.openFileBtn,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFF047857),
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 4),
+              minimumSize: const Size(0, 32),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+          ),
+          IconButton(
+            onPressed: () => setState(() => _savedResult = null),
+            icon: const Icon(Icons.close_rounded, size: 16, color: Color(0xFF047857)),
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -114,7 +291,9 @@ class _InvoicePdfPreviewDialogState
                   ),
                 ),
                 IconButton(
-                  tooltip: context.l10n.downloadPrintPdf,
+                  tooltip: _downloading
+                      ? context.l10n.downloadingPdfStatus
+                      : context.l10n.downloadPrintPdf,
                   onPressed: _downloading ? null : _handleDownload,
                   icon: _downloading
                       ? const SizedBox(
@@ -138,6 +317,7 @@ class _InvoicePdfPreviewDialogState
               ],
             ),
             const Divider(height: 20, color: AppColors.borderSubtle),
+            _buildDownloadStatusBanner(context),
 
             // Simulated A4 Tax Invoice Paper Container
             Expanded(

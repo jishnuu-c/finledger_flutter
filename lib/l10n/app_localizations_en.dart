@@ -5511,4 +5511,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refundDebitNoteTitle => 'Refund Debit Note';
+
+  @override
+  String get downloadingPdfStatus => 'Downloading PDF...';
+
+  @override
+  String pdfSavedBanner(String fileName) {
+    return 'Downloaded $fileName';
+  }
+
+  @override
+  String get openFileBtn => 'Open';
+
+  @override
+  String pdfDownloadFailedMsg(String error) {
+    return 'Failed to download PDF: $error';
+  }
 }

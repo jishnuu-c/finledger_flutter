@@ -3373,5 +3373,27 @@
   "monthlyDisbursementsSub": "Monthly disbursements",
   "@monthlyDisbursementsSub": { "description": "Paid This Month KPI subtext" },
   "refundDebitNoteTitle": "Refund Debit Note",
-  "@refundDebitNoteTitle": { "description": "Refund Debit Note modal title" }
+  "@refundDebitNoteTitle": { "description": "Refund Debit Note modal title" },
+  "downloadingPdfStatus": "Downloading PDF...",
+  "@downloadingPdfStatus": { "description": "Status message shown while invoice PDF is downloading" },
+  "pdfSavedBanner": "Downloaded {fileName}",
+  "@pdfSavedBanner": {
+    "description": "In-modal banner message after PDF download completes",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "openFileBtn": "Open",
+  "@openFileBtn": { "description": "Button label to open a downloaded file" },
+  "pdfDownloadFailedMsg": "Failed to download PDF: {error}",
+  "@pdfDownloadFailedMsg": {
+    "description": "Error message shown inside modal when PDF download fails",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

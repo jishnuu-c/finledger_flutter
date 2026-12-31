@@ -10545,6 +10545,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refund Debit Note'**
   String get refundDebitNoteTitle;
+
+  /// Status message shown while invoice PDF is downloading
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading PDF...'**
+  String get downloadingPdfStatus;
+
+  /// In-modal banner message after PDF download completes
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded {fileName}'**
+  String pdfSavedBanner(String fileName);
+
+  /// Button label to open a downloaded file
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openFileBtn;
+
+  /// Error message shown inside modal when PDF download fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to download PDF: {error}'**
+  String pdfDownloadFailedMsg(String error);
 }
 
 class _AppLocalizationsDelegate
