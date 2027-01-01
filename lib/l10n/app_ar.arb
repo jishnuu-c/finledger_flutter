@@ -1777,5 +1777,18 @@
   "zatcaSubmittedMsg": "زاتكا {status}: {invoiceNo}",
   "zatcaB2bLabel": "B2B (شركات)",
   "zatcaB2cLabel": "B2C (أفراد)",
-  "dateFilterPlaceholder": "يوم-شهر-سنة"
+  "dateFilterPlaceholder": "يوم-شهر-سنة",
+  "zatcaInvoiceTypeLabel": "نوع الفاتورة (زاتكا)",
+  "standardB2bClearance": "قياسية (B2B — اعتماد)",
+  "simplifiedB2cReporting": "مبسطة (B2C — إبلاغ)",
+  "standardB2bHint": "فاتورة منشآت قياسية (0100000): تُعتمد عبر زاتكا وتتطلب الرقم الضريبي للمشتري.",
+  "simplifiedB2cHint": "فاتورة أفراد مبسطة (0200000): تُبلغ لزاتكا والرقم الضريبي للمشتري اختياري.",
+  "missingTrnStandardError": "تتطلب الفاتورة الضريبية القياسية (B2B) الرقم الضريبي للعميل. أضف الرقم الضريبي أو اختر مبسطة (B2C).",
+  "newCustomerAction": "+ عميل جديد",
+  "saveSelectCustomer": "حفظ واختيار العميل",
+  "narrationNotesHint": "حدد تفاصيل البنك أو تعليمات التحويل أو مرجع أمر الشراء...",
+  "returnReasonLabel": "سبب الإرجاع",
+  "returnReasonHint": "مثال: بضاعة تالفة، صنف خاطئ...",
+  "restockInventoryLabel": "إعادة الأصناف المرتجعة إلى المخزون",
+  "defaultWarehouseLabel": "المستودع الافتراضي"
 }

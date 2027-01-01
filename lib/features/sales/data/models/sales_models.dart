@@ -701,12 +701,15 @@ class InvoiceLineRequest {
 
 class InvoiceRequest {
   final String docType; // INVOICE | CREDIT_NOTE
+  final String? zatcaInvoiceType; // STANDARD | SIMPLIFIED
   final int customerId;
   final String invoiceDate;
   final String? dueDate;
   final String? currencyCode;
   final double? exchangeRate;
   final String? notes;
+  final String? returnReason;
+  final bool? restockInventory;
   final int? quotationId;
   final int? salespersonUserId;
   final bool? send;
@@ -714,12 +717,15 @@ class InvoiceRequest {
 
   const InvoiceRequest({
     this.docType = 'INVOICE',
+    this.zatcaInvoiceType,
     required this.customerId,
     required this.invoiceDate,
     this.dueDate,
     this.currencyCode = 'AED',
     this.exchangeRate = 1.0,
     this.notes,
+    this.returnReason,
+    this.restockInventory,
     this.quotationId,
     this.salespersonUserId,
     this.send,
@@ -729,6 +735,8 @@ class InvoiceRequest {
   Map<String, dynamic> toJson() {
     return {
       'docType': docType,
+      if (zatcaInvoiceType != null && zatcaInvoiceType!.isNotEmpty)
+        'zatcaInvoiceType': zatcaInvoiceType,
       'customerId': customerId,
       'invoiceDate': invoiceDate,
       if (dueDate != null && dueDate!.isNotEmpty) 'dueDate': dueDate,
@@ -736,6 +744,12 @@ class InvoiceRequest {
         'currencyCode': currencyCode,
       if (exchangeRate != null) 'exchangeRate': exchangeRate,
       if (notes != null && notes!.trim().isNotEmpty) 'notes': notes!.trim(),
+      if (docType == 'CREDIT_NOTE' &&
+          returnReason != null &&
+          returnReason!.trim().isNotEmpty)
+        'returnReason': returnReason!.trim(),
+      if (docType == 'CREDIT_NOTE' && restockInventory != null)
+        'restockInventory': restockInventory,
       if (quotationId != null) 'quotationId': quotationId,
       if (salespersonUserId != null) 'salespersonUserId': salespersonUserId,
       if (send != null) 'send': send,

@@ -5555,4 +5555,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dateFilterPlaceholder => 'يوم-شهر-سنة';
+
+  @override
+  String get zatcaInvoiceTypeLabel => 'نوع الفاتورة (زاتكا)';
+
+  @override
+  String get standardB2bClearance => 'قياسية (B2B — اعتماد)';
+
+  @override
+  String get simplifiedB2cReporting => 'مبسطة (B2C — إبلاغ)';
+
+  @override
+  String get standardB2bHint =>
+      'فاتورة منشآت قياسية (0100000): تُعتمد عبر زاتكا وتتطلب الرقم الضريبي للمشتري.';
+
+  @override
+  String get simplifiedB2cHint =>
+      'فاتورة أفراد مبسطة (0200000): تُبلغ لزاتكا والرقم الضريبي للمشتري اختياري.';
+
+  @override
+  String get missingTrnStandardError =>
+      'تتطلب الفاتورة الضريبية القياسية (B2B) الرقم الضريبي للعميل. أضف الرقم الضريبي أو اختر مبسطة (B2C).';
+
+  @override
+  String get newCustomerAction => '+ عميل جديد';
+
+  @override
+  String get saveSelectCustomer => 'حفظ واختيار العميل';
+
+  @override
+  String get narrationNotesHint =>
+      'حدد تفاصيل البنك أو تعليمات التحويل أو مرجع أمر الشراء...';
+
+  @override
+  String get returnReasonLabel => 'سبب الإرجاع';
+
+  @override
+  String get returnReasonHint => 'مثال: بضاعة تالفة، صنف خاطئ...';
+
+  @override
+  String get restockInventoryLabel => 'إعادة الأصناف المرتجعة إلى المخزون';
 }

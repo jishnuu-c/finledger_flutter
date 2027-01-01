@@ -5890,7 +5890,7 @@ abstract class AppLocalizations {
   /// **'Warehouse Name'**
   String get warehouseNameLabel;
 
-  /// Default warehouse dropdown option
+  /// Default warehouse placeholder/option
   ///
   /// In en, this message translates to:
   /// **'Default Warehouse'**
@@ -10641,6 +10641,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'dd-mm-yyyy'**
   String get dateFilterPlaceholder;
+
+  /// ZATCA invoice type dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice Type (ZATCA)'**
+  String get zatcaInvoiceTypeLabel;
+
+  /// ZATCA Standard B2B option
+  ///
+  /// In en, this message translates to:
+  /// **'Standard (B2B — Clearance)'**
+  String get standardB2bClearance;
+
+  /// ZATCA Simplified B2C option
+  ///
+  /// In en, this message translates to:
+  /// **'Simplified (B2C — Reporting)'**
+  String get simplifiedB2cReporting;
+
+  /// Helper hint under ZATCA Standard option
+  ///
+  /// In en, this message translates to:
+  /// **'B2B Standard (0100000): cleared via ZATCA; requires buyer TRN.'**
+  String get standardB2bHint;
+
+  /// Helper hint under ZATCA Simplified option
+  ///
+  /// In en, this message translates to:
+  /// **'B2C Simplified (0200000): reported to ZATCA; buyer TRN optional.'**
+  String get simplifiedB2cHint;
+
+  /// Validation error when Standard B2B invoice has customer without TRN
+  ///
+  /// In en, this message translates to:
+  /// **'Standard (B2B) tax invoice requires a customer TRN / Tax ID. Add a TRN on the customer or select Simplified (B2C).'**
+  String get missingTrnStandardError;
+
+  /// Action button to create a new customer from selector
+  ///
+  /// In en, this message translates to:
+  /// **'+ New Customer'**
+  String get newCustomerAction;
+
+  /// Submit button in quick customer modal
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Select Customer'**
+  String get saveSelectCustomer;
+
+  /// Notes textarea hint on invoice form
+  ///
+  /// In en, this message translates to:
+  /// **'Specify bank details, wire instructions, or client PO reference...'**
+  String get narrationNotesHint;
+
+  /// Credit note return reason label
+  ///
+  /// In en, this message translates to:
+  /// **'Return Reason'**
+  String get returnReasonLabel;
+
+  /// Credit note return reason hint
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Damaged goods, wrong item delivered...'**
+  String get returnReasonHint;
+
+  /// Credit note restock checkbox label
+  ///
+  /// In en, this message translates to:
+  /// **'Restock returned items to inventory'**
+  String get restockInventoryLabel;
 }
 
 class _AppLocalizationsDelegate

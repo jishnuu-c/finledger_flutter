@@ -5574,4 +5574,45 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dateFilterPlaceholder => 'दिन-माह-वर्ष';
+
+  @override
+  String get zatcaInvoiceTypeLabel => 'चालान प्रकार (ZATCA)';
+
+  @override
+  String get standardB2bClearance => 'मानक (B2B — क्लियरेंस)';
+
+  @override
+  String get simplifiedB2cReporting => 'सरलीकृत (B2C — रिपोर्टिंग)';
+
+  @override
+  String get standardB2bHint =>
+      'B2B मानक (0100000): ZATCA द्वारा स्वीकृत; खरीदार का TRN आवश्यक है।';
+
+  @override
+  String get simplifiedB2cHint =>
+      'B2C सरलीकृत (0200000): ZATCA को रिपोर्ट की जाती है; खरीदार का TRN वैकल्पिक है।';
+
+  @override
+  String get missingTrnStandardError =>
+      'मानक (B2B) कर चालान के लिए ग्राहक का TRN आवश्यक है। TRN जोड़ें या सरलीकृत (B2C) चुनें।';
+
+  @override
+  String get newCustomerAction => '+ नया ग्राहक';
+
+  @override
+  String get saveSelectCustomer => 'सहेजें और ग्राहक चुनें';
+
+  @override
+  String get narrationNotesHint =>
+      'बैंक विवरण, वायर निर्देश या ग्राहक PO संदर्भ निर्दिष्ट करें...';
+
+  @override
+  String get returnReasonLabel => 'वापसी का कारण';
+
+  @override
+  String get returnReasonHint => 'उदा. क्षतिग्रस्त माल, गलत वस्तु...';
+
+  @override
+  String get restockInventoryLabel =>
+      'वापस की गई वस्तुओं को इन्वेंटरी में पुनः जोड़ें';
 }

@@ -1777,5 +1777,18 @@
   "zatcaSubmittedMsg": "ZATCA {status}: {invoiceNo}",
   "zatcaB2bLabel": "B2B (व्यवसाय)",
   "zatcaB2cLabel": "B2C (ग्राहक)",
-  "dateFilterPlaceholder": "दिन-माह-वर्ष"
+  "dateFilterPlaceholder": "दिन-माह-वर्ष",
+  "zatcaInvoiceTypeLabel": "चालान प्रकार (ZATCA)",
+  "standardB2bClearance": "मानक (B2B — क्लियरेंस)",
+  "simplifiedB2cReporting": "सरलीकृत (B2C — रिपोर्टिंग)",
+  "standardB2bHint": "B2B मानक (0100000): ZATCA द्वारा स्वीकृत; खरीदार का TRN आवश्यक है।",
+  "simplifiedB2cHint": "B2C सरलीकृत (0200000): ZATCA को रिपोर्ट की जाती है; खरीदार का TRN वैकल्पिक है।",
+  "missingTrnStandardError": "मानक (B2B) कर चालान के लिए ग्राहक का TRN आवश्यक है। TRN जोड़ें या सरलीकृत (B2C) चुनें।",
+  "newCustomerAction": "+ नया ग्राहक",
+  "saveSelectCustomer": "सहेजें और ग्राहक चुनें",
+  "narrationNotesHint": "बैंक विवरण, वायर निर्देश या ग्राहक PO संदर्भ निर्दिष्ट करें...",
+  "returnReasonLabel": "वापसी का कारण",
+  "returnReasonHint": "उदा. क्षतिग्रस्त माल, गलत वस्तु...",
+  "restockInventoryLabel": "वापस की गई वस्तुओं को इन्वेंटरी में पुनः जोड़ें",
+  "defaultWarehouseLabel": "डिफ़ॉल्ट गोदाम"
 }

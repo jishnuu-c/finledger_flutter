@@ -5569,4 +5569,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dateFilterPlaceholder => 'dd-mm-yyyy';
+
+  @override
+  String get zatcaInvoiceTypeLabel => 'Invoice Type (ZATCA)';
+
+  @override
+  String get standardB2bClearance => 'Standard (B2B — Clearance)';
+
+  @override
+  String get simplifiedB2cReporting => 'Simplified (B2C — Reporting)';
+
+  @override
+  String get standardB2bHint =>
+      'B2B Standard (0100000): cleared via ZATCA; requires buyer TRN.';
+
+  @override
+  String get simplifiedB2cHint =>
+      'B2C Simplified (0200000): reported to ZATCA; buyer TRN optional.';
+
+  @override
+  String get missingTrnStandardError =>
+      'Standard (B2B) tax invoice requires a customer TRN / Tax ID. Add a TRN on the customer or select Simplified (B2C).';
+
+  @override
+  String get newCustomerAction => '+ New Customer';
+
+  @override
+  String get saveSelectCustomer => 'Save & Select Customer';
+
+  @override
+  String get narrationNotesHint =>
+      'Specify bank details, wire instructions, or client PO reference...';
+
+  @override
+  String get returnReasonLabel => 'Return Reason';
+
+  @override
+  String get returnReasonHint => 'e.g. Damaged goods, wrong item delivered...';
+
+  @override
+  String get restockInventoryLabel => 'Restock returned items to inventory';
 }
